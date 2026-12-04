@@ -1,0 +1,231 @@
+{
+  "note": "Synthetic demo layout. The KPI CSVs have no coordinates, links, sectors or population data, so this file supplies a plausible layout for the routing, placement and spectrum planners. Replace it with real network inventory and demand data before relying on the results.",
+  "area_km": [
+    24,
+    24
+  ],
+  "core": {
+    "id": "core",
+    "name": "Core network",
+    "x": 12,
+    "y": 13
+  },
+  "towers": [
+    {
+      "id": "tower-1",
+      "x": 12,
+      "y": 11,
+      "cell_capacity_mbps": 220,
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ]
+    },
+    {
+      "id": "tower-2",
+      "x": 12,
+      "y": 19,
+      "cell_capacity_mbps": 220,
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ]
+    },
+    {
+      "id": "tower-3",
+      "x": 19,
+      "y": 12,
+      "cell_capacity_mbps": 220,
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ]
+    },
+    {
+      "id": "tower-4",
+      "x": 5,
+      "y": 12,
+      "cell_capacity_mbps": 220,
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "tower-1",
+      "to": "core",
+      "type": "fiber",
+      "capacity_mbps": 150,
+      "base_latency_ms": 1.0
+    },
+    {
+      "from": "tower-2",
+      "to": "core",
+      "type": "fiber",
+      "capacity_mbps": 300,
+      "base_latency_ms": 2.0
+    },
+    {
+      "from": "tower-3",
+      "to": "core",
+      "type": "fiber",
+      "capacity_mbps": 300,
+      "base_latency_ms": 2.0
+    },
+    {
+      "from": "tower-4",
+      "to": "core",
+      "type": "microwave",
+      "capacity_mbps": 200,
+      "base_latency_ms": 3.0
+    },
+    {
+      "from": "tower-1",
+      "to": "tower-2",
+      "type": "microwave",
+      "capacity_mbps": 150,
+      "base_latency_ms": 2.0
+    },
+    {
+      "from": "tower-1",
+      "to": "tower-3",
+      "type": "microwave",
+      "capacity_mbps": 150,
+      "base_latency_ms": 2.0
+    },
+    {
+      "from": "tower-1",
+      "to": "tower-4",
+      "type": "microwave",
+      "capacity_mbps": 100,
+      "base_latency_ms": 2.5
+    },
+    {
+      "from": "tower-2",
+      "to": "tower-3",
+      "type": "microwave",
+      "capacity_mbps": 100,
+      "base_latency_ms": 3.0
+    },
+    {
+      "from": "tower-2",
+      "to": "tower-4",
+      "type": "microwave",
+      "capacity_mbps": 100,
+      "base_latency_ms": 3.0
+    }
+  ],
+  "population_centres": [
+    {
+      "name": "City centre",
+      "x": 12,
+      "y": 12,
+      "weight": 1.0,
+      "spread_km": 3.0
+    },
+    {
+      "name": "North suburb",
+      "x": 11,
+      "y": 19,
+      "weight": 0.55,
+      "spread_km": 2.5
+    },
+    {
+      "name": "East industrial park",
+      "x": 19,
+      "y": 11,
+      "weight": 0.45,
+      "spread_km": 2.0
+    },
+    {
+      "name": "West town",
+      "x": 5,
+      "y": 13,
+      "weight": 0.35,
+      "spread_km": 2.0
+    },
+    {
+      "name": "South new development",
+      "x": 13,
+      "y": 4,
+      "weight": 0.45,
+      "spread_km": 2.5
+    },
+    {
+      "name": "North-east village",
+      "x": 20,
+      "y": 20,
+      "weight": 0.25,
+      "spread_km": 1.5
+    }
+  ],
+  "planning": {
+    "grid_step_km": 1.0,
+    "candidate_step_km": 3.0,
+    "macro_radius_km": 4.5,
+    "emergency_radius_km": 3.0
+  },
+  "spectrum": {
+    "band": "n78 (3.5 GHz)",
+    "total_bandwidth_mhz": 100,
+    "noise_figure_db": 7,
+    "path_loss_exponent": 3.5,
+    "reference_loss_db": 128,
+    "macro": {
+      "tx_power_dbm": 46,
+      "antenna_gain_dbi": 17,
+      "sector_beamwidth_deg": 65,
+      "front_to_back_db": 25,
+      "service_distance_km": 1.5
+    },
+    "small_cell": {
+      "tx_power_dbm": 30,
+      "antenna_gain_dbi": 5,
+      "service_distance_km": 0.15
+    }
+  },
+  "small_cells": [
+    {
+      "id": "small-1",
+      "x": 11.2,
+      "y": 11.8,
+      "demand_mbps": 35
+    },
+    {
+      "id": "small-2",
+      "x": 12.8,
+      "y": 11.8,
+      "demand_mbps": 35
+    },
+    {
+      "id": "small-3",
+      "x": 12.0,
+      "y": 12.7,
+      "demand_mbps": 40
+    },
+    {
+      "id": "small-4",
+      "x": 11.3,
+      "y": 13.3,
+      "demand_mbps": 30
+    },
+    {
+      "id": "small-5",
+      "x": 12.7,
+      "y": 13.3,
+      "demand_mbps": 30
+    },
+    {
+      "id": "small-6",
+      "x": 12.4,
+      "y": 10.2,
+      "demand_mbps": 25
+    }
+  ]
+}

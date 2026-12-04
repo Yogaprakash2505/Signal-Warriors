@@ -1,0 +1,12 @@
+{
+  "note": "Demo team. Names are fictional placeholders; replace them with your real on-call roster.",
+  "roles": {
+    "noc_shift_manager": {"name": "Meera Iyer", "title": "NOC Shift Manager", "approves": "high-severity incidents"},
+    "duty_engineer": {"name": "Arjun Nair", "title": "Duty Network Engineer", "approves": "medium and low severity incidents"},
+    "rf_engineer": {"name": "Kavya Rao", "title": "RF Optimisation Engineer", "works_on": "antenna tilt, power and spectrum changes"},
+    "transport_engineer": {"name": "Rahul Menon", "title": "Transport / Backhaul Engineer", "works_on": "backhaul rerouting"},
+    "capacity_engineer": {"name": "Sneha Pillai", "title": "Capacity Planning Engineer", "works_on": "load balancing and extra carriers"},
+    "noc_engineer": {"name": "Vikram Das", "title": "NOC Engineer", "works_on": "QoS shaping and monitoring"},
+    "field_engineer": {"name": "Imran Khan", "title": "Field Operations Engineer", "works_on": "small cells and mobile cells (COW)"}
+  }
+}

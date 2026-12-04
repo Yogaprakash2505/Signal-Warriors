@@ -1,0 +1,456 @@
+[
+  {
+    "id": "overview",
+    "title": "Project purpose and use case",
+    "keywords": [
+      "overview",
+      "use case",
+      "telecom",
+      "network operations",
+      "assurance",
+      "hackathon",
+      "problem",
+      "purpose",
+      "features"
+    ],
+    "sources": [
+      "README.md",
+      "frontend/src/App.jsx"
+    ],
+    "content": "Signal Warriors is a telecom network operations demo for 5G/6G KPI optimisation. Every 15 minutes it reads one KPI capture file for four towers, detects and predicts incidents with threshold rules and a forecast, and runs a chain of agents: an AI Analyzer explains the likely cause, an AI Optimizer proposes the AI solution, a BF-DCQO (QAOA baseline) quantum optimiser on a simulated quantum computer proposes the quantum solution, a Comparison step says which is best and why, and a Reviewer sends the package to a human for approval. The approver can approve either solution, reject it, or request changes with a comment; the approved plan is assigned to the responsible engineer, and a fully explained brief is written. Network planning tools cover routing and congestion, tower placement including disaster mode, and spectrum allocation. Everything is advisory: nothing is changed on a real network."
+  },
+  {
+    "id": "workflow",
+    "title": "Incident flow: 15-minute files to human approval and brief",
+    "keywords": [
+      "workflow",
+      "incident",
+      "detect",
+      "monitor",
+      "analyze",
+      "root cause",
+      "optimization",
+      "investigate",
+      "agents",
+      "pipeline",
+      "identify",
+      "identified",
+      "problem",
+      "AI detection",
+      "flow",
+      "15 minutes",
+      "batch",
+      "approval",
+      "human",
+      "reviewer",
+      "optimizer",
+      "analyzer",
+      "brief",
+      "assigned"
+    ],
+    "sources": [
+      "agents/operations.py",
+      "agents/graph_agent.py",
+      "agents/detection_agent.py"
+    ],
+    "content": "The flow for every 15-minute window: 1) IngestAgent reads data/batches/kpi_YYYYMMDD_HHMM.csv (per-minute samples for all towers) and averages each tower. 2) DetectionAgent (calculation, no AI) applies the seven KPI threshold rules and forecasts the next hour; a tower is an incident if a rule is breached, predicted if a breach has at least a 40% chance within an hour, otherwise healthy. Severity is high for 4+ breaches, medium for 1-3, low for predicted. A tower that already has an open incident adds a repeat instead of a new incident. 3) AnalyzerAgent (AI) explains the likely cause. 4) OptimizerAgent (AI) describes the issue, picks remediation actions (the AI solution) and says whether a human must approve; QuantumAgent solves the same choice with BF-DCQO (QAOA baseline) (the quantum solution) in parallel. 5) ComparisonAgent scores both and recommends one. 6) ReviewerAgent checks evidence, conflicts, coverage and closeness to the best plan, then sends it for human approval. 7) High severity goes to the NOC Shift Manager, others to the Duty Network Engineer; they approve, reject or request changes (which re-runs the optimizer with their comment). 8) The approved plan is assigned to the owner role of its actions; the engineer marks it in progress and resolved. 9) BriefAgent writes the full brief after the decision. Low-risk plans on non-critical incidents can be auto-approved by policy."
+  },
+  {
+    "id": "agent-pipeline",
+    "title": "Agents and the LangGraph workflow",
+    "keywords": [
+      "agent",
+      "agents",
+      "pipeline",
+      "supervisor",
+      "StreamAgent",
+      "MonitorAgent",
+      "TriageAgent",
+      "AnalyzerAgent",
+      "OptimizerAgent",
+      "RouteAdvisorAgent",
+      "ReviewerAgent",
+      "BriefAgent",
+      "SSE",
+      "event stream",
+      "simulated live",
+      "auto analyze",
+      "priority queue",
+      "langgraph",
+      "agents",
+      "quantum agent",
+      "comparison agent"
+    ],
+    "sources": [
+      "agents/graph_agent.py",
+      "agents/operations.py"
+    ],
+    "content": "Agents: IngestAgent and DetectionAgent (calculation), AnalyzerAgent (AI), OptimizerAgent (AI solution), QuantumAgent (BF-DCQO quantum solution with BF-DCQO (QAOA baseline) baseline, no AI), ComparisonAgent (calculation), ReviewerAgent (rules plus AI), BriefAgent (AI). The incident graph in agents/graph_agent.py is built with LangGraph: analyzer then optimizer and quantum in parallel, joined by comparison, then reviewer. OperationsCoordinator in agents/operations.py runs batches, keeps incidents, approvals, assignments and the audit log in memory, and runs the schedule (manual, demo every 20 seconds, or real time every 15 minutes). When the AI provider fails (for example HTTP 403 because the key has no credit), every AI agent uses a labelled rule-based fallback so the flow never stops. The old 2-second SSE stream, MonitorAgent, TriageAgent and RouteAdvisorAgent were removed."
+  },
+  {
+    "id": "architecture",
+    "title": "Application architecture and technologies",
+    "keywords": [
+      "architecture",
+      "frontend",
+      "backend",
+      "React",
+      "Vite",
+      "Tailwind",
+      "FastAPI",
+      "Python",
+      "Pandas",
+      "LangGraph",
+      "OpenAI SDK",
+      "Responses API"
+    ],
+    "sources": [
+      "frontend/package.json",
+      "frontend/vite.config.js",
+      "api/main.py",
+      "config/settings.py",
+      "agents/graph_agent.py"
+    ],
+    "content": "The frontend is a JavaScript React application built with Vite and Tailwind CSS. It calls a Python FastAPI backend. FastAPI reads the supplied KPI CSV files using pandas. The legacy multi-agent workflow is composed with LangGraph. Project text generation uses the OpenAI Python SDK configured for any OpenAI-compatible Chat Completions provider set by AI_BASE_URL (for example Groq, Google Gemini, OpenAI, or Capgemini Generative Engine). In local development, Vite proxies /api and /run-system requests to FastAPI on 127.0.0.1:8000."
+  },
+  {
+    "id": "telemetry",
+    "title": "Telemetry source, tower sites, and demo replay",
+    "keywords": [
+      "telemetry",
+      "live",
+      "real time",
+      "simulation",
+      "replay",
+      "tower",
+      "site",
+      "CSV",
+      "dataset",
+      "stream",
+      "broker",
+      "data source"
+    ],
+    "sources": [
+      "api/data_sources.py",
+      "api/main.py",
+      "frontend/src/App.jsx",
+      "README.md"
+    ],
+    "content": "There is no live radio telemetry. Real KPIs vary second by second, so the demo delivers one CSV per 15-minute window in data/batches (100 files). Each file has columns timestamp, tower_id, RSRP, RSRQ, SINR, Latency, PacketLoss, Throughput, CQI, Congestion with 15 per-minute samples per tower. The files are generated by scripts/make_batches.py from the tower CSVs in data/; each window average equals the original CSV row exactly. Towers are Tower 01 Central district, Tower 02 North district, Tower 03 East district and Tower 04 West district; these are demo labels. Real capture files with the same columns can be dropped into data/batches."
+  },
+  {
+    "id": "kpi-thresholds",
+    "title": "KPI fields and current incident thresholds",
+    "keywords": [
+      "KPI",
+      "threshold",
+      "latency",
+      "packet loss",
+      "SINR",
+      "RSRQ",
+      "throughput",
+      "CQI",
+      "congestion",
+      "RSRP",
+      "flag"
+    ],
+    "sources": [
+      "agents/monitor_agent.py",
+      "data/telecom_kpi.csv"
+    ],
+    "content": "The KPI CSV columns are RSRP, RSRQ, SINR, Latency, PacketLoss, Throughput, CQI, and Congestion. The live pipeline AI monitor is instructed to assess these configured rules: Latency greater than 100; PacketLoss greater than 5; SINR less than 5; RSRQ less than -15; Throughput less than 20; CQI less than 5; or Congestion greater than 1. The historical CSV dashboard and AI-unavailable fallback apply these strict comparisons directly in code, so a value exactly equal to a threshold is not flagged in those paths. The source CSV does not declare units for every field. The UI displays latency in ms, packet loss in percent, throughput in Mbps, and SINR in dB."
+  },
+  {
+    "id": "ai-and-routing",
+    "title": "AI provider and the AI vs quantum comparison",
+    "keywords": [
+      "AI",
+      "Capgemini",
+      "Generative Engine",
+      "API key",
+      "AI_API_KEY",
+      "AI_MODEL",
+      "AI_BASE_URL",
+      "Groq",
+      "Gemini",
+      "OpenAI",
+      "root cause",
+      "model",
+      "model name",
+      "model ID",
+      "where AI used",
+      "incident brief",
+      "chatbot",
+      "quantum",
+      "Qiskit",
+      "reinforcement learning",
+      "routing",
+      "heuristic",
+      "quantum",
+      "qaoa",
+      "qubit",
+      "compare",
+      "which is best",
+      "ai vs quantum"
+    ],
+    "sources": [
+      "agents/optimizer_agent.py",
+      "agents/quantum_agent.py",
+      "agents/comparison_agent.py",
+      "agents/action_plan.py",
+      "config/settings.py"
+    ],
+    "content": "The configured AI provider (AI_BASE_URL, AI_API_KEY, AI_MODEL in .env; Anthropic Claude Opus 5.5 by default, or Groq, Gemini, OpenAI, Capgemini) is called through the OpenAI-compatible Chat Completions API by the Analyzer (explains the likely root cause), the Optimizer (writes the AI solution), the Reviewer (consistency review), the Brief agent (plain-language brief) and the project chatbot. Both solutions solve the same decision: which of 8 remediation actions (antenna tilt, neighbour power, sub-band change, load balancing, backhaul reroute, QoS shaping, extra carrier, standby small cell) to apply. The plan score is a QUBO: benefit to the breached KPIs weighted by how far past their thresholds they are, minus effort, overlap between actions fixing the same KPI, conflicts (sub-band with carrier, tilt with small cell) and a coordination cost per extra change. The AI solution is the language model's choice (or a greedy rule-based choice if AI is unavailable). The quantum solution uses BF-DCQO (QAOA baseline) with 8 qubits and 3 layers, tuned with COBYLA and sampled with 1,024 shots, on an exact numpy statevector simulator; no quantum hardware is used (Qiskit is blocked on this machine). The exact best plan, found by checking all 256 combinations, grades both. The comparison recommends the higher-scoring plan; when they tie, the AI solution is recommended because it is faster, cheaper and runs on normal servers. At 8 variables quantum gives no advantage; it could matter only for much larger network-wide problems, which is unproven on today's noisy hardware."
+  },
+  {
+    "id": "project-chatbot",
+    "title": "Project assistant knowledge retrieval and accuracy",
+    "keywords": [
+      "chatbot",
+      "assistant",
+      "knowledge base",
+      "retrieval",
+      "RAG",
+      "sources",
+      "citations",
+      "question",
+      "answer",
+      "accuracy",
+      "conversation"
+    ],
+    "sources": [
+      "api/project_assistant.py",
+      "api/main.py",
+      "knowledge_base/project_knowledge.json",
+      "frontend/src/ProjectAssistant.jsx"
+    ],
+    "content": "POST /api/chat accepts a question, recent chat history, and optional selected tower and KPI row context. The assistant retrieves relevant records from knowledge_base/project_knowledge.json and adds on-request summaries of the four local CSV datasets plus the currently selected KPI row when available. It sends retrieved repository facts to the configured AI provider with instructions to avoid unsupported claims and returns source titles and file paths for display. If no project facts match, it returns a not-documented response without calling the model. The frontend keeps the recent conversation in browser component state; it is not stored in a project database. Retrieval and sources improve traceability but do not guarantee that model wording is always correct. If the AI provider is unavailable (no key, out of credit, rate limit or connection error), the assistant does not fail: it answers by quoting the most relevant sentences from the retrieved facts with [S#] citations and shows a notice that AI was unavailable. Greetings get a reply without a model call, and a question naming a tower (for example 'tower 2') focuses on that tower's CSV summary."
+  },
+  {
+    "id": "api",
+    "title": "FastAPI endpoints",
+    "keywords": [
+      "API",
+      "endpoint",
+      "route",
+      "GET",
+      "POST",
+      "REST",
+      "snapshot",
+      "chat",
+      "analysis",
+      "docs"
+    ],
+    "sources": [
+      "api/main.py",
+      "api/data_sources.py"
+    ],
+    "content": "Main endpoints: GET /api/ops/status, POST /api/ops/batches/next, POST /api/ops/schedule {mode: off|demo|real}, POST /api/ops/reset, GET /api/ops/incidents, GET /api/ops/incidents/{id}, POST /api/ops/incidents/{id}/decision {decision: approve|reject|request_changes, solution: ai|quantum, comment, approver}, POST /api/ops/incidents/{id}/work {status: in_progress|resolved, note}, GET /api/ops/team, /api/ops/events, /api/ops/agents, /api/ops/actions. Also GET /api/towers, /api/towers/{id}/snapshot, /api/towers/{id}/forecast, /api/network/topology, /routing, /placement, /spectrum and POST /api/chat."
+  },
+  {
+    "id": "safety-and-limitations",
+    "title": "Safety boundaries and current prototype limitations",
+    "keywords": [
+      "limitations",
+      "safety",
+      "production",
+      "security",
+      "privacy",
+      "accuracy",
+      "customer impact",
+      "SLA",
+      "runbook",
+      "automation",
+      "not live",
+      "changes",
+      "apply"
+    ],
+    "sources": [
+      "README.md",
+      "api/main.py",
+      "agents/quantum_agent.py",
+      "data/telecom_kpi.csv"
+    ],
+    "content": "All recommendations are advisory; the app never changes network configuration. Every change needs human approval except low-risk plans on non-critical incidents, which are auto-approved by policy and still logged. The data is demo data from 15-minute files, not live telemetry. AI output can be wrong and is labelled; rule-based fallbacks are labelled too. The quantum result comes from a simulator, not quantum hardware. State (incidents, approvals, work) is in memory and resets when the API restarts. Team names in data/team.json are fictional placeholders."
+  },
+  {
+    "id": "setup",
+    "title": "Local setup and run instructions",
+    "keywords": [
+      "setup",
+      "install",
+      "run",
+      "start",
+      "Windows",
+      "PowerShell",
+      "npm",
+      "Python",
+      "venv",
+      "frontend",
+      "backend",
+      "key",
+      "model"
+    ],
+    "sources": [
+      "README.md",
+      "run.py",
+      "frontend/package.json"
+    ],
+    "content": "From the project root on Windows, activate the Python environment with .venv\\Scripts\\Activate.ps1, install dependencies with python -m pip install -r requirements.txt, and start FastAPI with python run.py. In a second terminal run cd frontend, npm install, then npm run dev, and open http://127.0.0.1:5173. On the Operations dashboard press Process next file, or choose the Demo schedule (one file every 20 seconds) or Real time (every 15 minutes). For AI answers set AI_BASE_URL, AI_API_KEY and AI_MODEL in the project-root .env before starting FastAPI (see .env.example for Groq and Gemini free tiers); without a working key the agents use labelled rule-based fallbacks. To regenerate the 15-minute files run python -m scripts.make_batches. Keep the key out of frontend files and source control."
+  },
+  {
+    "id": "kpi-forecasting",
+    "title": "KPI forecasting and early breach warnings",
+    "keywords": [
+      "forecast",
+      "forecasting",
+      "prediction",
+      "predict",
+      "early warning",
+      "breach risk",
+      "trend",
+      "Holt",
+      "AR(1)",
+      "exponential smoothing",
+      "ForecastAgent",
+      "future",
+      "next hour"
+    ],
+    "sources": [
+      "agents/forecast_agent.py",
+      "frontend/src/ForecastPanel.jsx",
+      "SIGNAL_WARRIORS_TECHNICAL_GUIDE.md"
+    ],
+    "content": "ForecastAgent (agents/forecast_agent.py) predicts the next readings for all eight KPIs without AI or model calls. For each KPI it fits damped-trend Holt exponential smoothing, a mean-reverting AR(1), and persistence, and keeps the one with the smallest recent one-step error. Each forecast has an 80% range and is clipped to physical bounds. For each of the seven threshold rules it estimates breach probability; a rule not breached now that reaches 40% becomes an elevated-risk early warning. It runs in parallel with MonitorAgent on every live-pipeline tick after 12 readings, and GET /api/towers/{tower_id}/forecast forecasts the readings after each CSV for the dashboard's KPI forecast panel. Backtests: on the CSVs it matches the historical average (25-30% lower error than repeating the last value) because rows behave like independent samples; on the simulated stream it is within about 5% of repeating the last value. Warnings for new breaches within three readings were right about 17% of the time versus a 7% base rate and caught about 12% of breaches. Sudden random incidents cannot be forecast."
+  },
+  {
+    "id": "network-routing",
+    "title": "Traffic routing and congestion control",
+    "keywords": [
+      "routing",
+      "route",
+      "traffic",
+      "congestion",
+      "congestion control",
+      "backhaul",
+      "link",
+      "utilisation",
+      "utilization",
+      "load balancing",
+      "offload",
+      "shortest path",
+      "RoutingAgent",
+      "reroute",
+      "traffic engineering"
+    ],
+    "sources": [
+      "agents/routing_agent.py",
+      "api/network_routes.py",
+      "data/network_topology.json",
+      "frontend/src/network/NetworkPlanning.jsx"
+    ],
+    "content": "RoutingAgent (agents/routing_agent.py, GET /api/network/routing?traffic_scale=1.0) routes each tower's recent throughput to the core over the backhaul graph of fiber and microwave links. The baseline sends all traffic on the lowest base-latency path. The optimised plan uses incremental congestion-aware traffic assignment: traffic is placed in 20 chunks per tower, each on the path with the lowest queue-like delay, delay = base / (1 - utilisation). With the current CSV traffic, Tower 01's direct fiber link drops from about 112% to 78% utilisation by sending 30% of its traffic via Tower 02 and Tower 03, and average backhaul delay falls from about 35 ms to 4.5 ms. Congestion control advice covers rerouting, mobility load balancing (offloading cell-edge users from a tower whose congestion index exceeds 1 to a less loaded neighbour), and capacity upgrades or traffic shaping for links that stay above 90%. The traffic level can be scaled for busy hours (x1.3 to x2). These planners use a synthetic layout in data/network_topology.json (tower coordinates, backhaul links, population centres, sector azimuths and a small-cell layer) because the KPI CSVs contain no coordinates, links or population data, combined with each tower's last two hours (8 rows) of CSV KPIs. Results are advisory and nothing is applied to the network. They make no AI calls."
+  },
+  {
+    "id": "network-placement",
+    "title": "Cell tower and base station placement, including disaster mode",
+    "keywords": [
+      "placement",
+      "tower placement",
+      "site",
+      "siting",
+      "coverage",
+      "base station",
+      "new tower",
+      "disaster",
+      "disaster management",
+      "emergency",
+      "cell on wheels",
+      "COW",
+      "failed tower",
+      "PlacementAgent",
+      "MILP",
+      "optimisation"
+    ],
+    "sources": [
+      "agents/placement_agent.py",
+      "api/network_routes.py",
+      "data/network_topology.json",
+      "frontend/src/network/NetworkPlanning.jsx"
+    ],
+    "content": "PlacementAgent (agents/placement_agent.py, GET /api/network/placement) models demand on a 1 km grid from population centres and chooses sites from a 3 km candidate grid. It solves a maximal covering location problem as a mixed-integer programme with scipy's HiGHS solver (greedy fallback), adding sites one at a time until the coverage target is met, so it uses the fewest sites. Planning mode: the four towers (4.5 km radius) cover about 76% of demand; three new macro sites, led by one at the uncovered south new development, raise it to about 96% for a 95% target. Disaster mode (failed=tower-1,...): failed towers are removed and the planner places emergency cells on wheels (3 km radius) to restore coverage, by default to the pre-failure level; for example with Tower 01 down coverage falls from 76% to 47% and three emergency cells restore about 79%. It also lists population centres that stay uncovered. These planners use a synthetic layout in data/network_topology.json (tower coordinates, backhaul links, population centres, sector azimuths and a small-cell layer) because the KPI CSVs contain no coordinates, links or population data, combined with each tower's last two hours (8 rows) of CSV KPIs. Results are advisory and nothing is applied to the network. They make no AI calls."
+  },
+  {
+    "id": "network-spectrum",
+    "title": "5G spectrum allocation and interference management",
+    "keywords": [
+      "spectrum",
+      "spectrum allocation",
+      "channel",
+      "frequency",
+      "interference",
+      "SINR",
+      "capacity",
+      "dense network",
+      "small cell",
+      "reuse",
+      "sub-band",
+      "n78",
+      "bandwidth",
+      "SpectrumAgent",
+      "HetNet"
+    ],
+    "sources": [
+      "agents/spectrum_agent.py",
+      "api/network_routes.py",
+      "data/network_topology.json",
+      "frontend/src/network/NetworkPlanning.jsx"
+    ],
+    "content": "SpectrumAgent (agents/spectrum_agent.py, GET /api/network/spectrum) plans 100 MHz of n78 (3.5 GHz) spectrum for 12 macro sectors (three per tower) and six city-centre small cells. It estimates signal and interference with a 3GPP-style sector antenna pattern and log-distance path loss. Each cell uses the full band or one of N equal sub-bands; interference is scaled by channel overlap and capacity is 0.75 x Shannon capacity, capped at 5.5 bit/s/Hz. A greedy start plus local search maximises the demand-weighted sum of log-capacities (proportional fairness), for N = 1 to 4, and the best N is chosen. Compared with reuse-1, the optimised plan moves Tower 01's city-facing sectors and four small cells onto two 50 MHz sub-bands: the worst cell rises from about 46 to 199 Mbps (Tower 01 north sector SINR -2.8 to 15.9 dB), demand served from 98% to 100%, and total capacity about 6.5% higher; a fixed reuse-3 plan has about half the capacity. Values are model estimates, not measurements. These planners use a synthetic layout in data/network_topology.json (tower coordinates, backhaul links, population centres, sector azimuths and a small-cell layer) because the KPI CSVs contain no coordinates, links or population data, combined with each tower's last two hours (8 rows) of CSV KPIs. Results are advisory and nothing is applied to the network. They make no AI calls."
+  },
+  {
+    "id": "dashboard-ui",
+    "title": "Dashboard tabs and help icons",
+    "keywords": [
+      "dashboard",
+      "ui",
+      "tab",
+      "help",
+      "question mark",
+      "glossary",
+      "human approval tab",
+      "operations"
+    ],
+    "sources": [
+      "frontend/src/App.jsx",
+      "frontend/src/help/helpContent.js"
+    ],
+    "content": "The UI has four tabs. Operations dashboard: agent flow, 15-minute capture files with schedule controls, tower status, incident list and the incident detail with every step (detection, analysis, AI solution, quantum solution, comparison, review, approval and work, brief) plus agent activity. Human approval: incidents waiting for a decision with the approval form (choose AI or quantum, name, comment, approve, request changes or reject), the work tracker for assigned engineers, and the decision history. Network planning: routing, placement and spectrum tools. Help and glossary: every section has a question-mark icon; hovering it shows a short explanation and a link to a full page explaining why the section exists, how to read it, what rows and columns mean, and every term."
+  },
+  {
+    "id": "quantum",
+    "title": "Quantum algorithm and planning scenarios",
+    "keywords": [
+      "quantum",
+      "bf-dcqo",
+      "qaoa",
+      "qubit",
+      "counterdiabatic",
+      "scenario",
+      "flood",
+      "stadium",
+      "fibre cut",
+      "interference",
+      "disaster"
+    ],
+    "sources": [
+      "agents/quantum_engine.py",
+      "agents/quantum_agent.py",
+      "agents/routing_agent.py",
+      "agents/placement_agent.py",
+      "agents/spectrum_agent.py",
+      "data/scenarios/scenarios.json"
+    ],
+    "content": "The quantum algorithm is BF-DCQO (bias-field digitized counterdiabatic quantum optimisation, Cadavid et al. 2024). It runs a short Trotterized circuit with a first-order counterdiabatic term and repeats it with bias fields taken from the best measured answers until the answer stops improving. QAOA (2014) runs on the same problem as a baseline, and every possible answer is checked exactly so the dashboard shows whether each quantum answer is the true best. It is used for the incident fixes (8 qubits: which of the 8 actions to apply, scored by the plan-score QUBO from the breached KPIs, overlaps and conflicts) and in Network planning for routing (traffic split per tower, exact queue-delay cost), tower placement (best k sites, exact coverage, disaster mode) and spectrum (full band or own sub-band per cell, exact proportional-fair capacity). Everything runs on an exact state-vector simulator, not quantum hardware. Planning scenarios in data/scenarios: current network, flood (Tower 02 and 04 down), stadium event at Tower 03, fibre cut on Tower 01 backhaul, and interference on the lowest third of the band."
+  }
+]

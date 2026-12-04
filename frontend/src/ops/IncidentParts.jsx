@@ -1,0 +1,373 @@
+import { ArrowRight, Atom, Bot, Check, CircleCheck, Equal, FileText, Minus, ShieldCheck, Trophy, UserCheck, Wrench, X } from "lucide-react";
+import { HelpTip } from "../help/Help.jsx";
+import { clock, num, ROLE_LABELS, STATUS_LABELS, windowTime } from "../api.js";
+import { fmt, KPI_BY_KEY, ruleText } from "../kpi.js";
+
+const WHO = {
+  detection: "Calculation", analyzer: "AI", optimizer: "AI", quantum: "Quantum computer (simulated)",
+  comparison: "Calculation", reviewer: "Rules + AI", approval: "Person (approver)", work: "Person (engineer)", brief: "AI",
+};
+const STAGE_STATUS = {
+  pending: "Not started", running: "Working…", done: "Done", ai_unavailable: "Done (AI unavailable, rule-based used)",
+  waiting: "Waiting for a person", skipped: "Not needed", error: "Error",
+};
+
+function StatusPill({ status }) {
+  return <span className={`pill pill-${status}`}>{STATUS_LABELS[status] || status}</span>;
+}
+
+function SeverityPill({ severity }) {
+  const label = { high: "High severity", medium: "Medium severity", low: "Low · predicted", healthy: "Healthy" }[severity] || severity;
+  return <span className={`pill sev-${severity}`}>{label}</span>;
+}
+
+function Step({ number, question, explain, topic, icon: Icon, badge, children, className = "" }) {
+  return (
+    <section className={`card step-card ${className}`}>
+      <header className="step-head">
+        <span className="step-number">{number}</span>
+        <div className="step-titles">
+          <h3>{Icon && <Icon size={15} />} {question} <HelpTip topic={topic} label={question} /></h3>
+          <p>{explain}</p>
+        </div>
+        {badge && <div className="step-badge">{badge}</div>}
+      </header>
+      <div className="step-body">{children}</div>
+    </section>
+  );
+}
+
+function SourceBadge({ generation, message }) {
+  if (generation === "ai") return <span className="badge badge-ai">Written by AI</span>;
+  return <span className="badge badge-fallback" title={message || ""}>Rule-based (AI unavailable)</span>;
+}
+
+function Waiting() {
+  return <p className="note"><Minus size={12} /> Waiting for the previous step…</p>;
+}
+
+/* ---------- progress timeline ---------- */
+function ProgressTimeline({ incident }) {
+  return (
+    <section className="card">
+      <header className="card-head"><h3>Where is this incident now? <HelpTip topic="stage-tracker" /></h3></header>
+      <ol className="timeline">
+        {incident.stages.map((stage, index) => (
+          <li key={stage.key} className={`tl tl-${stage.status}`}>
+            <span className="tl-dot">{stage.status === "done" || stage.status === "ai_unavailable" ? <Check size={12} /> : index + 1}</span>
+            <div className="tl-body">
+              <div className="tl-line"><strong>{stage.label}</strong><span className="tl-who">{WHO[stage.key]}</span><span className={`tl-status tls-${stage.status}`}>{STAGE_STATUS[stage.status]}</span>{stage.duration_ms ? <span className="muted small">{num(stage.duration_ms)} ms</span> : null}</div>
+              {stage.summary && <p>{stage.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* ---------- step 1 ---------- */
+function DetectionCard({ incident }) {
+  const d = incident.detection;
+  return (
+    <Step number={1} question="What went wrong?" topic="detection" badge={<span className="badge">Calculation · no AI</span>}
+      explain="The KPI averages of this 15-minute window compared with their limits, plus a forecast for the next hour.">
+      <div className="facts">
+        <span>Tower <b>{incident.tower_name}</b></span>
+        <span>Window <b>{windowTime(incident.window_start)}</b></span>
+        <span><SeverityPill severity={d.severity} /></span>
+        <span>Urgency <b>{d.risk_score}/100</b></span>
+        {incident.recurrences.length > 0 && <span>Still bad in <b>{incident.recurrences.length} later window(s)</b></span>}
+      </div>
+      {d.breaches.length > 0 && (
+        <ul className="problem-list">
+          {d.breaches.map((b) => {
+            const kpi = KPI_BY_KEY[b.metric];
+            return (
+              <li key={b.label}>
+                <span className="problem-name">{kpi.name} <small>({kpi.short})</small></span>
+                <span className="problem-value bad">{fmt(b.metric, b.value)} {kpi.unit}</span>
+                <span className="problem-rule">{ruleText(b.metric)}</span>
+                <span className="problem-worst">worst minute: {fmt(b.metric, incident.worst[b.metric])} {kpi.unit}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {d.predicted.length > 0 && (
+        <ul className="problem-list predicted">
+          {d.predicted.map((p) => (
+            <li key={p.label}>
+              <span className="problem-name">{KPI_BY_KEY[p.metric].name} may go bad</span>
+              <span className="problem-value">{Math.round(p.probability * 100)}% chance</span>
+              <span className="problem-rule">within {p.minutes_ahead} minutes</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.forecast_status === "insufficient_history" && (
+        <p className="note">The next-hour forecast starts once 12 windows (3 hours) of data are collected; {d.history_points} so far.</p>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 2 ---------- */
+function AnalysisCard({ analysis }) {
+  return (
+    <Step number={2} question="Why did it happen?" topic="analysis" icon={Bot}
+      badge={analysis && <SourceBadge {...analysis} />}
+      explain="The Analyzer agent looks at which KPIs went bad together and names the most likely cause.">
+      {!analysis ? <Waiting /> : (
+        <>
+          <p className="answer">{analysis.likely_cause}</p>
+          <div className="facts"><span>Confidence <b>{analysis.confidence}</b></span></div>
+          {analysis.evidence.length > 0 && (
+            <details><summary>Evidence used ({analysis.evidence.length})</summary>
+              <ul className="plain-list">{analysis.evidence.map((e) => <li key={e.kpi}><b>{KPI_BY_KEY[e.kpi]?.name || e.kpi} = {num(e.value, 2)}</b>: {e.reason}</li>)}</ul>
+            </details>
+          )}
+          {analysis.message && <p className="note">{analysis.message}</p>}
+        </>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 3 ---------- */
+function PlanColumn({ kind, plan, recommended }) {
+  const isAI = kind === "ai";
+  return (
+    <div className={`plan ${recommended ? "plan-best" : ""}`}>
+      <div className="plan-head">
+        <span className={`plan-icon ${isAI ? "plan-ai" : "plan-q"}`}>{isAI ? <Bot size={16} /> : <Atom size={16} />}</span>
+        <div>
+          <strong>{isAI ? "AI solution" : "Quantum solution"} <HelpTip topic={isAI ? "ai-solution" : "quantum-solution"} /></strong>
+          <small>{isAI ? (plan.generation === "ai" ? "Language model chose the fixes" : "AI unavailable: simple rule chose the fixes") : "BF-DCQO algorithm on a simulated quantum computer"}</small>
+        </div>
+        {recommended && <span className="badge badge-win"><Trophy size={11} /> Best</span>}
+      </div>
+      {plan.actions.length === 0 ? <p className="note">No fix needed: keep monitoring.</p> : (
+        <ol className="fix-list">
+          {plan.actions.map((a) => (
+            <li key={a.id}>
+              <strong>{a.title}</strong>
+              <span>{a.description}</span>
+              <small>Fixes: {a.helps.join(", ")} · Done by: {ROLE_LABELS[a.owner_role] || a.owner_role} · Risk: <b className={`risk-${a.risk}`}>{a.risk}</b></small>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="plan-score">
+        <span>Plan score <b>{plan.evaluation.score}</b></span>
+        <span>Best possible reached <b>{plan.evaluation.pct_of_best}%</b></span>
+        <span>Problems covered <b>{plan.evaluation.kpis_addressed.length}/{plan.evaluation.kpis_addressed.length + plan.evaluation.kpis_unaddressed.length}</b></span>
+      </div>
+    </div>
+  );
+}
+
+function SolutionsCard({ incident }) {
+  const { ai, quantum, comparison } = incident;
+  const same = ai && quantum && ai.actions.map((a) => a.id).join() === quantum.actions.map((a) => a.id).join();
+  return (
+    <Step number={3} question="What should we do? Two answers" topic="ai-solution"
+      explain="The same problem is solved twice: once by AI and once by a quantum algorithm. Each picks fixes from the same list of 8 possible fixes.">
+      {!ai || !quantum ? <Waiting /> : (
+        <>
+          {ai.issue_summary && <p className="answer">{ai.issue_summary}</p>}
+          <div className="plans">
+            <PlanColumn kind="ai" plan={ai} recommended={comparison?.recommended === "ai"} />
+            <PlanColumn kind="quantum" plan={quantum} recommended={comparison?.recommended === "quantum"} />
+          </div>
+          {same && (
+            <div className="info-box">
+              <Equal size={15} />
+              <div>
+                <b>Both chose the same fixes. That is expected here.</b> With 8 possible fixes there are only 256 possible plans,
+                and the dashboard checks all 256 to find the best one. Both methods found that best plan, and no method can beat the best.
+                Quantum computing could only help on far bigger problems (millions of combinations), which is not proven on today's hardware.
+              </div>
+            </div>
+          )}
+          <div className={`approval-flag ${ai.human_approval_required ? "approval-yes" : "approval-no"}`}>
+            <UserCheck size={14} /> Human approval {ai.human_approval_required ? "needed" : "not needed"}: {ai.approval_reason}
+          </div>
+          <details>
+            <summary>Technical details</summary>
+            <div className="tech">
+              <p><b>AI:</b> {ai.method}. {ai.rationale} ({num(ai.runtime_ms)} ms)</p>
+              {ai.message && <p className="note">{ai.message}</p>}
+              <p><b>Quantum:</b> {quantum.rationale}</p>
+              <p>{quantum.details.qubits} qubits · {quantum.details.report.bfdcqo.circuit} · {quantum.details.two_qubit_gates} two-qubit gates · {quantum.details.shots} measurements ("shots") · {num(quantum.runtime_ms)} ms. {quantum.details.backend}.</p>
+              <table className="table">
+                <thead><tr><th>Quantum method</th><th>Found the best plan?</th><th>Chance per run</th><th>Time</th></tr></thead>
+                <tbody>
+                  {[["BF-DCQO (2024), used", quantum.details.report.bfdcqo], ["QAOA (2014), baseline", quantum.details.report.qaoa]].filter(([, run]) => run).map(([label, run]) => (
+                    <tr key={label}><td>{label}</td><td>{run.optimal ? "Yes" : `No, ${run.gap_pct}% short`}</td><td>{(run.probability_of_best * 100).toFixed(1)}%</td><td>{num(run.runtime_ms)} ms</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="small muted">Random guessing finds the best plan {(quantum.details.report.random_guess_probability * 100).toFixed(1)}% of the time. Most likely answers of the final BF-DCQO circuit:</p>
+              <table className="table">
+                <thead><tr><th>Measured result</th><th>Fixes</th><th>Chance per run</th><th>Score</th></tr></thead>
+                <tbody>{quantum.details.top_states.map((s) => <tr key={s.bitstring}><td><code>{s.bitstring}</code></td><td>{s.actions.join(", ") || "none"}</td><td>{(s.probability * 100).toFixed(1)}%</td><td>{s.score}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+        </>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 4 ---------- */
+function ComparisonCard({ comparison }) {
+  return (
+    <Step number={4} question="Which answer is better, and why?" topic="comparison" icon={Trophy}
+      badge={comparison && <span className="badge badge-win">Best: {comparison.recommended === "ai" ? "AI solution" : "Quantum solution"}</span>}
+      explain="Both plans are scored the same way and compared with the best possible plan. Practical points decide a tie.">
+      {!comparison ? <Waiting /> : (
+        <>
+          <p className="verdict">{comparison.headline}</p>
+          <ul className="plain-list">{comparison.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          <details>
+            <summary>Full comparison table</summary>
+            <table className="table compare-table">
+              <thead><tr><th>What is compared</th><th>AI solution</th><th>Quantum solution</th><th>Better</th></tr></thead>
+              <tbody>
+                {comparison.rows.map((row) => (
+                  <tr key={row.criterion}>
+                    <td><strong>{row.criterion}</strong><small>{row.explanation}</small></td>
+                    <td>{row.better === "ai" && <CircleCheck size={13} className="win" />} {row.ai}</td>
+                    <td>{row.better === "quantum" && <CircleCheck size={13} className="win" />} {row.quantum}</td>
+                    <td>{{ ai: "AI", quantum: "Quantum", equal: "Equal", info: "—" }[row.better]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 5 ---------- */
+function ReviewCard({ reviewer }) {
+  return (
+    <Step number={5} question="Is the plan safe to send to a person?" topic="review" icon={ShieldCheck}
+      badge={reviewer && <SourceBadge {...reviewer} />}
+      explain="The Reviewer agent double-checks the numbers and the plan before a human sees it.">
+      {!reviewer ? <Waiting /> : (
+        <>
+          <p className={`verdict ${reviewer.verdict === "ready_for_approval" ? "" : "warn"}`}>
+            {reviewer.verdict === "ready_for_approval" ? "All checks passed: sent to a person for approval." : "Some checks failed: the approver must read them carefully."}
+          </p>
+          <ul className="check-list">
+            {reviewer.checks.map((c) => (
+              <li key={c.name} className={c.passed ? "pass" : "fail"}>
+                {c.passed ? <Check size={14} /> : <X size={14} />} <b>{c.name}</b> <span>{c.detail}</span>
+              </li>
+            ))}
+          </ul>
+          {reviewer.notes.length > 0 && <ul className="plain-list">{reviewer.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        </>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 6 ---------- */
+function ApprovalCard({ incident }) {
+  const decision = incident.decision;
+  return (
+    <Step number={6} question="Who decides, and who fixes it?" topic="approval" icon={UserCheck} badge={<StatusPill status={incident.status} />}
+      explain="A responsible person approves or rejects. After approval the right engineer is assigned and updates the work status.">
+      {incident.status === "analyzing" && <p className="note">The agents are still working{incident.rework_count ? " on the requested changes" : ""}…</p>}
+      {!decision && incident.status === "awaiting_approval" && (
+        <div className="info-box warn-box">
+          <UserCheck size={15} />
+          <div>Waiting for <b>{incident.approver_name}</b> to decide. {incident.approval_reason}{" "}
+            <a href={`#/approvals/${incident.id}`}>Open in the Human approval tab <ArrowRight size={12} /></a></div>
+        </div>
+      )}
+      {decision && (
+        <ul className="plain-list">
+          <li><b>Decision:</b> {decision.decision === "auto_approved" ? "approved automatically (low-risk plan)" : decision.decision} by {decision.approver} ({decision.approver_role}) at {clock(decision.decided_at)}</li>
+          {decision.solution && <li><b>Chosen:</b> {decision.solution === "ai" ? "AI solution" : "Quantum solution"}</li>}
+          {decision.comment && <li><b>Comment:</b> “{decision.comment}”</li>}
+          {decision.assignee && <li><Wrench size={12} /> <b>Assigned to:</b> {decision.assignee} ({decision.assignee_role}) · work status: <StatusPill status={incident.status} /></li>}
+        </ul>
+      )}
+      {incident.log.length > 0 && (
+        <details>
+          <summary>History of this incident ({incident.log.length})</summary>
+          <ul className="plain-list log">{incident.log.map((entry, i) => <li key={i}><time>{clock(entry.at)}</time> <b>{entry.actor}</b>: {entry.action}{entry.note ? ` (${entry.note})` : ""}</li>)}</ul>
+        </details>
+      )}
+    </Step>
+  );
+}
+
+/* ---------- step 7 ---------- */
+function BriefCard({ brief, incident }) {
+  return (
+    <Step number={7} question="Summary report" topic="brief" icon={FileText} className="brief"
+      badge={brief && <SourceBadge {...brief} />}
+      explain="One page that explains the whole incident in plain words. Written after the human decision.">
+      {!brief ? (
+        <p className="note">{incident.status === "awaiting_approval" || incident.status === "analyzing"
+          ? "The report is written after the human decision." : "Writing the report…"}</p>
+      ) : (
+        <>
+          <h4 className="brief-title">{brief.title}</h4>
+          <p className="answer">{brief.plain_summary}</p>
+          {brief.sections.map((section) => (
+            <div className="brief-section" key={section.heading}>
+              <h5>{section.heading}</h5>
+              <p>{section.body}</p>
+              {section.bullets.length > 0 && <ul>{section.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>}
+            </div>
+          ))}
+          <ul className="disclaimers">{brief.disclaimers.map((d) => <li key={d}>{d}</li>)}</ul>
+        </>
+      )}
+    </Step>
+  );
+}
+
+function incidentTitle(incident) {
+  const d = incident.detection;
+  const names = d.breaches.map((b) => KPI_BY_KEY[b.metric].name.toLowerCase());
+  if (names.length) return `${incident.tower_name}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} out of limits`;
+  return `${incident.tower_name}: ${d.predicted[0] ? KPI_BY_KEY[d.predicted[0].metric].name.toLowerCase() : "a KPI"} may go out of limits`;
+}
+
+function IncidentDetail({ incident, showApproval = true }) {
+  return (
+    <div className="incident-detail">
+      <div className="detail-head">
+        <div>
+          <div className="eyebrow">{incident.id} · {windowTime(incident.window_start)}</div>
+          <h2>{incidentTitle(incident)}</h2>
+        </div>
+        <div className="badge-group"><SeverityPill severity={incident.severity} /><StatusPill status={incident.status} /></div>
+      </div>
+      {incident.error && <p className="error">{incident.error}</p>}
+      <ProgressTimeline incident={incident} />
+      <DetectionCard incident={incident} />
+      <AnalysisCard analysis={incident.analysis} />
+      <SolutionsCard incident={incident} />
+      <ComparisonCard comparison={incident.comparison} />
+      <ReviewCard reviewer={incident.reviewer} />
+      {showApproval && <ApprovalCard incident={incident} />}
+      <BriefCard brief={incident.brief} incident={incident} />
+    </div>
+  );
+}
+
+export {
+  AnalysisCard, BriefCard, ComparisonCard, DetectionCard, IncidentDetail, incidentTitle,
+  ReviewCard, SeverityPill, SolutionsCard, StatusPill,
+};
