@@ -350,10 +350,7 @@ class QiskitRunner:
                 self._jobs.pop(run_id, None)
             elif state == "DONE":
                 _score_results(run, space, labels, _counts(job.result()[0]), ideal)
-                try:
-                    run.quantum_seconds = job.metrics().get("usage", {}).get("quantum_seconds")
-                except Exception:
-                    pass
+                run.quantum_seconds = _quantum_seconds(job)
                 run.status, run.message = "done", "Ran on a real IBM quantum computer."
                 run.runtime_ms = round((time.perf_counter() - started) * 1000, 1)
                 run.finished_at = datetime.now(timezone.utc)
@@ -363,6 +360,20 @@ class QiskitRunner:
             run.finished_at = datetime.now(timezone.utc)
             self._jobs.pop(run_id, None)
         return run
+
+
+def _quantum_seconds(job) -> float | None:
+    """Seconds of QPU time IBM billed for the job, if it reports them."""
+    for read in (lambda: job.metrics().get("usage", {}).get("quantum_seconds"),
+                 lambda: job.metrics().get("usage", {}).get("seconds"),
+                 lambda: job.usage()):
+        try:
+            value = read()
+            if value is not None:
+                return float(value)
+        except Exception:
+            continue
+    return None
 
 
 def _safe_error(exc: Exception) -> str:

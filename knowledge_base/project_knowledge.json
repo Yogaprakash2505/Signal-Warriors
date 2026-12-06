@@ -484,5 +484,29 @@
       "frontend/src/security/SecurityPage.jsx"
     ],
     "content": "The Quantum security tab uses NIST post-quantum standards from August 2024. Every agent plan and human action is signed with ML-DSA-65 (FIPS 204) and chained by SHA3-256 hashes; a plan can only be approved if it matches the signed version. Approvers sign in with a personal approver code (scrypt-hashed, in data/keys/approvers.json; five wrong codes lock for a minute). High severity is decided by the NOC Shift Manager, others by the Duty Network Engineer; work updates by the assigned engineer. Each 15-minute KPI file is encrypted with hybrid ML-KEM-768 (FIPS 203) + X25519 and AES-256-GCM before the IngestAgent reads it; the link is simulated on one computer but the encryption is real. The 5G risk check shows SUCI (ECIES), core TLS and IPsec backhaul as high risk from Shor's algorithm, signatures as medium, and 128-bit AKA and radio ciphers as low risk from Grover's algorithm."
+  },
+  {
+    "id": "qiskit",
+    "title": "Qiskit and IBM quantum computers",
+    "keywords": [
+      "qiskit",
+      "ibm",
+      "ibm quantum",
+      "hardware",
+      "real quantum computer",
+      "qpu",
+      "shots",
+      "noise",
+      "simulator",
+      "fidelity",
+      "ibm_fez",
+      "statevector"
+    ],
+    "sources": [
+      "agents/qiskit_backend.py",
+      "api/qiskit_routes.py",
+      "frontend/src/ops/QiskitCard.jsx"
+    ],
+    "content": "Qiskit (IBM's open-source quantum toolkit, version 2.3.1 here) is used on every incident page, in the card 'Check the quantum answer with Qiskit' between the two solutions and the comparison, and on the Human approval page. It rebuilds the QuantumAgent's BF-DCQO circuit for the 8 candidate fixes (8 qubits) gate by gate (RY, RZ, RZZ, RX and the counterdiabatic Y and YZ terms) and checks it against the project's numpy simulator: fidelity 1.0 means the same quantum state. It learns the bias fields with Qiskit's StatevectorSampler, then measures the final circuit with a chosen number of shots (100 to 4,000). A shot is one run of the circuit plus one measurement, giving one plan; shots needed for a 99% chance of seeing the best plan once = ln(0.01)/ln(1-p). With IBM_QUANTUM_TOKEN in .env, a signed-in approver can send the same circuit, compiled to the chip's native gates (rz, sx, x, cz), to a real IBM quantum computer through qiskit-ibm-runtime SamplerV2. In a test on ibm_fez (156 qubits) the job took about 33 seconds including the queue and used 3 seconds of QPU time; the compiled circuit had 1,626 two-qubit gates, so hardware noise left only 0.4% of shots on the best plan versus 53% on the noise-free simulator, about the same as random guessing (0.39%). Today's hardware is too noisy for this circuit depth; the simulator results are the reliable ones."
   }
 ]
