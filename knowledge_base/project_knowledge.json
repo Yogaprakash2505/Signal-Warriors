@@ -452,5 +452,37 @@
       "data/scenarios/scenarios.json"
     ],
     "content": "The quantum algorithm is BF-DCQO (bias-field digitized counterdiabatic quantum optimisation, Cadavid et al. 2024). It runs a short Trotterized circuit with a first-order counterdiabatic term and repeats it with bias fields taken from the best measured answers until the answer stops improving. QAOA (2014) runs on the same problem as a baseline, and every possible answer is checked exactly so the dashboard shows whether each quantum answer is the true best. It is used for the incident fixes (8 qubits: which of the 8 actions to apply, scored by the plan-score QUBO from the breached KPIs, overlaps and conflicts) and in Network planning for routing (traffic split per tower, exact queue-delay cost), tower placement (best k sites, exact coverage, disaster mode) and spectrum (full band or own sub-band per cell, exact proportional-fair capacity). Everything runs on an exact state-vector simulator, not quantum hardware. Planning scenarios in data/scenarios: current network, flood (Tower 02 and 04 down), stadium event at Tower 03, fibre cut on Tower 01 backhaul, and interference on the lowest third of the band."
+  },
+  {
+    "id": "security",
+    "title": "Quantum-safe security (post-quantum cryptography)",
+    "keywords": [
+      "security",
+      "post-quantum",
+      "pqc",
+      "ml-dsa",
+      "ml-kem",
+      "kyber",
+      "dilithium",
+      "signature",
+      "audit",
+      "approver code",
+      "sign in",
+      "login",
+      "encryption",
+      "suci",
+      "5g risk",
+      "tamper",
+      "fips 203",
+      "fips 204"
+    ],
+    "sources": [
+      "agents/pq_crypto.py",
+      "agents/audit_trail.py",
+      "api/security_routes.py",
+      "api/approver_auth.py",
+      "frontend/src/security/SecurityPage.jsx"
+    ],
+    "content": "The Quantum security tab uses NIST post-quantum standards from August 2024. Every agent plan and human action is signed with ML-DSA-65 (FIPS 204) and chained by SHA3-256 hashes; a plan can only be approved if it matches the signed version. Approvers sign in with a personal approver code (scrypt-hashed, in data/keys/approvers.json; five wrong codes lock for a minute). High severity is decided by the NOC Shift Manager, others by the Duty Network Engineer; work updates by the assigned engineer. Each 15-minute KPI file is encrypted with hybrid ML-KEM-768 (FIPS 203) + X25519 and AES-256-GCM before the IngestAgent reads it; the link is simulated on one computer but the encryption is real. The 5G risk check shows SUCI (ECIES), core TLS and IPsec backhaul as high risk from Shor's algorithm, signatures as medium, and 128-bit AKA and radio ciphers as low risk from Grover's algorithm."
   }
 ]

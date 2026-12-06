@@ -9,6 +9,10 @@ approval tab. An approved plan is assigned to the responsible engineer, who
 moves it to in progress and resolved; the brief is written after the
 decision and updated as the work progresses.
 
+Every agent plan and human action is signed with ML-DSA-65 into a
+hash-chained audit trail (agents/audit_trail.py). A plan can only be approved
+if it still matches the version the agents signed.
+
 State is kept in memory: restarting the API starts the demo again.
 """
 
@@ -23,8 +27,9 @@ from pydantic import BaseModel, Field
 
 from agents.action_plan import Problem, build_problem
 from agents.analyzer_agent import AnalyzerAgent, AnalyzerOutput
+from agents.audit_trail import AuditTrail, plan_digest
 from agents.base import AgentEvent, KPIReading, KPIValues
-from agents.batch_source import BATCH_DIR, BatchWindow, IngestAgent, TowerWindow, list_batch_files
+from agents.batch_source import BATCH_DIR, BatchWindow, IngestAgent, SecureTransfer, TowerWindow, list_batch_files
 from agents.brief_agent import BriefAgent, BriefInput, BriefOutput, Decision, build_sections
 from agents.comparison_agent import ComparisonAgent, ComparisonOutput
 from agents.detection_agent import DetectionAgent, DetectionOutput
@@ -40,6 +45,8 @@ from api.data_sources import DATA_DIR, TOWERS
 
 TEAM_FILE = DATA_DIR / "team.json"
 SCHEDULE_SECONDS = {"demo": 20, "real": 15 * 60}
+SUPERVISOR_ROLE = "noc_shift_manager"  # may act on any incident
+SYSTEM_IDENTITY = "system"  # key used by the agents and the auto-approval policy
 OPEN_STATUSES = {"analyzing", "awaiting_approval", "approved", "in_progress"}
 
 StageKey = Literal["detection", "analyzer", "optimizer", "quantum", "comparison", "reviewer", "approval", "work", "brief"]
@@ -111,6 +118,7 @@ class Incident(BaseModel):
     approver_role: str
     approver_name: str
     decision: Decision | None = None
+    assignee_key: str | None = None
     brief: BriefOutput | None = None
     stages: list[Stage]
     log: list[LogEntry] = Field(default_factory=list)
@@ -128,6 +136,7 @@ class ProcessedWindow(BaseModel):
     rows: int
     towers: dict[str, str]  # tower_id -> healthy | incident | predicted
     new_incidents: list[str]
+    transfer: SecureTransfer | None = None
 
 
 class TowerStatus(BaseModel):
@@ -162,6 +171,7 @@ class OperationsCoordinator:
             "ReviewerAgent": ReviewerAgent(sink),
         }
         self.brief_agent = BriefAgent(sink)
+        self.audit = AuditTrail()
         self.reset_state()
 
     # ---- state -------------------------------------------------------
@@ -177,6 +187,7 @@ class OperationsCoordinator:
         self.schedule_mode: Literal["off", "demo", "real"] = "off"
         self.next_run_at: datetime | None = None
         self.events.clear()
+        self.audit.clear()
 
     async def reset(self) -> None:
         await self.set_schedule("off")
@@ -274,7 +285,7 @@ class OperationsCoordinator:
                 status.open_incident = found.id if found else None
             processed = ProcessedWindow(
                 file=path.name, window_start=window.window_start, processed_at=_now(),
-                rows=window.rows, towers=tower_states, new_incidents=new_ids,
+                rows=window.rows, towers=tower_states, new_incidents=new_ids, transfer=window.transfer,
             )
             self.processed.append(processed)
             return processed
@@ -359,7 +370,30 @@ class OperationsCoordinator:
         incident.quantum = result["quantum"]
         incident.comparison = result["comparison"]
         incident.reviewer = result["reviewer"]
+        self._sign_plans(incident)
         self._route_for_approval(incident)
+
+    # ---- signatures --------------------------------------------------
+    def _sign_plans(self, incident: Incident) -> None:
+        for kind, plan in (("ai", incident.ai), ("quantum", incident.quantum)):
+            self.audit.append(
+                incident.id, "Plan signed", "OptimizerAgent" if kind == "ai" else "QuantumAgent", SYSTEM_IDENTITY, SYSTEM_IDENTITY,
+                {"solution": kind, "plan_digest": plan_digest(incident.id, kind, plan),
+                 "actions": [action.title for action in plan.actions], "score": plan.evaluation.score},
+            )
+
+    def _check_plan_signature(self, incident: Incident, kind: str) -> str:
+        plan = incident.ai if kind == "ai" else incident.quantum
+        record = self.audit.latest_plan(incident.id, kind)
+        digest = plan_digest(incident.id, kind, plan)
+        if record is None or self.audit.check_record(record) or record.detail.get("plan_digest") != digest:
+            raise ValueError("The plan no longer matches the version the agents signed, so it cannot be approved.")
+        return digest
+
+    def _authorize(self, incident: Incident, role: str | None, allowed: set[str], what: str) -> None:
+        if role is not None and role not in allowed | {SUPERVISOR_ROLE}:
+            names = " or ".join(sorted({self._person(item)[0] for item in allowed | {SUPERVISOR_ROLE} if item}))
+            raise PermissionError(f"Only {names} may {what} {incident.id}.")
 
     def _recommended(self, incident: Incident):
         return incident.ai if incident.comparison.recommended == "ai" else incident.quantum
@@ -381,6 +415,9 @@ class OperationsCoordinator:
             return
         approval.status = "skipped"
         approval.summary = reason
+        digest = self._check_plan_signature(incident, incident.comparison.recommended)
+        self.audit.append(incident.id, "Auto-approved", "Policy", SYSTEM_IDENTITY, SYSTEM_IDENTITY,
+                          {"solution": incident.comparison.recommended, "plan_digest": digest, "reason": reason})
         self._apply_decision(incident, Decision(
             decision="auto_approved",
             solution=incident.comparison.recommended,
@@ -396,15 +433,19 @@ class OperationsCoordinator:
             raise KeyError("Incident not found.")
         return incident
 
-    async def decide(self, incident_id: str, decision: str, solution: str | None, comment: str, approver: str | None) -> Incident:
+    async def decide(self, incident_id: str, decision: str, solution: str | None, comment: str,
+                     approver: str | None, signer_role: str | None = None) -> Incident:
+        """signer_role is the signed-in team member (from the API); None is for internal use and tests."""
         incident = self.get(incident_id)
         if incident.status != "awaiting_approval":
             raise ValueError("This incident is not waiting for approval.")
-        name = approver or incident.approver_name
-        role_title = self._person(incident.approver_role)[1]
+        self._authorize(incident, signer_role, {incident.approver_role}, "decide on")
+        identity = signer_role or incident.approver_role
+        name, role_title = self._person(identity) if signer_role else (approver or incident.approver_name, self._person(incident.approver_role)[1])
         if decision == "request_changes":
             if not comment.strip():
                 raise ValueError("Write what should change in the comment.")
+            self.audit.append(incident.id, "Requested changes", name, identity, identity, {"comment": comment.strip()})
             incident.rework_count += 1
             incident.status = "analyzing"
             for key in ("optimizer", "comparison", "reviewer", "approval"):
@@ -415,6 +456,13 @@ class OperationsCoordinator:
             return incident
         if decision not in ("approve", "reject"):
             raise ValueError("Unknown decision.")
+        if decision == "approve":
+            chosen = solution or incident.comparison.recommended
+            digest = self._check_plan_signature(incident, chosen)
+            self.audit.append(incident.id, "Approved", name, identity, identity,
+                              {"solution": chosen, "plan_digest": digest, "comment": comment.strip()})
+        else:
+            self.audit.append(incident.id, "Rejected", name, identity, identity, {"comment": comment.strip()})
         self._apply_decision(incident, Decision(
             decision="approved" if decision == "approve" else "rejected",
             solution=(solution or incident.comparison.recommended) if decision == "approve" else None,
@@ -437,6 +485,7 @@ class OperationsCoordinator:
             role = owner_for([item.id for item in chosen.actions], incident.detection)
             name, title = self._person(role)
             decision.assignee, decision.assignee_role = name, title
+            incident.assignee_key = role
             incident.status = "approved"
             if decision.decision == "approved":
                 approval.status = "done"
@@ -472,16 +521,21 @@ class OperationsCoordinator:
             self._stage(incident, "brief").status = "error"
             self._log(incident, "BriefAgent", "Brief failed", str(exc))
 
-    async def update_work(self, incident_id: str, status: str, note: str, by: str | None) -> Incident:
+    async def update_work(self, incident_id: str, status: str, note: str, by: str | None,
+                          signer_role: str | None = None) -> Incident:
         incident = self.get(incident_id)
         if incident.status == status or (incident.status == "resolved" and status == "in_progress"):
             return incident  # repeated click: already there, nothing to do
+        self._authorize(incident, signer_role, {incident.assignee_key} if incident.assignee_key else set(), "update the work on")
         allowed = {"approved": {"in_progress", "resolved"}, "in_progress": {"resolved"}}
         if status not in allowed.get(incident.status, set()):
             labels = {"awaiting_approval": "is still waiting for approval", "rejected": "was rejected",
                       "analyzing": "is still being analysed"}
             raise ValueError(f"{incident.id} {labels.get(incident.status, 'cannot be updated')}, so its work status cannot change.")
-        name = by or (incident.decision.assignee if incident.decision else "Engineer")
+        name = self._person(signer_role)[0] if signer_role else (by or (incident.decision.assignee if incident.decision else "Engineer"))
+        identity = signer_role or incident.assignee_key or SYSTEM_IDENTITY
+        self.audit.append(incident.id, "Started work" if status == "in_progress" else "Resolved", name, identity, identity,
+                          {"status": status, "note": note.strip()})
         incident.status = status
         work = self._stage(incident, "work")
         if status == "in_progress":

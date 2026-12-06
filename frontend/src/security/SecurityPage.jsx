@@ -1,0 +1,233 @@
+import { useState } from "react";
+import { AlertTriangle, Check, FileLock2, FlaskConical, KeyRound, Radio, ShieldCheck, X } from "lucide-react";
+import { HelpTip, SectionTitle } from "../help/Help.jsx";
+import { api, clock, usePolling } from "../api.js";
+
+const RISKS = [
+  {
+    part: "Subscriber identity (SUCI)",
+    today: "ECIES with X25519 (profile A) or P-256 (profile B) hides the permanent ID (SUPI)",
+    threat: "Shor's algorithm breaks elliptic curves. Recorded SUCIs could later reveal who was where.",
+    risk: "high",
+    fix: "Concealment with ML-KEM (hybrid with X25519), under study in 3GPP",
+    here: "Same hybrid method as the tower link on this page",
+  },
+  {
+    part: "Core network interfaces (SBA, N32 between operators)",
+    today: "TLS 1.3 with elliptic-curve key exchange; RSA/ECDSA certificates",
+    threat: "Shor's algorithm: recorded sessions can be decrypted later (harvest now, decrypt later).",
+    risk: "high",
+    fix: "Hybrid TLS key exchange X25519MLKEM768 now; ML-DSA certificates later",
+    here: "",
+  },
+  {
+    part: "Backhaul and transport (IPsec / IKEv2)",
+    today: "Diffie-Hellman or elliptic-curve key exchange",
+    threat: "Shor's algorithm: recorded backhaul traffic, like the KPI files, can be decrypted later.",
+    risk: "high",
+    fix: "IKEv2 with an extra ML-KEM exchange (RFC 9370)",
+    here: "KPI files from towers use ML-KEM-768 + X25519",
+  },
+  {
+    part: "Software, configuration and O&M signatures",
+    today: "RSA or ECDSA signatures and certificates",
+    threat: "Shor's algorithm would let an attacker forge updates or approvals. Needs a quantum computer at attack time.",
+    risk: "medium",
+    fix: "ML-DSA (FIPS 204) or SLH-DSA (FIPS 205)",
+    here: "Every plan and approval is signed with ML-DSA-65",
+  },
+  {
+    part: "Subscriber authentication (5G-AKA)",
+    today: "Shared 128-bit secret key K in the SIM; MILENAGE or TUAK",
+    threat: "Grover's algorithm only halves the effective key length; 128-bit is still considered strong.",
+    risk: "low",
+    fix: "256-bit K (TUAK already supports it)",
+    here: "",
+  },
+  {
+    part: "Radio encryption and integrity (NEA / NIA)",
+    today: "128-bit SNOW 3G, AES and ZUC",
+    threat: "Grover's algorithm, as above.",
+    risk: "low",
+    fix: "256-bit algorithms such as AES-256 and ZUC-256, being added by 3GPP",
+    here: "",
+  },
+];
+
+function AuditTrail() {
+  const { data: records, reload } = usePolling("/api/security/audit", 3000);
+  const [check, setCheck] = useState(null);
+  const [busy, setBusy] = useState("");
+  const run = async (kind) => {
+    setBusy(kind);
+    try {
+      setCheck({ kind, data: await api(`/api/security/audit/${kind}`, { method: "POST" }) });
+      reload();
+    } finally { setBusy(""); }
+  };
+  const result = check?.kind === "verify" ? check.data : check?.data?.result;
+  return (
+    <section className="panel">
+      <SectionTitle eyebrow="ML-DSA-65 · FIPS 204" title="Signed audit trail" topic="quantum-security" />
+      <p className="small muted">Every agent plan and every human action is signed and chained to the record before it. Change, delete or reorder any record and the check fails.</p>
+      <div className="button-row">
+        <button type="button" className="primary" disabled={busy !== ""} onClick={() => run("verify")}><ShieldCheck size={14} /> Verify all signatures</button>
+        <button type="button" className="ghost" disabled={busy !== ""} onClick={() => run("tamper-test")}><FlaskConical size={14} /> Tamper test (on a copy)</button>
+      </div>
+      {check && (check.kind === "tamper-test" && !check.data.done ? <p className="note">{check.data.message}</p> : (
+        <div className={`info-box ${result.ok ? "box-ok" : "box-bad"}`}>
+          {result.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
+          <div>
+            {check.kind === "tamper-test" && <><b>Changed:</b> {check.data.changed}. {check.data.message}<br /></>}
+            <b>{result.summary}</b>
+            {result.problems.length > 0 && <ul className="plain-list">{result.problems.map((p, i) => <li key={i}>Record #{p.seq}: {p.reason}</li>)}</ul>}
+          </div>
+        </div>
+      ))}
+      {!records?.length ? <p className="note">No records yet. Process a capture file on the Operations dashboard.</p> : (
+        <div className="table-wrap tall">
+          <table className="table">
+            <thead><tr><th>#</th><th>Time</th><th>Incident</th><th>Action</th><th>By</th><th>Details</th><th>Signed by key</th><th>Signature</th></tr></thead>
+            <tbody>
+              {records.map((r) => (
+                <tr key={r.seq}>
+                  <td>{r.seq}</td>
+                  <td>{clock(r.at)}</td>
+                  <td><a href={`#/ops/${r.incident_id}`}>{r.incident_id}</a></td>
+                  <td><b>{r.action}</b></td>
+                  <td>{r.actor}<small>{r.signer === "system" ? "agents' key" : r.actor_role}</small></td>
+                  <td><small>{[r.detail.solution && `${r.detail.solution === "ai" ? "AI" : "Quantum"} plan`, r.detail.actions?.join(", "),
+                    r.detail.comment || r.detail.note, r.detail.plan_digest && `plan ${r.detail.plan_digest.slice(0, 10)}…`].filter(Boolean).join(" · ")}</small></td>
+                  <td><code>{r.fingerprint}</code></td>
+                  <td><small>{r.signature_bytes.toLocaleString()} bytes</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Keys() {
+  const { data } = usePolling("/api/security/keys", 60000);
+  if (!data) return null;
+  return (
+    <section className="panel">
+      <SectionTitle eyebrow="WHO SIGNS" title="Signing keys" topic="approver-sign-in" />
+      <p className="small muted">One ML-DSA-65 key pair per person, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>Name</th><th>Role</th><th>Public key fingerprint</th><th>Public key size</th></tr></thead>
+          <tbody>
+            {data.signers.map((s) => <tr key={s.role}><td><b>{s.name}</b></td><td>{s.title}</td><td><code>{s.fingerprint}</code></td><td>{s.public_key_bytes.toLocaleString()} bytes</td></tr>)}
+            <tr><td><b>NOC receiver</b></td><td>Decrypts tower KPI files (ML-KEM-768 + X25519)</td><td><code>{data.noc.fingerprint}</code></td><td>{data.noc.public_key_bytes.toLocaleString()} bytes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function TowerLink() {
+  const { data } = usePolling("/api/security/link", 4000);
+  if (!data) return null;
+  return (
+    <section className="panel">
+      <SectionTitle eyebrow="ML-KEM-768 + X25519 · FIPS 203" title="Encrypted tower link" topic="tower-link" />
+      <p className="small muted">Each 15-minute KPI file is encrypted by the tower for the NOC key <code>{data.noc_fingerprint}</code> and checked before the agents read it. {data.algorithm}.</p>
+      {!data.transfers.length ? <p className="note">No files received yet. Process a capture file on the Operations dashboard.</p> : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>File</th><th>Received</th><th>File size</th><th>Encrypted size</th><th>Extra bytes</th><th>Encrypt</th><th>Decrypt + check</th><th>Integrity</th></tr></thead>
+            <tbody>
+              {data.transfers.map((t) => (
+                <tr key={t.file}>
+                  <td><FileLock2 size={12} /> {t.file}</td><td>{clock(t.processed_at)}</td>
+                  <td>{t.plaintext_bytes.toLocaleString()} B</td><td>{t.envelope_bytes.toLocaleString()} B</td><td>+{t.overhead_bytes.toLocaleString()} B</td>
+                  <td>{t.seal_ms} ms</td><td>{t.open_ms} ms</td>
+                  <td>{t.verified ? <span className="ok"><Check size={12} /> intact</span> : <span className="bad"><X size={12} /> refused</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RiskCheck() {
+  const { data: bench } = usePolling("/api/security/benchmark", 600000);
+  return (
+    <section className="panel">
+      <SectionTitle eyebrow="5G NETWORK" title="Quantum-risk check" topic="quantum-risk-5g" />
+      <p className="small muted">Which parts of a 5G network a large quantum computer would threaten, and what replaces them. NIST plans to retire RSA and elliptic-curve methods by 2035.</p>
+      <div className="table-wrap">
+        <table className="table risk-table">
+          <thead><tr><th>Part of 5G</th><th>Protected today by</th><th>Quantum threat</th><th>Risk</th><th>Post-quantum replacement</th><th>In Signal Warriors</th></tr></thead>
+          <tbody>
+            {RISKS.map((r) => (
+              <tr key={r.part}>
+                <td><b>{r.part}</b></td><td>{r.today}</td><td>{r.threat}</td>
+                <td><span className={`pill risk-${r.risk}`}>{r.risk}</span></td>
+                <td>{r.fix}</td><td>{r.here ? <span className="ok"><Check size={12} /> {r.here}</span> : <span className="muted">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h4>Today's methods vs their replacements, measured on this computer</h4>
+      {bench && (
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>Job</th><th>Method</th><th>Quantum-safe</th><th>Public key</th><th>Sent each time</th><th>Speed (average of 50 runs)</th></tr></thead>
+            <tbody>
+              {bench.map((b) => (
+                <tr key={b.algorithm}>
+                  <td>{b.job}</td><td><b>{b.algorithm}</b></td>
+                  <td>{b.quantum_safe ? <span className="ok"><Check size={12} /> yes</span> : <span className="bad"><X size={12} /> no</span>}</td>
+                  <td>{b.public_key_bytes.toLocaleString()} B</td><td>{b.sent_bytes.toLocaleString()} B</td>
+                  <td>{b.first_step} {b.first_ms} ms · {b.second_step} {b.second_ms} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="small muted">The post-quantum methods are about as fast; the main cost is size: keys and signatures are tens of times bigger, which matters for radio messages and small IoT devices.</p>
+    </section>
+  );
+}
+
+function SecurityIntro() {
+  return (
+    <section className="panel start-here">
+      <div className="start-intro">
+        <h1>Quantum-safe security <HelpTip topic="quantum-security" label="Quantum-safe security" /></h1>
+        <p>Quantum computers help this project optimise the network, but a large one could also break the encryption networks use today.
+          Signal Warriors uses the 2024 NIST post-quantum standards, which run on normal computers:</p>
+      </div>
+      <div className="plan-tools">
+        <div className="plan-tool"><b><ShieldCheck size={15} /> Signed approvals</b><p>Every plan and decision is signed with <b>ML-DSA-65</b>. Approvers sign in with their own code.</p></div>
+        <div className="plan-tool"><b><KeyRound size={15} /> Encrypted tower data</b><p>KPI files travel encrypted with <b>ML-KEM-768 + X25519</b>; a changed file is refused.</p></div>
+        <div className="plan-tool"><b><Radio size={15} /> 5G risk check</b><p>Which parts of a 5G network are at risk, and what replaces them.</p></div>
+      </div>
+    </section>
+  );
+}
+
+function SecurityPage() {
+  return (
+    <div className="page">
+      <SecurityIntro />
+      <AuditTrail />
+      <TowerLink />
+      <RiskCheck />
+      <Keys />
+    </div>
+  );
+}
+
+export { SecurityPage };

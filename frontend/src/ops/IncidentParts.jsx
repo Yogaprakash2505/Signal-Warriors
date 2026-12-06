@@ -2,6 +2,7 @@ import { ArrowRight, Atom, Bot, Check, CircleCheck, Equal, FileText, Minus, Shie
 import { HelpTip } from "../help/Help.jsx";
 import { clock, num, ROLE_LABELS, STATUS_LABELS, windowTime } from "../api.js";
 import { fmt, KPI_BY_KEY, ruleText } from "../kpi.js";
+import { QiskitCard } from "./QiskitCard.jsx";
 
 const WHO = {
   detection: "Calculation", analyzer: "AI", optimizer: "AI", quantum: "Quantum computer (simulated)",
@@ -359,6 +360,7 @@ function IncidentDetail({ incident, showApproval = true }) {
       <DetectionCard incident={incident} />
       <AnalysisCard analysis={incident.analysis} />
       <SolutionsCard incident={incident} />
+      <QiskitCard incident={incident} />
       <ComparisonCard comparison={incident.comparison} />
       <ReviewCard reviewer={incident.reviewer} />
       {showApproval && <ApprovalCard incident={incident} />}

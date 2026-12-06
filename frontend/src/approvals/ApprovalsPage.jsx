@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, MessageSquare, RotateCcw, Wrench, X } from "lucide-react";
+import { Check, Lock, MessageSquare, RotateCcw, ShieldCheck, Wrench, X } from "lucide-react";
 import { SectionTitle } from "../help/Help.jsx";
-import { api, clock, usePolling, windowTime } from "../api.js";
+import { api, clock, useApprover, usePolling, windowTime } from "../api.js";
+import { canActAs, SignIn } from "./SignIn.jsx";
+import { QiskitCard } from "../ops/QiskitCard.jsx";
 import {
   AnalysisCard, ComparisonCard, DetectionCard, IncidentDetail, incidentTitle, ReviewCard, SeverityPill, SolutionsCard, StatusPill,
 } from "../ops/IncidentParts.jsx";
@@ -10,15 +12,18 @@ function DecisionForm({ incident, team, onDone }) {
   const recommended = incident.comparison?.recommended || "ai";
   const [solution, setSolution] = useState(recommended);
   const [comment, setComment] = useState("");
-  const [name, setName] = useState(incident.approver_name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { setSolution(recommended); setComment(""); setName(incident.approver_name); setError(""); }, [incident.id, recommended, incident.approver_name]);
+  const approver = useApprover();
+  useEffect(() => { setSolution(recommended); setComment(""); setError(""); }, [incident.id, recommended]);
   const role = team?.[incident.approver_role]?.title || "";
+  const allowed = canActAs(approver, incident.approver_role);
+  const who = incident.approver_role === "noc_shift_manager"
+    ? `${incident.approver_name} (NOC Shift Manager)` : `${incident.approver_name} or the NOC Shift Manager`;
   const submit = async (decision) => {
     setBusy(true); setError("");
     try {
-      await api(`/api/ops/incidents/${incident.id}/decision`, { method: "POST", body: { decision, solution, comment, approver: name } });
+      await api(`/api/ops/incidents/${incident.id}/decision`, { method: "POST", body: { decision, solution, comment }, signed: true });
       onDone();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   };
@@ -41,16 +46,20 @@ function DecisionForm({ incident, team, onDone }) {
           );
         })}
       </fieldset>
-      <label className="field">Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
+      <p className={allowed ? "small ok" : "small bad"}>
+        {allowed ? <><ShieldCheck size={13} /> Deciding as <b>{approver.name}</b>; your decision will be signed with ML-DSA-65.</>
+          : approver ? <><Lock size={13} /> You are signed in as {approver.name}. Only {who} can decide this one.</>
+            : <><Lock size={13} /> Sign in at the top of the page as {who} to decide.</>}
+      </p>
       <label className="field">Comment <small>(required for “Request changes”)</small>
         <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000}
           placeholder="e.g. Approved for tonight's maintenance window. Inform the field team before the tilt change." />
       </label>
       {error && <p className="error">{error}</p>}
       <div className="button-row">
-        <button type="button" className="primary" disabled={busy} onClick={() => submit("approve")}><Check size={14} /> Approve and assign</button>
-        <button type="button" className="ghost" disabled={busy} onClick={() => submit("request_changes")}><RotateCcw size={13} /> Request changes</button>
-        <button type="button" className="danger" disabled={busy} onClick={() => submit("reject")}><X size={14} /> Reject</button>
+        <button type="button" className="primary" disabled={busy || !allowed} onClick={() => submit("approve")}><Check size={14} /> Approve and assign</button>
+        <button type="button" className="ghost" disabled={busy || !allowed} onClick={() => submit("request_changes")}><RotateCcw size={13} /> Request changes</button>
+        <button type="button" className="danger" disabled={busy || !allowed} onClick={() => submit("reject")}><X size={14} /> Reject</button>
       </div>
     </section>
   );
@@ -73,6 +82,7 @@ function PendingReview({ id, team, onDone }) {
       <DetectionCard incident={data} />
       <AnalysisCard analysis={data.analysis} />
       <SolutionsCard incident={data} />
+      <QiskitCard incident={data} />
       <ComparisonCard comparison={data.comparison} />
       <ReviewCard reviewer={data.reviewer} />
     </div>
@@ -84,10 +94,11 @@ function WorkTracker({ items, onChange }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(null);
   const [local, setLocal] = useState({}); // status shown right after a click, before the next refresh
+  const approver = useApprover();
   const update = async (id, status) => {
     setError(""); setBusy(id);
     try {
-      await api(`/api/ops/incidents/${id}/work`, { method: "POST", body: { status, note: notes[id] || "" } });
+      await api(`/api/ops/incidents/${id}/work`, { method: "POST", body: { status, note: notes[id] || "" }, signed: true });
       setLocal({ ...local, [id]: status });
       setNotes({ ...notes, [id]: "" });
       onChange();
@@ -101,7 +112,7 @@ function WorkTracker({ items, onChange }) {
   return (
     <section className="panel">
       <SectionTitle eyebrow="AFTER APPROVAL" title="Work tracker: who is fixing what" topic="work-tracker" />
-      <p className="small muted">The assigned engineer presses <b>Start work</b> when they begin and <b>Mark resolved</b> when the fix is done.</p>
+      <p className="small muted">The assigned engineer signs in and presses <b>Start work</b> when they begin and <b>Mark resolved</b> when the fix is done. Each update is signed.</p>
       {error && <p className="error">{error}</p>}
       {rows.length === 0 ? <p className="note">No approved work yet.</p> : (
         <div className="table-wrap">
@@ -116,8 +127,10 @@ function WorkTracker({ items, onChange }) {
                   <td><StatusPill status={item.status} /></td>
                   <td><input className="note-input" value={notes[item.id] || ""} onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} placeholder="e.g. Tilt changed by 2°" disabled={item.status === "resolved"} /></td>
                   <td>
-                    {item.status === "approved" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "in_progress")}><Wrench size={12} /> Start work</button>}
-                    {item.status === "in_progress" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "resolved")}><Check size={12} /> Mark resolved</button>}
+                    {item.status !== "resolved" && !canActAs(approver, item.assignee_key) ? <small className="muted"><Lock size={11} /> Sign in as {item.assignee}</small> : <>
+                      {item.status === "approved" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "in_progress")}><Wrench size={12} /> Start work</button>}
+                      {item.status === "in_progress" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "resolved")}><Check size={12} /> Mark resolved</button>}
+                    </>}
                     {item.status === "resolved" && <span className="ok"><Check size={12} /> Done</span>}
                   </td>
                 </tr>
@@ -138,6 +151,7 @@ function DecisionHistory({ details }) {
   return (
     <section className="panel">
       <SectionTitle eyebrow="AUDIT TRAIL" title="Decision history" topic="decision-history" />
+      <p className="small muted"><ShieldCheck size={12} /> Every entry here is also signed in the <a href="#/security">quantum-safe audit trail</a>, where you can verify it.</p>
       {rows.length === 0 ? <p className="note">No decisions yet.</p> : (
         <table className="table">
           <thead><tr><th>Time</th><th>Incident</th><th>By</th><th>Action</th><th>Comment</th></tr></thead>
@@ -180,12 +194,13 @@ function ApprovalsPage({ incidentId, onChange }) {
       return {
         id: item.id, tower_name: item.tower_name, status: item.status, solution: item.decision.solution,
         actions: plan.actions.map((a) => a.title).join(", ") || "No action",
-        assignee: item.decision.assignee, assignee_role: item.decision.assignee_role,
+        assignee: item.decision.assignee, assignee_role: item.decision.assignee_role, assignee_key: item.assignee_key,
       };
     }), [details]);
   const refresh = () => { reload(); onChange(); };
   return (
     <div className="page">
+      <SignIn team={team} />
       <div className="split">
         <section className="panel incident-list">
           <SectionTitle eyebrow="HUMAN IN THE LOOP" title={`Waiting for approval (${pending.length})`} topic="approvals-queue" />
