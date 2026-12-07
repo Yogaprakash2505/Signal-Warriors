@@ -29,7 +29,7 @@ function Step({ number, question, explain, topic, icon: Icon, badge, children, c
         <span className="step-number">{number}</span>
         <div className="step-titles">
           <h3>{Icon && <Icon size={15} />} {question} <HelpTip topic={topic} label={question} /></h3>
-          <p>{explain}</p>
+          {explain && <p>{explain}</p>}
         </div>
         {badge && <div className="step-badge">{badge}</div>}
       </header>
@@ -51,7 +51,7 @@ function Waiting() {
 function ProgressTimeline({ incident }) {
   return (
     <section className="card">
-      <header className="card-head"><h3>Where is this incident now? <HelpTip topic="stage-tracker" /></h3></header>
+      <header className="card-head"><h3>Incident progress</h3></header>
       <ol className="timeline">
         {incident.stages.map((stage, index) => (
           <li key={stage.key} className={`tl tl-${stage.status}`}>
@@ -71,8 +71,8 @@ function ProgressTimeline({ incident }) {
 function DetectionCard({ incident }) {
   const d = incident.detection;
   return (
-    <Step number={1} question="What went wrong?" topic="detection" badge={<span className="badge">Calculation · no AI</span>}
-      explain="The KPI averages of this 15-minute window compared with their limits, plus a forecast for the next hour.">
+    <Step number={1} question="What went wrong?" topic="kpi-analysis" badge={<span className="badge">Calculation · no AI</span>}
+      explain="Threshold rules flag breaches; a forecast can add early warnings.">
       <div className="facts">
         <span>Tower <b>{incident.tower_name}</b></span>
         <span>Window <b>{windowTime(incident.window_start)}</b></span>
@@ -116,9 +116,9 @@ function DetectionCard({ incident }) {
 /* ---------- step 2 ---------- */
 function AnalysisCard({ analysis }) {
   return (
-    <Step number={2} question="Why did it happen?" topic="analysis" icon={Bot}
+    <Step number={2} question="Why did it happen?" topic="ai-and-model" icon={Bot}
       badge={analysis && <SourceBadge {...analysis} />}
-      explain="The Analyzer agent looks at which KPIs went bad together and names the most likely cause.">
+      explain="The Analyzer uses KPI evidence to suggest a likely cause; it does not search the web.">
       {!analysis ? <Waiting /> : (
         <>
           <p className="answer">{analysis.likely_cause}</p>
@@ -143,7 +143,7 @@ function PlanColumn({ kind, plan, recommended }) {
       <div className="plan-head">
         <span className={`plan-icon ${isAI ? "plan-ai" : "plan-q"}`}>{isAI ? <Bot size={16} /> : <Atom size={16} />}</span>
         <div>
-          <strong>{isAI ? "AI solution" : "Quantum solution"} <HelpTip topic={isAI ? "ai-solution" : "quantum-solution"} /></strong>
+          <strong>{isAI ? "AI solution" : "Quantum solution"} <HelpTip topic={isAI ? "ai-and-model" : "quantum-optimizer"} /></strong>
           <small>{isAI ? (plan.generation === "ai" ? "Language model chose the fixes" : "AI unavailable: simple rule chose the fixes") : "BF-DCQO algorithm on a simulated quantum computer"}</small>
         </div>
         {recommended && <span className="badge badge-win"><Trophy size={11} /> Best</span>}
@@ -172,8 +172,8 @@ function SolutionsCard({ incident }) {
   const { ai, quantum, comparison } = incident;
   const same = ai && quantum && ai.actions.map((a) => a.id).join() === quantum.actions.map((a) => a.id).join();
   return (
-    <Step number={3} question="What should we do? Two answers" topic="ai-solution"
-      explain="The same problem is solved twice: once by AI and once by a quantum algorithm. Each picks fixes from the same list of 8 possible fixes.">
+    <Step number={3} question="What should we do? Two answers" topic="quantum-optimizer"
+      explain="AI proposes from the action catalog; quantum scores combinations using the same objective.">
       {!ai || !quantum ? <Waiting /> : (
         <>
           {ai.issue_summary && <p className="answer">{ai.issue_summary}</p>}
@@ -225,9 +225,9 @@ function SolutionsCard({ incident }) {
 /* ---------- step 4 ---------- */
 function ComparisonCard({ comparison }) {
   return (
-    <Step number={4} question="Which answer is better, and why?" topic="comparison" icon={Trophy}
+    <Step number={4} question="Which answer is better, and why?" topic="quantum-optimizer" icon={Trophy}
       badge={comparison && <span className="badge badge-win">Best: {comparison.recommended === "ai" ? "AI solution" : "Quantum solution"}</span>}
-      explain="Both plans are scored the same way and compared with the best possible plan. Practical points decide a tie.">
+      explain="Both plans use the same score; quantum is not guaranteed to beat AI.">
       {!comparison ? <Waiting /> : (
         <>
           <p className="verdict">{comparison.headline}</p>
@@ -257,9 +257,8 @@ function ComparisonCard({ comparison }) {
 /* ---------- step 5 ---------- */
 function ReviewCard({ reviewer }) {
   return (
-    <Step number={5} question="Is the plan safe to send to a person?" topic="review" icon={ShieldCheck}
-      badge={reviewer && <SourceBadge {...reviewer} />}
-      explain="The Reviewer agent double-checks the numbers and the plan before a human sees it.">
+    <Step number={5} question="Is the plan safe to send to a person?" icon={ShieldCheck}
+      badge={reviewer && <SourceBadge {...reviewer} />}>
       {!reviewer ? <Waiting /> : (
         <>
           <p className={`verdict ${reviewer.verdict === "ready_for_approval" ? "" : "warn"}`}>
@@ -283,8 +282,7 @@ function ReviewCard({ reviewer }) {
 function ApprovalCard({ incident }) {
   const decision = incident.decision;
   return (
-    <Step number={6} question="Who decides, and who fixes it?" topic="approval" icon={UserCheck} badge={<StatusPill status={incident.status} />}
-      explain="A responsible person approves or rejects. After approval the right engineer is assigned and updates the work status.">
+    <Step number={6} question="Who decides, and who fixes it?" icon={UserCheck} badge={<StatusPill status={incident.status} />}>
       {incident.status === "analyzing" && <p className="note">The agents are still working{incident.rework_count ? " on the requested changes" : ""}…</p>}
       {!decision && incident.status === "awaiting_approval" && (
         <div className="info-box warn-box">
@@ -314,9 +312,8 @@ function ApprovalCard({ incident }) {
 /* ---------- step 7 ---------- */
 function BriefCard({ brief, incident }) {
   return (
-    <Step number={7} question="Summary report" topic="brief" icon={FileText} className="brief"
-      badge={brief && <SourceBadge {...brief} />}
-      explain="One page that explains the whole incident in plain words. Written after the human decision.">
+    <Step number={7} question="Summary report" icon={FileText} className="brief"
+      badge={brief && <SourceBadge {...brief} />}>
       {!brief ? (
         <p className="note">{incident.status === "awaiting_approval" || incident.status === "analyzing"
           ? "The report is written after the human decision." : "Writing the report…"}</p>

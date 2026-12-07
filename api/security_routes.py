@@ -26,7 +26,7 @@ def login(request: LoginRequest):
 
 @router.get("/keys")
 def keys():
-    identities = [("system", "Signal Warriors agents", "Signs agent plans and automatic approvals")]
+    identities = [("system", "HybridQuantumAI_5g6g_KPI_Prediction_routing agents", "Signs agent plans and automatic approvals")]
     identities += [(role, person["name"], person["title"]) for role, person in coordinator.team.items()]
     noc = noc_keys()
     return {

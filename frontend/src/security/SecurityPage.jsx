@@ -68,7 +68,7 @@ function AuditTrail() {
   const result = check?.kind === "verify" ? check.data : check?.data?.result;
   return (
     <section className="panel">
-      <SectionTitle eyebrow="ML-DSA-65 · FIPS 204" title="Signed audit trail" topic="quantum-security" />
+      <SectionTitle eyebrow="ML-DSA-65 · FIPS 204" title="Signed audit trail" topic="post-quantum-crypto" />
       <p className="small muted">Every agent plan and every human action is signed and chained to the record before it. Change, delete or reorder any record and the check fails.</p>
       <div className="button-row">
         <button type="button" className="primary" disabled={busy !== ""} onClick={() => run("verify")}><ShieldCheck size={14} /> Verify all signatures</button>
@@ -115,7 +115,7 @@ function Keys() {
   if (!data) return null;
   return (
     <section className="panel">
-      <SectionTitle eyebrow="WHO SIGNS" title="Signing keys" topic="approver-sign-in" />
+      <SectionTitle eyebrow="WHO SIGNS" title="Signing keys" topic="post-quantum-crypto" />
       <p className="small muted">One ML-DSA-65 key pair per person, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
       <div className="table-wrap">
         <table className="table">
@@ -135,7 +135,7 @@ function TowerLink() {
   if (!data) return null;
   return (
     <section className="panel">
-      <SectionTitle eyebrow="ML-KEM-768 + X25519 · FIPS 203" title="Encrypted tower link" topic="tower-link" />
+      <SectionTitle eyebrow="ML-KEM-768 + X25519 · FIPS 203" title="Encrypted tower link" topic="post-quantum-crypto" />
       <p className="small muted">Each 15-minute KPI file is encrypted by the tower for the NOC key <code>{data.noc_fingerprint}</code> and checked before the agents read it. {data.algorithm}.</p>
       {!data.transfers.length ? <p className="note">No files received yet. Process a capture file on the Operations dashboard.</p> : (
         <div className="table-wrap">
@@ -162,11 +162,11 @@ function RiskCheck() {
   const { data: bench } = usePolling("/api/security/benchmark", 600000);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="5G NETWORK" title="Quantum-risk check" topic="quantum-risk-5g" />
+      <SectionTitle eyebrow="5G NETWORK" title="Quantum-risk check" topic="post-quantum-crypto" />
       <p className="small muted">Which parts of a 5G network a large quantum computer would threaten, and what replaces them. NIST plans to retire RSA and elliptic-curve methods by 2035.</p>
       <div className="table-wrap">
         <table className="table risk-table">
-          <thead><tr><th>Part of 5G</th><th>Protected today by</th><th>Quantum threat</th><th>Risk</th><th>Post-quantum replacement</th><th>In Signal Warriors</th></tr></thead>
+          <thead><tr><th>Part of 5G</th><th>Protected today by</th><th>Quantum threat</th><th>Risk</th><th>Post-quantum replacement</th><th>In this demo</th></tr></thead>
           <tbody>
             {RISKS.map((r) => (
               <tr key={r.part}>
@@ -205,9 +205,9 @@ function SecurityIntro() {
   return (
     <section className="panel start-here">
       <div className="start-intro">
-        <h1>Quantum-safe security <HelpTip topic="quantum-security" label="Quantum-safe security" /></h1>
-        <p>Quantum computers help this project optimise the network, but a large one could also break the encryption networks use today.
-          Signal Warriors uses the 2024 NIST post-quantum standards, which run on normal computers:</p>
+        <h1>Quantum-safe security <HelpTip topic="post-quantum-crypto" label="Quantum-safe security" /></h1>
+        <p>This project simulates a quantum optimization algorithm; a future large quantum computer could also threaten today's public-key cryptography.
+          This demo uses NIST post-quantum standards that run on ordinary computers:</p>
       </div>
       <div className="plan-tools">
         <div className="plan-tool"><b><ShieldCheck size={15} /> Signed approvals</b><p>Every plan and decision is signed with <b>ML-DSA-65</b>. Approvers sign in with their own code.</p></div>

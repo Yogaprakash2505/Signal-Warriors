@@ -1,6 +1,6 @@
-# AI Network Monitoring System
+# HybridQuantumAI_5g6g_KPI_Prediction_routing
 
-Signal Warriors is a telecom network-operations demo (React + Tailwind
+HybridQuantumAI_5g6g_KPI_Prediction_routing is a telecom network-operations demo (React + Tailwind
 dashboard, FastAPI backend, LangGraph agents) that compares an **AI solution**
 with a **quantum solution** for every network incident and routes the result
 to a **human for approval**.

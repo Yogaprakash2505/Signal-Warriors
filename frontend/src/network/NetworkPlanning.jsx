@@ -515,7 +515,7 @@ function NetworkPlanning() {
   return (
     <section className="panel planning-section" id="planning">
       <div className="panel-heading">
-        <div><div className="eyebrow">USE CASES 2-4 · NETWORK OPTIMISATION</div><h3>Network planning <HelpTip topic={`planning-${tab}`} label={TABS.find((item) => item.id === tab).label} /></h3></div>
+        <div><div className="eyebrow">USE CASES 2-4 · NETWORK OPTIMISATION</div><h3>Network planning <HelpTip topic="network-planning" label={TABS.find((item) => item.id === tab).label} /></h3></div>
         <span className="simulation-badge">CLASSICAL + QUANTUM · NO AI</span>
       </div>
       <ScenarioPicker value={scenario} onChange={setScenario} />

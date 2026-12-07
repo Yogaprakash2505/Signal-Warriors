@@ -115,6 +115,19 @@ class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
 
 
 class ApproverApiTest(unittest.TestCase):
+    def test_app_startup_creates_approver_codes(self):
+        from api.main import app
+
+        with tempfile.TemporaryDirectory() as key_directory:
+            try:
+                with patch.dict("os.environ", {"SW_KEY_DIR": key_directory}):
+                    pq_crypto.reset_key_cache()
+                    with TestClient(app):
+                        pass
+                    self.assertTrue((Path(key_directory) / "approver_codes.txt").is_file())
+            finally:
+                pq_crypto.reset_key_cache()
+
     def test_decisions_need_a_valid_approver_code(self):
         from api.main import app
         from api.operations_routes import coordinator

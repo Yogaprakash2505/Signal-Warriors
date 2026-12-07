@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Atom, Check, Loader2, Play, X } from "lucide-react";
-import { HelpTip } from "../help/Help.jsx";
 import { api } from "../api.js";
 
 const pct = (value, digits = 1) => `${(value * 100).toFixed(digits)}%`;
@@ -65,7 +64,7 @@ function QuantumPlanView({ plan }) {
       </div>
       <p className="small muted">Green = best of the real plans. The last column is the reference: the true best answer of the quantum's own question, found by checking every possible answer.</p>
       <p className="verdict">{plan.verdict}</p>
-      <h4>How well did each quantum method do? <HelpTip topic="quantum-engine" /></h4>
+      <h4>How well did each quantum method do?</h4>
       <p className="small muted">{report.problem} · {report.search_space.toLocaleString()} possible answers · {report.cost_model}</p>
       <div className="solver-cards">
         <SolverCard run={report.bfdcqo} name="BF-DCQO (2024) · used for the answer" random={report.random_guess_probability} />
@@ -95,7 +94,7 @@ function QuantumPanel({ path }) {
     <section className="quantum-section">
       <div className="quantum-head">
         <div>
-          <h3><Atom size={16} /> Quantum answer <HelpTip topic="quantum-engine" label="the quantum solver" /></h3>
+          <h3><Atom size={16} /> Quantum answer</h3>
           <p className="small muted">Solve the same planning question on a simulated quantum computer with BF-DCQO, check it against QAOA and against the exact best answer, and compare it with the classical plan above.</p>
         </div>
         <button type="button" className="primary" disabled={state.status === "running"} onClick={run}>
@@ -118,7 +117,7 @@ function ScenarioPicker({ value, onChange }) {
   return (
     <div className="scenario-picker">
       <div className="scenario-buttons" role="radiogroup" aria-label="Scenario">
-        <span className="scenario-label">Scenario <HelpTip topic="scenarios" /></span>
+        <span className="scenario-label">Scenario</span>
         {items.map((item) => (
           <button key={item.id} type="button" role="radio" aria-checked={value === item.id}
             className={value === item.id ? "chosen" : ""} onClick={() => onChange(item.id)}>{item.name}</button>

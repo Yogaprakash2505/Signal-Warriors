@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { KeyRound, LogOut, ShieldCheck } from "lucide-react";
-import { HelpTip } from "../help/Help.jsx";
 import { api, setApprover, useApprover } from "../api.js";
 
 const SUPERVISOR = "noc_shift_manager";
@@ -41,7 +40,7 @@ function SignIn({ team }) {
     <form className="panel sign-in" onSubmit={submit}>
       <KeyRound size={18} />
       <div className="sign-in-fields">
-        <b>Sign in to approve or update work <HelpTip topic="approver-sign-in" /></b>
+        <b>Sign in to approve or update work</b>
         <small className="muted">Every decision is checked against your approver code and signed with your post-quantum key.</small>
         <div className="sign-in-row">
           <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Team member">

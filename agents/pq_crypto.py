@@ -1,4 +1,4 @@
-"""Post-quantum cryptography for Signal Warriors.
+"""Post-quantum cryptography for HybridQuantumAI_5g6g_KPI_Prediction_routing.
 
 Two NIST standards from August 2024, both from the `cryptography` package
 (OpenSSL underneath):
@@ -151,7 +151,7 @@ class ApproverStore:
                 codes[role] = code
             self.path.write_text(json.dumps(stored, indent=2), encoding="utf-8")
             with (key_dir() / "approver_codes.txt").open("a", encoding="utf-8") as handle:
-                handle.write("Signal Warriors approver codes (demo). Hand each person their code, then delete this file.\n")
+                handle.write("HybridQuantumAI_5g6g_KPI_Prediction_routing approver codes (demo). Hand each person their code, then delete this file.\n")
                 for role, code in codes.items():
                     person = roles[role]
                     handle.write(f"{role:20} {person['name']:16} {person['title']:32} {code}\n")
@@ -228,7 +228,7 @@ def open_envelope(envelope: bytes, label: str, keys: NocKeys | None = None) -> b
     keys = keys or noc_keys()
     header = len(ENVELOPE_MAGIC)
     if envelope[:header] != ENVELOPE_MAGIC or len(envelope) < header + 32 + 1088 + 12 + 16:
-        raise ValueError("Not a Signal Warriors KPI envelope.")
+        raise ValueError("Not a HybridQuantumAI_5g6g_KPI_Prediction_routing KPI envelope.")
     ephemeral = envelope[header:header + 32]
     kem_ciphertext = envelope[header + 32:header + 32 + 1088]
     nonce = envelope[header + 1120:header + 1132]
