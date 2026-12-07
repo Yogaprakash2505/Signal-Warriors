@@ -54,7 +54,7 @@ function TowerCsv() {
   const pages = Math.ceil(rows.length / PAGE);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="SOURCE DATA" title="Tower CSV files" topic="tower-data" />
+      <SectionTitle eyebrow="SOURCE DATA" title="Tower CSV files" />
       <div className="tower-pick" role="tablist" aria-label="Tower">
         {Object.keys(TOWER_FILES).map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tower === id} className={tower === id ? "chosen" : ""} onClick={() => setTower(id)}>
@@ -107,7 +107,7 @@ function CaptureFiles() {
   const samples = (batch?.rows || []).filter((r) => towerFilter === "all" || r.tower_id === towerFilter);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="WHAT THE AGENTS READ" title="15-minute capture files" topic="capture-files" />
+      <SectionTitle eyebrow="WHAT THE AGENTS READ" title="15-minute capture files" />
       <p className="small muted">These are the files the Operations dashboard processes, one every 15 minutes (or every 20 seconds in Fast demo).
         Each holds one sample per minute for every tower. The agents use the <b>average</b> of each tower's 15 samples.</p>
       <div className="file-browser">
@@ -172,7 +172,7 @@ function ScenarioFiles() {
   const failed = new Set(files.find((item) => item.id === selected)?.failed_towers || []);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="PLANNING SCENARIOS" title="Scenario KPI files" topic="scenarios" />
+      <SectionTitle eyebrow="PLANNING SCENARIOS" title="Scenario KPI files" />
       <p className="small muted">The tower CSVs only describe everyday incidents. These files describe bigger events for the
         <a href="#/planning"> Network planning</a> tab: 2 hours (8 rows of 15 minutes) for every tower, same columns as the tower CSVs.</p>
       <div className="tower-pick">

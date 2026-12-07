@@ -1,21 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Atom, Bot, Calculator, ChevronRight, FileSpreadsheet, Pause, Play, RotateCcw, SkipForward, User } from "lucide-react";
-import { HelpTip, SectionTitle } from "../help/Help.jsx";
+import { ArrowRight, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, num, usePolling, windowTime } from "../api.js";
 import { fmt, isBad, KPIS, ruleText } from "../kpi.js";
 import { IncidentDetail, SeverityPill, StatusPill } from "./IncidentParts.jsx";
-
-const FLOW = [
-  { label: "Read the 15-minute file", who: "Calculation", icon: FileSpreadsheet },
-  { label: "Find what went wrong", who: "Calculation", icon: Calculator },
-  { label: "Explain why", who: "AI", icon: Bot },
-  { label: "AI answer + Quantum answer", who: "AI · Quantum", icon: Atom },
-  { label: "Pick the better answer", who: "Calculation", icon: Calculator },
-  { label: "Safety check", who: "AI + rules", icon: Bot },
-  { label: "Person approves", who: "Human", icon: User },
-  { label: "Engineer fixes it", who: "Human", icon: User },
-  { label: "Summary report", who: "AI", icon: Bot },
-];
 
 const MODES = [
   { mode: "off", title: "Manual", text: "Nothing happens until you press “Process next file”." },
@@ -39,7 +27,7 @@ function StartHere({ status }) {
         <h1>Network operations: AI vs quantum</h1>
         <p>Every 15 minutes the 4 towers send their measurements (KPIs) in one file. The system finds problems,
           asks <b>AI</b> and a <b>quantum algorithm</b> how to fix them, picks the better answer, and a <b>person approves</b> before anything is done.
-          <HelpTip topic="overview" label="this dashboard" /></p>
+        </p>
       </div>
       <ol className="start-steps">
         <li><span>1</span><div><b>Load data</b><small>Press “Process next file” below, or start Fast demo.</small></div></li>
@@ -57,25 +45,6 @@ function StartHere({ status }) {
   );
 }
 
-function FlowStrip() {
-  return (
-    <details className="panel flow-panel">
-      <summary><b>How it works:</b> the 9 steps every problem goes through <HelpTip topic="flow" /></summary>
-      <ol className="flow">
-        {FLOW.map((step, index) => {
-          const Icon = step.icon;
-          return (
-            <li key={step.label} className="flow-step">
-              <span className="flow-num">{index + 1}</span><Icon size={15} /><strong>{step.label}</strong><small>{step.who}</small>
-              {index < FLOW.length - 1 && <ChevronRight className="flow-arrow" size={14} />}
-            </li>
-          );
-        })}
-      </ol>
-    </details>
-  );
-}
-
 function DataPanel({ status, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -88,7 +57,7 @@ function DataPanel({ status, onChange }) {
   const last = status.processed[0];
   return (
     <section className="panel">
-      <SectionTitle eyebrow="STEP 1" title="Load network data (15-minute files)" topic="ingestion" />
+      <SectionTitle eyebrow="STEP 1" title="Load network data (15-minute files)" topic="kpi-analysis" />
       <p className="small muted">Each file holds 15 minutes of measurements from all 4 towers (one sample per minute). You can see the files in the <a href="#/data">Tower data</a> tab.</p>
       <div className="data-row">
         <div className="data-now">
@@ -122,7 +91,7 @@ function DataPanel({ status, onChange }) {
 function TowerCards({ towers, onOpen }) {
   return (
     <section className="panel">
-      <SectionTitle eyebrow="STEP 2" title="How is each tower doing? (latest 15 minutes)" topic="tower-status" />
+      <SectionTitle eyebrow="STEP 2" title="How is each tower doing? (latest 15 minutes)" topic="kpi-analysis" />
       <div className="tower-cards">
         {towers.map((tower) => {
           const d = tower.detection;
@@ -163,7 +132,7 @@ function TowerCards({ towers, onOpen }) {
 function IncidentList({ items, selected, onSelect }) {
   return (
     <section className="panel incident-list">
-      <SectionTitle eyebrow="STEP 3" title="Problems found" topic="incidents" />
+      <SectionTitle eyebrow="STEP 3" title="Problems found" />
       {items.length === 0 ? <p className="note">No problems yet. Process a file first.</p> : (
         <ul>
           {items.map((item) => (
@@ -185,7 +154,7 @@ function ActivityLog() {
   const { data } = usePolling("/api/ops/events?limit=25", 3000);
   return (
     <details className="panel">
-      <summary><b>Agent activity log</b> (for checking what each agent did) <HelpTip topic="activity-log" /></summary>
+      <summary><b>Agent activity log</b></summary>
       {!data?.length ? <p className="note">No agent activity yet.</p> : (
         <div className="table-wrap">
           <table className="table">
@@ -228,7 +197,6 @@ function OperationsDashboard({ status, reloadStatus, incidentId }) {
   return (
     <div className="page">
       <StartHere status={status} />
-      <FlowStrip />
       <DataPanel status={status} onChange={refresh} />
       <TowerCards towers={status.towers} onOpen={open} />
       <div className="split" id="problems">

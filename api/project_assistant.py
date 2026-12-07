@@ -374,7 +374,7 @@ def _failure_reason(exc: Exception) -> str:
 
 
 ASSISTANT_INSTRUCTIONS = (
-    "You are Signal Warriors' project assistant. Use the supplied repository facts "
+    "You are the HybridQuantumAI_5g6g_KPI_Prediction_routing project assistant. Use the supplied repository facts "
     "as your only evidence. Conversation history is context, not verified evidence. "
     "Do not invent project features, KPI thresholds, data, integrations, or operational "
     "capabilities. If the facts do not contain the answer, say the project does not document "

@@ -29,7 +29,7 @@ function DecisionForm({ incident, team, onDone }) {
   };
   return (
     <section className="panel decision-form">
-      <SectionTitle eyebrow="YOUR DECISION" title={`Approve ${incident.id}?`} topic="approval" />
+      <SectionTitle eyebrow="YOUR DECISION" title={`Approve ${incident.id}?`} />
       <p className="lead">Routed to <b>{incident.approver_name}</b> ({role}) because severity is <b>{incident.severity}</b>. {incident.approval_reason}</p>
       <fieldset className="choice">
         <legend>Solution to carry out</legend>
@@ -111,7 +111,7 @@ function WorkTracker({ items, onChange }) {
   });
   return (
     <section className="panel">
-      <SectionTitle eyebrow="AFTER APPROVAL" title="Work tracker: who is fixing what" topic="work-tracker" />
+      <SectionTitle eyebrow="AFTER APPROVAL" title="Work tracker: who is fixing what" />
       <p className="small muted">The assigned engineer signs in and presses <b>Start work</b> when they begin and <b>Mark resolved</b> when the fix is done. Each update is signed.</p>
       {error && <p className="error">{error}</p>}
       {rows.length === 0 ? <p className="note">No approved work yet.</p> : (
@@ -150,7 +150,7 @@ function DecisionHistory({ details }) {
     .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 30);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="AUDIT TRAIL" title="Decision history" topic="decision-history" />
+      <SectionTitle eyebrow="AUDIT TRAIL" title="Decision history" />
       <p className="small muted"><ShieldCheck size={12} /> Every entry here is also signed in the <a href="#/security">quantum-safe audit trail</a>, where you can verify it.</p>
       {rows.length === 0 ? <p className="note">No decisions yet.</p> : (
         <table className="table">
@@ -203,7 +203,7 @@ function ApprovalsPage({ incidentId, onChange }) {
       <SignIn team={team} />
       <div className="split">
         <section className="panel incident-list">
-          <SectionTitle eyebrow="HUMAN IN THE LOOP" title={`Waiting for approval (${pending.length})`} topic="approvals-queue" />
+          <SectionTitle eyebrow="HUMAN IN THE LOOP" title={`Waiting for approval (${pending.length})`} />
           {pending.length === 0 ? <p className="note"><MessageSquare size={13} /> Nothing waits for a decision. New incidents appear here after the reviewer step.</p> : (
             <ul>
               {pending.map((item) => (

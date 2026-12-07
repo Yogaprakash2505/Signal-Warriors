@@ -4,7 +4,7 @@ import { AssistantLauncher, ProjectAssistant } from "./ProjectAssistant.jsx";
 import { NetworkPlanning } from "./network/NetworkPlanning.jsx";
 import { OperationsDashboard } from "./ops/OperationsDashboard.jsx";
 import { ApprovalsPage } from "./approvals/ApprovalsPage.jsx";
-import { HelpPage, HelpTip } from "./help/Help.jsx";
+import { HelpPage } from "./help/Help.jsx";
 import { TowerDataPage } from "./data/TowerDataPage.jsx";
 import { PlanningIntro } from "./network/PlanningIntro.jsx";
 import { SecurityPage } from "./security/SecurityPage.jsx";
@@ -37,14 +37,14 @@ function App() {
     { id: "data", label: "Tower data", icon: Database },
     { id: "planning", label: "Network planning", icon: Share2 },
     { id: "security", label: "Quantum security", icon: ShieldCheck },
-    { id: "help", label: "Help & glossary", icon: BookOpen },
+    { id: "help", label: "Key concepts", icon: BookOpen },
   ];
   return (
     <div className="shell">
       <header className="topbar">
         <a className="brand" href="#/ops">
-          <span className="brand-mark">SW</span>
-          <span><strong>Signal Warriors</strong><small>5G KPI operations · AI vs quantum</small></span>
+          <span className="brand-mark">HQ</span>
+          <span><strong>HybridQuantumAI_5g6g_KPI_Prediction_routing</strong><small>5G KPI operations · AI vs quantum</small></span>
         </a>
         <nav className="tabs" aria-label="Main">
           {tabs.map(({ id, label, icon: Icon, count }) => (
@@ -53,7 +53,6 @@ function App() {
             </a>
           ))}
         </nav>
-        <span className="topbar-help">New here? <HelpTip topic="overview" label="this dashboard" /></span>
       </header>
       {error && <div className="banner-error">Cannot reach the API: {error}. Start it with <code>python run.py</code>.</div>}
       <main>

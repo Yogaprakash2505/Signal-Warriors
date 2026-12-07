@@ -84,7 +84,7 @@ function QiskitCard({ incident }) {
       <header className="step-head">
         <span className="step-number"><Atom size={14} /></span>
         <div className="step-titles">
-          <h3><Cpu size={15} /> Check the quantum answer with Qiskit <HelpTip topic="qiskit" label="Qiskit" /></h3>
+          <h3><Cpu size={15} /> Check the quantum answer with Qiskit <HelpTip topic="quantum-optimizer" label="Qiskit" /></h3>
           <p>The QuantumAgent's circuit, rebuilt in IBM's Qiskit {status?.qiskit ? `(${status.qiskit})` : ""}, and run on IBM's simulator or a real IBM quantum computer.</p>
         </div>
       </header>
@@ -104,7 +104,7 @@ function QiskitCard({ incident }) {
                 </label>
               </fieldset>
               <label className="field shots-field">
-                <span>Shots <HelpTip topic="shots" label="Shots" /></span>
+                <span>Shots <HelpTip topic="quantum-optimizer" label="Shots" /></span>
                 <select value={shots} onChange={(e) => setShots(Number(e.target.value))}>
                   {(status?.shot_choices || [1000]).map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}
                 </select>

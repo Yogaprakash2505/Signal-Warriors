@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowLeft, BookOpen, CircleHelp, ExternalLink } from "lucide-react";
 import { HELP_ORDER, HELP_TOPICS } from "./helpContent.js";
 
-// "?" icon. Hover or focus shows a short explanation and a link to the full page.
 function HelpTip({ topic, label }) {
   const [open, setOpen] = useState(false);
   const content = HELP_TOPICS[topic];
@@ -23,7 +22,7 @@ function HelpTip({ topic, label }) {
           <strong>{content.title}</strong>
           <span>{content.short}</span>
           <a href={`#/help/${topic}`}>
-            Full explanation: why, how to read it, rows, columns and every term <ExternalLink size={11} />
+            Key details <ExternalLink size={11} />
           </a>
         </span>
       )}
@@ -48,46 +47,30 @@ function TopicPage({ id }) {
   if (!topic) return <p>Unknown help topic.</p>;
   return (
     <article className="help-article">
-      <a className="help-back" href="#/help"><ArrowLeft size={13} /> All help topics</a>
+      <a className="help-back" href="#/help"><ArrowLeft size={13} /> Key concepts</a>
       <h1>{topic.title}</h1>
       <p className="help-lead">{topic.short}</p>
-      <h3>Why this section exists</h3>
-      <p>{topic.why}</p>
-      <h3>How to read it</h3>
-      <ol>{topic.how.map((step) => <li key={step}>{step}</li>)}</ol>
-      {topic.rows && (<><h3>What each row is</h3><p>{topic.rows}</p></>)}
-      {topic.columns && (
-        <>
-          <h3>{topic.rows ? "What each column means" : "Parts"}</h3>
-          <table className="help-table">
-            <thead><tr><th>{topic.rows ? "Column" : "Part"}</th><th>Meaning</th></tr></thead>
-            <tbody>{topic.columns.map((item) => <tr key={item.name}><td><strong>{item.name}</strong></td><td>{item.meaning}</td></tr>)}</tbody>
-          </table>
-        </>
-      )}
-      <h3>Every term explained</h3>
-      <dl className="help-terms">
-        {topic.terms.map((item) => (
-          <div key={item.term}><dt>{item.term}</dt><dd>{item.definition}</dd></div>
-        ))}
-      </dl>
+      {topic.formula && <pre className="help-formula">{topic.formula}</pre>}
+      {topic.sections.map((section) => (
+        <section key={section.title}>
+          <h3>{section.title}</h3>
+          {section.body && <p>{section.body}</p>}
+          {section.bullets && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
+        </section>
+      ))}
     </article>
   );
 }
 
 function HelpPage({ topicId }) {
   if (topicId) return <div className="page help-page"><TopicPage id={topicId} /></div>;
-  const glossary = new Map();
-  HELP_ORDER.forEach((id) => HELP_TOPICS[id].terms.forEach((item) => {
-    if (!glossary.has(item.term)) glossary.set(item.term, item.definition);
-  }));
   return (
     <div className="page help-page">
       <div className="help-intro">
         <BookOpen size={20} />
         <div>
-          <h1>Help and glossary</h1>
-          <p>Every section of the dashboard has a <CircleHelp size={13} /> icon. Hover it for a short explanation, or open the full page below.</p>
+          <h1>Key concepts</h1>
+          <p>The essential points about KPI analysis, AI, quantum optimization, security, and network planning.</p>
         </div>
       </div>
       <div className="help-grid">
@@ -98,12 +81,6 @@ function HelpPage({ topicId }) {
           </a>
         ))}
       </div>
-      <h2 className="glossary-title">A to Z glossary</h2>
-      <dl className="help-terms glossary">
-        {[...glossary.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([term, definition]) => (
-          <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>
-        ))}
-      </dl>
     </div>
   );
 }

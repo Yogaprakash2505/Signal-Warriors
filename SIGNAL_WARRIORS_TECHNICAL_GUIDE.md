@@ -1,8 +1,8 @@
-# Signal Warriors — Technical Guide
+# HybridQuantumAI_5g6g_KPI_Prediction_routing — Technical Guide
 
 ## 1. What this project does
 
-Signal Warriors is a telecom network-operations demo for 5G/6G KPI
+HybridQuantumAI_5g6g_KPI_Prediction_routing is a telecom network-operations demo for 5G/6G KPI
 optimisation. Every 15 minutes it processes one KPI capture file for four
 towers, detects and predicts incidents, and for each incident produces two
 answers, an **AI solution** and a **quantum solution**, compares them, and
@@ -332,7 +332,7 @@ python -m unittest agents.test_operations agents.test_ai_agents agents.test_netw
 
 ## 10. Accurate description
 
-> **Signal Warriors processes 15-minute KPI capture files for four demo towers,
+> **HybridQuantumAI_5g6g_KPI_Prediction_routing processes 15-minute KPI capture files for four demo towers,
 > detects and forecasts incidents with rules, and for each incident compares a
 > language-model (AI) remediation plan with a BF-DCQO plan from a simulated
 > quantum computer on the same scoring model. A reviewer checks the result and

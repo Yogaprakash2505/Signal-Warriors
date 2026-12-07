@@ -3,7 +3,7 @@ import { BookOpen, Bot, LoaderCircle, MessageCircle, Send, User, X } from "lucid
 
 const INITIAL_MESSAGE = {
   role: "assistant",
-  content: "Hi! I’m the Signal Warriors project assistant. Ask me about the use case, dashboard, KPI thresholds, data, architecture, AI, or how to run it. I’ll use project facts and show the sources I relied on.",
+  content: "Hi! I’m the HybridQuantumAI_5g6g_KPI_Prediction_routing project assistant. Ask me about the use case, dashboard, KPI thresholds, data, architecture, AI, or how to run it. I’ll use project facts and show the sources I relied on.",
   sources: [],
 };
 
@@ -118,7 +118,7 @@ function ProjectAssistant({ open, onClose, towerId, selectedRow }) {
           <div className="chat-avatar"><Bot size={20} /></div>
           <div className="chat-title">
             <h2 id="project-chat-title">Project assistant</h2>
-            <span><i /> Grounded in Signal Warriors project files</span>
+            <span><i /> Grounded in project files</span>
           </div>
           <button className="chat-close" type="button" onClick={onClose} aria-label="Close assistant"><X size={19} /></button>
         </header>
