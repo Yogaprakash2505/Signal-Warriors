@@ -1,0 +1,153 @@
+import os
+import re
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from agents import pq_crypto
+from agents.audit_trail import AuditTrail
+from agents.operations import OperationsCoordinator, load_team
+
+NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
+_keys = tempfile.TemporaryDirectory()
+_old_key_dir = os.environ.get("SW_KEY_DIR")
+
+
+def setUpModule():
+    os.environ["SW_KEY_DIR"] = _keys.name
+    pq_crypto.reset_key_cache()
+
+
+def tearDownModule():
+    if _old_key_dir is None:
+        os.environ.pop("SW_KEY_DIR", None)
+    else:
+        os.environ["SW_KEY_DIR"] = _old_key_dir
+    pq_crypto.reset_key_cache()
+
+
+def approver_codes() -> dict[str, str]:
+    pq_crypto.approver_store(load_team())  # creates the codes on first use
+    text = (Path(_keys.name) / "approver_codes.txt").read_text(encoding="utf-8")
+    return {line.split()[0]: line.split()[-1] for line in text.splitlines()[1:] if re.search(r"[A-Z0-9]{4}-[A-Z0-9]{4}$", line)}
+
+
+class HybridLinkTest(unittest.TestCase):
+    def test_round_trip_and_tamper_detection(self):
+        envelope = pq_crypto.seal(b"timestamp,tower_id\n", "kpi_x.csv")
+        self.assertEqual(pq_crypto.open_envelope(envelope, "kpi_x.csv"), b"timestamp,tower_id\n")
+        self.assertGreater(len(envelope), 1088 + 32)  # carries the ML-KEM ciphertext and the X25519 key
+        changed = bytearray(envelope)
+        changed[-5] ^= 1
+        with self.assertRaises(ValueError):
+            pq_crypto.open_envelope(bytes(changed), "kpi_x.csv")
+        with self.assertRaises(ValueError):  # bound to the file name
+            pq_crypto.open_envelope(envelope, "kpi_y.csv")
+
+    def test_two_envelopes_of_the_same_file_differ(self):
+        self.assertNotEqual(pq_crypto.seal(b"same", "a"), pq_crypto.seal(b"same", "a"))
+
+
+class AuditTrailTest(unittest.TestCase):
+    def setUp(self):
+        self.trail = AuditTrail()
+        self.trail.append("INC-1", "Plan signed", "QuantumAgent", "system", "system", {"solution": "quantum"})
+        self.trail.append("INC-1", "Approved", "Arjun Nair", "duty_engineer", "duty_engineer", {"solution": "quantum", "comment": "ok"})
+        self.trail.append("INC-1", "Started work", "Kavya Rao", "rf_engineer", "rf_engineer", {"note": ""})
+
+    def test_untouched_trail_verifies(self):
+        self.assertTrue(self.trail.verify()["ok"])
+
+    def test_changed_record_is_caught(self):
+        self.trail.records[1].detail["solution"] = "ai"
+        result = self.trail.verify()
+        self.assertFalse(result["ok"])
+        self.assertIn(2, [problem["seq"] for problem in result["problems"]])
+
+    def test_deleted_record_breaks_the_chain(self):
+        del self.trail.records[1]
+        self.assertFalse(self.trail.verify()["ok"])
+
+    def test_tamper_test_leaves_the_real_trail_alone(self):
+        result = self.trail.tamper_test()
+        self.assertFalse(result["result"]["ok"])
+        self.assertTrue(self.trail.verify()["ok"])
+
+
+class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.coordinator = OperationsCoordinator()
+        with patch.dict("os.environ", NO_AI):
+            processed = await self.coordinator.process_next_batch()
+            await self.coordinator.wait_idle()
+        self.processed = processed
+        self.incident = self.coordinator.get(processed.new_incidents[0])
+
+    async def test_capture_file_arrives_encrypted_and_plans_are_signed(self):
+        transfer = self.processed.transfer
+        self.assertTrue(transfer.verified)
+        self.assertGreater(transfer.overhead_bytes, 1088)
+        actions = [record.action for record in self.coordinator.audit.for_incident(self.incident.id)]
+        self.assertEqual(actions.count("Plan signed"), 2)
+
+    async def test_only_the_routed_approver_or_shift_manager_may_decide(self):
+        wrong = "rf_engineer"
+        with self.assertRaises(PermissionError):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role=wrong)
+        with patch.dict("os.environ", NO_AI):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "Go", None, signer_role="noc_shift_manager")
+            await self.coordinator.wait_idle()
+        record = self.coordinator.audit.records[-1]
+        self.assertEqual((record.action, record.signer, record.detail["solution"]), ("Approved", "noc_shift_manager", "quantum"))
+        self.assertTrue(self.coordinator.audit.verify()["ok"])
+
+    async def test_plan_changed_after_signing_cannot_be_approved(self):
+        self.incident.quantum.actions = self.incident.quantum.actions[:-1] or self.incident.ai.actions
+        if [a.id for a in self.incident.quantum.actions] == [a.id for a in self.incident.ai.actions]:
+            self.incident.quantum.evaluation.score += 1  # make sure the plan really differs
+        with self.assertRaises(ValueError):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role=self.incident.approver_role)
+        self.assertEqual(self.incident.status, "awaiting_approval")
+
+
+class ApproverApiTest(unittest.TestCase):
+    def test_decisions_need_a_valid_approver_code(self):
+        from api.main import app
+        from api.operations_routes import coordinator
+
+        codes = approver_codes()
+        with TestClient(app) as client, patch.dict("os.environ", NO_AI):
+            client.post("/api/ops/reset")
+            client.post("/api/ops/batches/next")
+            incident_id = next(iter(coordinator.incidents))
+            for _ in range(300):  # the agents run in the background
+                if coordinator.get(incident_id).status == "awaiting_approval":
+                    break
+                time.sleep(0.1)
+            role = coordinator.get(incident_id).approver_role
+            url = f"/api/ops/incidents/{incident_id}/decision"
+            body = {"decision": "reject", "comment": "Not now."}
+            self.assertEqual(client.post(url, json=body).status_code, 401)
+            self.assertEqual(client.post(url, json=body, headers={"X-Approver-Role": role, "X-Approver-Code": "AAAA-AAAA"}).status_code, 401)
+            self.assertEqual(client.post("/api/security/login", json={"role": role, "code": codes[role]}).status_code, 200)
+            response = client.post(url, json=body, headers={"X-Approver-Role": role, "X-Approver-Code": codes[role]})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertTrue(client.post("/api/security/audit/verify").json()["ok"])
+            self.assertEqual(len(client.get("/api/security/benchmark").json()), 4)
+            self.assertTrue(client.get("/api/security/link").json()["transfers"][0]["verified"])
+
+    def test_five_wrong_codes_lock_the_role(self):
+        store = pq_crypto.approver_store(load_team())
+        for _ in range(pq_crypto.MAX_FAILED_LOGINS):
+            with self.assertRaises(PermissionError):
+                store.check("field_engineer", "WRONG-CODE")
+        with self.assertRaisesRegex(PermissionError, "Too many"):
+            store.check("field_engineer", approver_codes()["field_engineer"])
+
+
+if __name__ == "__main__":
+    unittest.main()

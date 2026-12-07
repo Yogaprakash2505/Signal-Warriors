@@ -595,3 +595,34 @@ summary { color: var(--blue); font-size: 13px; font-weight: 600; cursor: pointer
 @keyframes spin { to { transform: rotate(360deg); } }
 .row-failed td { background: #f4f4f4; color: #8a99a9; }
 @media (max-width: 980px) { .solver-cards { grid-template-columns: 1fr; } }
+
+/* v4: quantum-safe security */
+.sign-in { display: flex; align-items: flex-start; gap: 12px; border-left: 4px solid var(--amber); }
+.sign-in > svg { flex: none; margin-top: 2px; color: var(--amber); }
+.sign-in.signed { align-items: center; border-left-color: var(--green); }
+.sign-in.signed > svg { color: var(--green); }
+.sign-in > div { flex: 1; min-width: 0; }
+.sign-in small { display: block; margin-top: 2px; }
+.sign-in-fields .error { margin: 8px 0 0; }
+.sign-in-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sign-in-row select, .sign-in-row input { min-width: 220px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; }
+.decision-form p.ok, .decision-form p.bad { display: flex; align-items: center; gap: 6px; }
+.box-ok { color: var(--green); background: var(--green-bg); }
+.box-bad { color: var(--red); background: var(--red-bg); }
+.box-ok b, .box-bad b { color: inherit; }
+.risk-high { color: var(--red); background: var(--red-bg); }
+.risk-medium { color: var(--amber); background: var(--amber-bg); }
+.risk-low { color: var(--green); background: var(--green-bg); }
+.risk-table td { vertical-align: top; font-size: 12.5px; }
+td > .bad { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* v5: Qiskit runs */
+.qiskit-card .step-number { display: inline-flex; align-items: center; justify-content: center; }
+.qiskit-controls { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 12px; align-items: end; margin-bottom: 10px; }
+.qiskit-controls .choice { margin: 0; }
+.qiskit-controls .shots-field { margin: 0; }
+.qiskit-controls select { padding: 7px 9px; border: 1px solid #ccd6e1; border-radius: 7px; font-weight: 400; }
+.qiskit-controls > button { height: 38px; }
+.spin { animation: spin 1s linear infinite; }
+pre.qasm { max-height: 260px; overflow: auto; padding: 10px; background: #0f1b2a; color: #d7e6f5; border-radius: 8px; font-size: 11px; }
+@media (max-width: 900px) { .qiskit-controls { grid-template-columns: 1fr; } }

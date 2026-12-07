@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 import pandas as pd
@@ -11,6 +11,7 @@ from agents.action_plan import ACTIONS, CONFLICTS, KPI_LABELS
 from agents.batch_source import read_batch
 from agents.monitor_agent import assess_kpis
 from agents.operations import OperationsCoordinator
+from api.approver_auth import require_approver
 
 router = APIRouter(prefix="/api/ops")
 coordinator = OperationsCoordinator()
@@ -81,6 +82,8 @@ async def set_schedule(request: ScheduleRequest):
 @router.post("/reset")
 async def reset():
     await coordinator.reset()
+    from agents.qiskit_backend import runner  # incident ids start again at INC-0001
+    runner.clear()
     return coordinator.status()
 
 
@@ -102,11 +105,13 @@ def get_incident(incident_id: str):
 
 
 @router.post("/incidents/{incident_id}/decision")
-async def decide(incident_id: str, request: DecisionRequest):
+async def decide(incident_id: str, request: DecisionRequest, role: str = Depends(require_approver)):
     try:
         incident = await coordinator.decide(
-            incident_id, request.decision, request.solution, request.comment, request.approver,
+            incident_id, request.decision, request.solution, request.comment, request.approver, signer_role=role,
         )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
@@ -115,9 +120,11 @@ async def decide(incident_id: str, request: DecisionRequest):
 
 
 @router.post("/incidents/{incident_id}/work")
-async def update_work(incident_id: str, request: WorkRequest):
+async def update_work(incident_id: str, request: WorkRequest, role: str = Depends(require_approver)):
     try:
-        incident = await coordinator.update_work(incident_id, request.status, request.note, request.by)
+        incident = await coordinator.update_work(incident_id, request.status, request.note, request.by, signer_role=role)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:

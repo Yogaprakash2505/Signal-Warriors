@@ -426,7 +426,8 @@ const HELP_TOPICS = {
     how: [
       "Select an incident on the left.",
       "Read the summary, the two solutions and the comparison.",
-      "Choose AI or Quantum (the recommended one is pre-selected), write a comment, enter your name and press a decision button.",
+      "Sign in with your approver code (top of the page), so your decision can be signed.",
+      "Choose AI or Quantum (the recommended one is pre-selected), write a comment and press a decision button.",
     ],
     rows: "Each row on the left is one incident waiting for a decision.",
     columns: [
@@ -588,6 +589,135 @@ const HELP_TOPICS = {
       { term: "n78", definition: "The 3.5 GHz 5G frequency band." },
     ],
   },
+  "approver-sign-in": {
+    title: "Approver sign-in",
+    short: "Decisions and work updates need the person's own approver code. Each action is then signed with that person's post-quantum key.",
+    why: "Without it, anyone who can reach the API could approve a change to the live network. The code proves who is acting; the signature proves later that the record was not changed.",
+    how: [
+      "Pick your name and type your code. The codes are created on the first start in data/keys/approver_codes.txt on the server. Hand them out, then delete that file: the server only keeps scrambled (scrypt) versions.",
+      "High-severity incidents can be decided by the NOC Shift Manager; others by the Duty Network Engineer. The shift manager may act on anything.",
+      "Start work and Mark resolved need the assigned engineer (or the shift manager).",
+      "Five wrong codes lock that person for one minute.",
+    ],
+    rows: null,
+    columns: null,
+    terms: [
+      { term: "Approver code", definition: "A personal secret like K7QM-2PXD. It never leaves this browser tab except to be checked by the server." },
+      { term: "scrypt", definition: "A slow hashing method for passwords, so stolen hashes are hard to guess from." },
+    ],
+  },
+  "quantum-security": {
+    title: "Quantum-safe security",
+    short: "How Signal Warriors protects its decisions and data against attacks by future quantum computers, using the 2024 NIST post-quantum standards.",
+    why: "A large quantum computer could break today's public-key methods (RSA and elliptic curves). Records signed today must stay trustworthy for years, and data recorded today could be decrypted later (\"harvest now, decrypt later\").",
+    how: [
+      "1. Signed audit trail: every agent plan and human action is signed with ML-DSA-65 (FIPS 204) and linked to the record before it by a SHA3-256 hash.",
+      "2. A plan can only be approved if it still matches the version the agents signed.",
+      "3. Verify checks every signature and every link. The tamper test edits a copy of one record to show that the check catches it.",
+      "4. Tower link: each 15-minute KPI file is encrypted with ML-KEM-768 + X25519 before the agents read it.",
+      "5. The 5G risk check lists which parts of a 5G network quantum computers threaten, and their replacements.",
+    ],
+    rows: "In the audit trail each row is one signed record, newest first.",
+    columns: [
+      { name: "#", meaning: "Position in the chain." },
+      { name: "Action / by", meaning: "What happened and who signed it." },
+      { name: "Signed by key", meaning: "Fingerprint of the signer's public key." },
+      { name: "Signature", meaning: "Size of the ML-DSA-65 signature (3,309 bytes)." },
+    ],
+    terms: [
+      { term: "Post-quantum cryptography (PQC)", definition: "Encryption and signatures built on maths problems that quantum computers are not known to solve quickly. Runs on normal computers." },
+      { term: "ML-DSA (FIPS 204)", definition: "Module-Lattice Digital Signature Algorithm, NIST standard since August 2024. Replaces RSA and ECDSA signatures." },
+      { term: "ML-KEM (FIPS 203)", definition: "Module-Lattice Key Encapsulation Mechanism, NIST standard since August 2024. Replaces elliptic-curve key exchange." },
+      { term: "Hybrid", definition: "Using a post-quantum method and a classical one together, so the result is safe if either one holds." },
+      { term: "Hash chain", definition: "Each record contains the hash of the previous one, so removing or reordering records is detected." },
+      { term: "Shor's algorithm", definition: "A quantum algorithm that breaks RSA and elliptic-curve cryptography on a large enough quantum computer." },
+      { term: "Grover's algorithm", definition: "A quantum search algorithm that weakens symmetric keys (AES); 256-bit keys keep a large safety margin." },
+    ],
+  },
+  "tower-link": {
+    title: "Encrypted tower link",
+    short: "Every 15-minute KPI file travels from the tower to the network operations centre (NOC) encrypted with hybrid ML-KEM-768 + X25519 and AES-256-GCM.",
+    why: "KPI data reveals how the network is built and loaded. Hybrid encryption keeps it private today and against future quantum computers, and any change on the way is detected.",
+    how: [
+      "The tower creates a fresh key with ML-KEM-768 and with X25519 for the NOC's public keys.",
+      "Both secrets go into one key-derivation step (HKDF-SHA256), which gives an AES-256-GCM key.",
+      "The NOC decrypts and checks the file before the IngestAgent reads it. A changed file is refused.",
+      "In this demo both ends run on the same computer, so the link is simulated, but the encryption is real.",
+    ],
+    rows: "Each row is one capture file received.",
+    columns: [
+      { name: "File size", meaning: "The KPI file itself." },
+      { name: "Encrypted size", meaning: "What travels on the link." },
+      { name: "Extra bytes", meaning: "Mostly the ML-KEM ciphertext (1,088 bytes) and the X25519 key (32 bytes)." },
+      { name: "Encrypt / decrypt", meaning: "Time on this computer." },
+    ],
+    terms: [
+      { term: "NOC", definition: "Network Operations Centre: where the agents and approvers work." },
+      { term: "AES-256-GCM", definition: "Fast symmetric encryption that also detects any change to the data." },
+      { term: "Fingerprint", definition: "A short code made from a public key, to check you have the right key." },
+    ],
+  },
+  qiskit: {
+    title: "Check the quantum answer with Qiskit",
+    short: "Qiskit is IBM's free toolkit for quantum circuits. The QuantumAgent's BF-DCQO circuit is rebuilt in Qiskit, gate by gate, and run on IBM's simulator or on a real IBM quantum computer.",
+    why: "It proves the project's own simulator is right (same circuit, same quantum state) and shows what real, noisy hardware does with the same circuit.",
+    how: [
+      "The 8 possible fixes are 8 qubits. The circuit has RY, RZ, RZZ and RX rotations plus the counterdiabatic Y and YZ terms.",
+      "Fidelity 1.000000 means Qiskit's circuit gives exactly the state our numpy simulator computes.",
+      "The bias fields are learned on Qiskit's sampler (up to 12 rounds of 200 shots), then the final circuit is measured with the shots you choose.",
+      "IBM quantum computer: add IBM_QUANTUM_TOKEN to .env. The circuit is compiled to the device's native gates and waits in IBM's queue. Sign in first: it uses the team's IBM minutes.",
+      "Real hardware adds noise at every gate, so fewer shots land on the best plan than the noise-free figure. That difference is the honest result.",
+    ],
+    rows: "Each row is one run.",
+    columns: [
+      { name: "Shots on the best plan", meaning: "Share of measurements that gave the best plan, next to the noise-free expectation." },
+      { name: "Shots for 99% sure", meaning: "How many shots give a 99% chance of seeing the best plan at least once, at the measured rate." },
+      { name: "Compiled circuit", meaning: "Two-qubit gates and depth after compiling to the device's native gates (rz, sx, x, cz on IBM Heron)." },
+    ],
+    terms: [
+      { term: "Qiskit", definition: "IBM's open-source toolkit for building and running quantum circuits." },
+      { term: "QPU", definition: "Quantum processing unit: the real quantum chip." },
+      { term: "Transpile", definition: "Rewrite a circuit into the gates and wiring a real device supports." },
+      { term: "Fidelity", definition: "How alike two quantum states are, from 0 to 1." },
+    ],
+  },
+  shots: {
+    title: "Shots",
+    short: "One shot = run the circuit once and measure every qubit. You get one plan back, picked at random with the odds the circuit sets.",
+    why: "A quantum computer does not return one fixed answer. A good circuit makes the best plan the most likely result, but you need many shots to be sure you have seen it.",
+    how: [
+      "Shots needed for a 99% chance of seeing the best plan once = ln(0.01) / ln(1 − p), where p is the chance per shot.",
+      "p = 50%: 7 shots. p = 10%: 44 shots. p = 1.9%: about 240 shots.",
+      "More shots also make the measured share more precise, but cost more time (and more IBM minutes on real hardware).",
+      "The QuantumAgent uses 200 shots per bias-field round; QAOA uses 1,000.",
+    ],
+    terms: [
+      { term: "Measurement", definition: "Reading the qubits. Each qubit gives 0 or 1, so 8 qubits give one of 256 plans." },
+    ],
+  },
+  "quantum-risk-5g": {
+    title: "5G quantum-risk check",
+    short: "Which parts of a 5G network a large quantum computer would threaten, how urgent each is, and what replaces it.",
+    why: "Telecom equipment stays in service for 10 to 15 years, so the move to post-quantum methods has to be planned now.",
+    how: [
+      "High: public-key methods (elliptic curves, RSA) that protect data or identities today. Recorded traffic could be decrypted later.",
+      "Medium: signatures. Forging needs a quantum computer at attack time, but long-lived devices must be ready.",
+      "Low: symmetric keys (AES, SNOW, ZUC). Grover's algorithm weakens them; 256-bit versions keep a wide margin.",
+      "The timings table compares today's methods with their replacements, measured live on this computer.",
+    ],
+    rows: "Each row is one part of the 5G system.",
+    columns: [
+      { name: "Today", meaning: "What protects it now." },
+      { name: "Quantum threat", meaning: "Which quantum algorithm attacks it and what would happen." },
+      { name: "Risk", meaning: "High, medium or low." },
+      { name: "Replacement", meaning: "The post-quantum method that takes over." },
+    ],
+    terms: [
+      { term: "SUPI / SUCI", definition: "SUPI is the subscriber's permanent identity; SUCI is the encrypted form the phone sends, so the identity is never sent in clear." },
+      { term: "ECIES", definition: "Elliptic-curve encryption, used by 5G to make the SUCI (profiles A and B in 3GPP TS 33.501)." },
+      { term: "Harvest now, decrypt later", definition: "Recording encrypted traffic today and decrypting it once a quantum computer exists." },
+    ],
+  },
   kpis: {
     title: "KPI definitions",
     short: "What each network measurement means and its alert threshold.",
@@ -601,9 +731,10 @@ const HELP_TOPICS = {
 
 const HELP_ORDER = [
   "overview", "flow", "ingestion", "tower-status", "incidents", "stage-tracker", "detection", "analysis",
-  "ai-solution", "quantum-solution", "comparison", "review", "approval", "work", "brief",
+  "ai-solution", "quantum-solution", "qiskit", "shots", "comparison", "review", "approval", "work", "brief",
   "approvals-queue", "work-tracker", "decision-history", "activity-log",
-  "tower-data", "capture-files", "network-planning", "scenarios", "quantum-engine", "planning-routing", "planning-placement", "planning-spectrum", "kpis",
+  "tower-data", "capture-files", "network-planning", "scenarios", "quantum-engine", "planning-routing", "planning-placement", "planning-spectrum",
+  "quantum-security", "approver-sign-in", "tower-link", "quantum-risk-5g", "kpis",
 ];
 
 export { HELP_ORDER, HELP_TOPICS };

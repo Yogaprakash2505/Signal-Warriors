@@ -3,8 +3,14 @@
 Each file holds the per-minute samples captured for every tower during one
 15-minute window. The IngestAgent turns one file into one KPIReading per
 tower (the window average) plus the worst value seen in the window.
+
+Before the agents read a file it goes over a simulated tower-to-NOC link: the
+tower encrypts it with hybrid ML-KEM-768 + X25519 (agents/pq_crypto.py) and
+the NOC decrypts and integrity-checks it. A file changed on the way is refused.
 """
 
+import io
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -12,6 +18,7 @@ import pandas as pd
 from pydantic import BaseModel
 
 from agents.base import BaseAgent, KPIReading, KPIValues
+from agents.pq_crypto import KEM_ALGORITHM, noc_keys, open_envelope, seal
 from api.data_sources import DATA_DIR, TOWERS
 
 BATCH_DIR = DATA_DIR / "batches"
@@ -36,12 +43,24 @@ class TowerWindow(BaseModel):
     worst: KPIValues
 
 
+class SecureTransfer(BaseModel):
+    algorithm: str = KEM_ALGORITHM
+    plaintext_bytes: int
+    envelope_bytes: int
+    overhead_bytes: int
+    seal_ms: float
+    open_ms: float
+    verified: bool
+    receiver_fingerprint: str
+
+
 class BatchWindow(BaseModel):
     file: str
     window_start: datetime
     window_minutes: int = WINDOW_MINUTES
     rows: int
     towers: list[TowerWindow]
+    transfer: SecureTransfer | None = None
 
 
 class IngestInput(BaseModel):
@@ -49,8 +68,8 @@ class IngestInput(BaseModel):
     seq: int
 
 
-def read_batch(path: Path, seq: int) -> BatchWindow:
-    frame = pd.read_csv(path)
+def read_batch(path: Path, seq: int, data: bytes | None = None) -> BatchWindow:
+    frame = pd.read_csv(io.BytesIO(data) if data is not None else path)
     missing = REQUIRED_COLUMNS - set(frame.columns)
     if missing:
         raise ValueError(f"{path.name} is missing columns: {', '.join(sorted(missing))}")
@@ -106,13 +125,26 @@ class IngestAgent(BaseAgent):
         return f"Capture file {payload.file} (window #{payload.seq + 1})."
 
     def _output_summary(self, output: BatchWindow) -> str:
+        secure = " Received encrypted (ML-KEM-768 + X25519) and integrity-checked." if output.transfer else ""
         return (
             f"Read {output.rows} samples for {len(output.towers)} towers in the "
-            f"{output.window_minutes}-minute window starting {output.window_start:%d %b %H:%M}."
+            f"{output.window_minutes}-minute window starting {output.window_start:%d %b %H:%M}.{secure}"
         )
 
     async def process(self, payload: IngestInput) -> BatchWindow:
         path = (self.batch_dir / payload.file).resolve()
         if path.parent != self.batch_dir.resolve() or not path.is_file():
             raise ValueError("Unknown capture file.")
-        return read_batch(path, payload.seq)
+        raw = path.read_bytes()
+        started = time.perf_counter()
+        envelope = seal(raw, path.name)  # tower side
+        sealed = time.perf_counter()
+        received = open_envelope(envelope, path.name)  # NOC side; raises if changed
+        opened = time.perf_counter()
+        window = read_batch(path, payload.seq, received)
+        window.transfer = SecureTransfer(
+            plaintext_bytes=len(raw), envelope_bytes=len(envelope), overhead_bytes=len(envelope) - len(raw),
+            seal_ms=round((sealed - started) * 1000, 3), open_ms=round((opened - sealed) * 1000, 3),
+            verified=received == raw, receiver_fingerprint=noc_keys().fingerprint,
+        )
+        return window

@@ -7,3 +7,9 @@ frontend/dist/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Private keys and approver codes (created on first run)
+data/keys/
+
+# Demo videos (large; share them outside git)
+demo_video/

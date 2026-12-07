@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Database, LayoutDashboard, Share2, UserCheck } from "lucide-react";
+import { BookOpen, Database, LayoutDashboard, Share2, ShieldCheck, UserCheck } from "lucide-react";
 import { AssistantLauncher, ProjectAssistant } from "./ProjectAssistant.jsx";
 import { NetworkPlanning } from "./network/NetworkPlanning.jsx";
 import { OperationsDashboard } from "./ops/OperationsDashboard.jsx";
@@ -7,12 +7,13 @@ import { ApprovalsPage } from "./approvals/ApprovalsPage.jsx";
 import { HelpPage, HelpTip } from "./help/Help.jsx";
 import { TowerDataPage } from "./data/TowerDataPage.jsx";
 import { PlanningIntro } from "./network/PlanningIntro.jsx";
+import { SecurityPage } from "./security/SecurityPage.jsx";
 import { usePolling } from "./api.js";
 
-// Hash routes: #/ops[/INC-0001], #/approvals[/INC-0001], #/planning, #/help[/topic]
+// Hash routes: #/ops[/INC-0001], #/approvals[/INC-0001], #/data, #/planning, #/security, #/help[/topic]
 function parseHash() {
   const [, page = "ops", id = null] = window.location.hash.replace(/^#/, "").split("/");
-  return { page: ["ops", "approvals", "data", "planning", "help"].includes(page) ? page : "ops", id };
+  return { page: ["ops", "approvals", "data", "planning", "security", "help"].includes(page) ? page : "ops", id };
 }
 
 function useRoute() {
@@ -35,6 +36,7 @@ function App() {
     { id: "approvals", label: "Human approval", icon: UserCheck, count: pending },
     { id: "data", label: "Tower data", icon: Database },
     { id: "planning", label: "Network planning", icon: Share2 },
+    { id: "security", label: "Quantum security", icon: ShieldCheck },
     { id: "help", label: "Help & glossary", icon: BookOpen },
   ];
   return (
@@ -59,6 +61,7 @@ function App() {
         {route.page === "approvals" && <ApprovalsPage incidentId={route.id} onChange={reload} />}
         {route.page === "data" && <TowerDataPage />}
         {route.page === "planning" && <div className="page"><PlanningIntro /><NetworkPlanning /></div>}
+        {route.page === "security" && <SecurityPage />}
         {route.page === "help" && <HelpPage topicId={route.id} />}
       </main>
       <AssistantLauncher onClick={() => setChatOpen(true)} />
