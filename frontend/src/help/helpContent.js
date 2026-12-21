@@ -76,11 +76,11 @@ const HELP_TOPICS = {
     sections: [
       {
         title: "Signed plans and decisions",
-        body: "ML-DSA-65 (FIPS 204) signs agent plans and human actions. The audit trail also chains records with SHA3-256; verification detects changed or reordered records. Approver codes authenticate a person and are stored as scrypt hashes.",
+        body: "ML-DSA-65 (FIPS 204) signs agent plans and human actions. The audit trail also chains records with SHA3-256; a signed record count shows if the newest records were deleted. Verification detects changed, deleted or reordered records. Approver codes authenticate a person and are stored as scrypt hashes.",
       },
       {
         title: "KPI file protection",
-        body: "For the simulated tower-to-NOC transfer, ML-KEM-768 (FIPS 203) is combined with X25519 to derive a shared key. HKDF-SHA-256 derives the AES-256-GCM key; AES-GCM encrypts the file and checks its integrity before ingestion.",
+        body: "For the simulated tower-to-NOC transfer, each tower first signs its own samples with ML-DSA-65. Then ML-KEM-768 (FIPS 203) is combined with X25519 to derive a shared key. HKDF-SHA-256 derives the AES-256-GCM key; AES-GCM encrypts the file and checks its integrity before ingestion.",
       },
       {
         title: "Important limitation",

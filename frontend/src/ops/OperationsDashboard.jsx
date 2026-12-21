@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { SectionTitle } from "../help/Help.jsx";
-import { api, clock, num, usePolling, windowTime } from "../api.js";
+import { api, clock, num, useApprover, usePolling, windowTime } from "../api.js";
 import { fmt, isBad, KPIS, ruleText } from "../kpi.js";
 import { IncidentDetail, SeverityPill, StatusPill } from "./IncidentParts.jsx";
 
@@ -49,9 +49,10 @@ function DataPanel({ status, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const countdown = useCountdown(status.next_run_at);
-  const call = async (path, body) => {
+  const approver = useApprover();
+  const call = async (path, body, signed = false) => {
     setBusy(true); setError("");
-    try { await api(path, { method: "POST", body }); onChange(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await api(path, { method: "POST", body, signed }); onChange(); } catch (err) { setError(err.message); } finally { setBusy(false); }
   };
   const done = status.files_processed >= status.files_total;
   const last = status.processed[0];
@@ -65,7 +66,8 @@ function DataPanel({ status, onChange }) {
           <button type="button" className="primary big" disabled={busy || done} onClick={() => call("/api/ops/batches/next")}>
             <SkipForward size={15} /> Process next file
           </button>
-          <button type="button" className="ghost" disabled={busy} onClick={() => call("/api/ops/reset")}><RotateCcw size={13} /> Start over</button>
+          <button type="button" className="ghost" disabled={busy || !approver} onClick={() => call("/api/ops/reset", undefined, true)}><RotateCcw size={13} /> Start over</button>
+          {!approver && <small className="muted"><a href="#/approvals">Sign in</a> to start over</small>}
         </div>
         <fieldset className="modes">
           <legend>Automatic processing</legend>

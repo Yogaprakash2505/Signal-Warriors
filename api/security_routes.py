@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from agents.pq_crypto import KEM_ALGORITHM, SIGNATURE_ALGORITHM, benchmark, noc_keys, signer
 from api.approver_auth import signed_in_role
+from api.data_sources import TOWERS
 from api.operations_routes import coordinator
 
 router = APIRouter(prefix="/api/security")
@@ -28,6 +29,7 @@ def login(request: LoginRequest):
 def keys():
     identities = [("system", "HybridQuantumAI_5g6g_KPI_Prediction_routing agents", "Signs agent plans and automatic approvals")]
     identities += [(role, person["name"], person["title"]) for role, person in coordinator.team.items()]
+    identities += [(tower_id, tower["name"], "Signs its own KPI samples") for tower_id, tower in TOWERS.items()]
     noc = noc_keys()
     return {
         "signature_algorithm": SIGNATURE_ALGORITHM,

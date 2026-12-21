@@ -126,7 +126,7 @@ Interactive docs: `http://127.0.0.1:8000/docs`.
 - `GET /api/ops/status` – files processed, schedule, tower status, counts.
 - `POST /api/ops/batches/next` – process the next 15-minute file.
 - `POST /api/ops/schedule` `{"mode": "off" | "demo" | "real"}`.
-- `POST /api/ops/reset` – start again from the first file.
+- `POST /api/ops/reset` – start again from the first file (needs sign-in; the audit trail is kept).
 - `GET /api/ops/incidents`, `GET /api/ops/incidents/{id}` – incidents and
   every agent output.
 - `POST /api/ops/incidents/{id}/decision` `{"decision": "approve" | "reject" |
@@ -185,15 +185,17 @@ The **Quantum security** tab uses the 2024 NIST post-quantum standards through t
 * **Signed approvals** – `agents/audit_trail.py`. Every agent plan and every human
   action is signed with **ML-DSA-65** (FIPS 204) and chained to the previous record
   by SHA3-256. A plan can only be approved if it still matches the version the
-  agents signed. *Verify* checks every record; *Tamper test* changes a copy of one
-  record to show the check catches it.
+  agents signed, including its written steps. A signed record count shows if the newest
+  records were deleted. *Verify* checks every record; *Tamper test* changes one record
+  and deletes another, on copies, to show the check catches both.
 * **Approver sign-in** – decisions and work updates need the person's approver code
   (`X-Approver-Role` / `X-Approver-Code` headers). High severity: NOC Shift Manager;
   others: Duty Network Engineer; work: the assigned engineer. The shift manager may
   act on anything. Five wrong codes lock a role for a minute.
-* **Encrypted tower link** – `agents/pq_crypto.py`. Each 15-minute KPI file is
+* **Signed and encrypted tower link** – `agents/tower_link.py`, `agents/pq_crypto.py`.
+  Each tower signs its own samples with ML-DSA-65, then the 15-minute KPI file is
   encrypted with hybrid **ML-KEM-768** (FIPS 203) **+ X25519** and AES-256-GCM, then
-  decrypted and integrity-checked before the IngestAgent reads it. Both ends run on
+  decrypted and every signature checked before the IngestAgent reads it. Both ends run on
   this computer, so the link is simulated; the encryption is real.
 * **5G quantum-risk check** – which parts of 5G (SUCI, core TLS, IPsec backhaul,
   signatures, AKA, radio ciphers) a quantum computer threatens, and their

@@ -136,10 +136,13 @@ class IbmRunTest(unittest.TestCase):
 
 class QiskitApiTest(unittest.TestCase):
     def test_runs_endpoint(self):
+        from api.approver_auth import require_approver
         from api.main import app
         from api.operations_routes import coordinator
 
         with TestClient(app) as client, patch.dict("os.environ", {**NO_AI, "IBM_QUANTUM_TOKEN": ""}):
+            app.dependency_overrides[require_approver] = lambda: "noc_shift_manager"  # signed in
+            self.addCleanup(app.dependency_overrides.clear)
             client.post("/api/ops/reset")
             client.post("/api/ops/batches/next")
             incident_id = next(iter(coordinator.incidents))

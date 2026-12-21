@@ -11,6 +11,7 @@ from agents.detection_agent import detect
 from agents.operations import OperationsCoordinator
 from agents.quantum_agent import problem_qubo, solve_incident
 from agents.quantum_engine import Qubo, _Space, qaoa_state, solve
+from api.approver_auth import require_approver
 from api.main import app
 
 NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
@@ -168,7 +169,9 @@ class OperationsFlowTest(unittest.IsolatedAsyncioTestCase):
 class OperationsApiTest(unittest.TestCase):
     def test_status_and_validation(self):
         with TestClient(app) as client:
-            client.post("/api/ops/reset")
+            app.dependency_overrides[require_approver] = lambda: "noc_shift_manager"  # signed in
+            self.addCleanup(app.dependency_overrides.clear)
+            self.assertEqual(client.post("/api/ops/reset").status_code, 200)
             status = client.get("/api/ops/status").json()
             self.assertEqual(status["files_processed"], 0)
             self.assertEqual(len(status["towers"]), 4)

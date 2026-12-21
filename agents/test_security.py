@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from agents import pq_crypto
+from agents import pq_crypto, tower_link
 from agents.audit_trail import AuditTrail
 from agents.operations import OperationsCoordinator, load_team
 
@@ -52,6 +52,44 @@ class HybridLinkTest(unittest.TestCase):
         self.assertNotEqual(pq_crypto.seal(b"same", "a"), pq_crypto.seal(b"same", "a"))
 
 
+CAPTURE = (b"timestamp,tower_id,SINR\n2026-12-03T00:00:00,tower-1,9\n"
+           b"2026-12-03T00:00:00,tower-2,8\n2026-12-03T00:01:00,tower-1,7\n")
+
+
+class TowerSignatureTest(unittest.TestCase):
+    def test_each_tower_signs_its_own_rows(self):
+        raw, signed_by = tower_link.verify_capture(tower_link.sign_capture(CAPTURE, "kpi_x.csv"), "kpi_x.csv")
+        self.assertEqual((raw, signed_by), (CAPTURE, ["tower-1", "tower-2"]))
+
+    def test_unsigned_file_is_refused_even_when_sealed_for_the_noc(self):
+        forged = pq_crypto.seal(CAPTURE, "kpi_x.csv")  # needs only the NOC's public key
+        with self.assertRaisesRegex(ValueError, "not signed"):
+            tower_link.verify_capture(pq_crypto.open_envelope(forged, "kpi_x.csv"), "kpi_x.csv")
+
+    def test_changed_value_moved_row_and_other_file_are_refused(self):
+        package = tower_link.sign_capture(CAPTURE, "kpi_x.csv")
+        for old, new in ((b"tower-1,9", b"tower-1,1"), (b"tower-1,7", b"tower-2,7"), (b"SINR", b"RSRQ")):
+            with self.assertRaisesRegex(ValueError, "refused"):
+                tower_link.verify_capture(package.replace(old, new), "kpi_x.csv")
+        with self.assertRaisesRegex(ValueError, "refused"):
+            tower_link.verify_capture(package, "kpi_y.csv")
+
+    def test_one_tower_cannot_sign_for_another(self):
+        real = pq_crypto.signer
+        with patch.object(tower_link, "signer", lambda tower_id: real("tower-1")):
+            forged = tower_link.sign_capture(CAPTURE, "kpi_x.csv")
+        with self.assertRaisesRegex(ValueError, "Tower 02 was not signed"):
+            tower_link.verify_capture(forged, "kpi_x.csv")
+
+    def test_damaged_packages_and_unknown_towers_are_refused(self):
+        package = tower_link.sign_capture(CAPTURE, "kpi_x.csv")
+        for size in (0, 4, 5, 20, 3000, 6600, 6700):
+            with self.assertRaises(ValueError):
+                tower_link.verify_capture(package[:size], "kpi_x.csv")
+        with self.assertRaisesRegex(ValueError, "unknown tower"):
+            tower_link.sign_capture(CAPTURE.replace(b"tower-2", b"tower-9"), "kpi_x.csv")
+
+
 class AuditTrailTest(unittest.TestCase):
     def setUp(self):
         self.trail = AuditTrail()
@@ -72,8 +110,24 @@ class AuditTrailTest(unittest.TestCase):
         del self.trail.records[1]
         self.assertFalse(self.trail.verify()["ok"])
 
+    def test_deleting_the_newest_records_is_caught(self):
+        del self.trail.records[-1]
+        result = self.trail.verify()
+        self.assertFalse(result["ok"])
+        self.assertIn("1 record(s) deleted", result["problems"][0]["reason"])
+        self.trail.records.clear()
+        self.assertFalse(self.trail.verify()["ok"])
+
+    def test_changed_record_count_is_caught(self):
+        del self.trail.records[-1]
+        self.trail.head.count, self.trail.head.last_hash = 2, self.trail.records[-1].hash
+        self.assertFalse(self.trail.verify()["ok"])
+        self.trail.head = None
+        self.assertFalse(self.trail.verify()["ok"])
+
     def test_tamper_test_leaves_the_real_trail_alone(self):
         result = self.trail.tamper_test()
+        self.assertFalse(result["deletion"]["result"]["ok"])
         self.assertFalse(result["result"]["ok"])
         self.assertTrue(self.trail.verify()["ok"])
 
@@ -90,7 +144,8 @@ class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
     async def test_capture_file_arrives_encrypted_and_plans_are_signed(self):
         transfer = self.processed.transfer
         self.assertTrue(transfer.verified)
-        self.assertGreater(transfer.overhead_bytes, 1088)
+        self.assertGreater(transfer.overhead_bytes, 1088 + 4 * tower_link.SIGNATURE_BYTES)
+        self.assertEqual(transfer.signed_by, ["tower-1", "tower-2", "tower-3", "tower-4"])
         actions = [record.action for record in self.coordinator.audit.for_incident(self.incident.id)]
         self.assertEqual(actions.count("Plan signed"), 2)
 
@@ -114,6 +169,26 @@ class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.incident.status, "awaiting_approval")
 
 
+    async def test_changed_steps_or_reason_cannot_be_approved(self):
+        for kind, field, value in (("ai", "steps", ["Do something else"]), ("ai", "issue_summary", "All fine"),
+                                   ("quantum", "rationale", "Because")):
+            plan = getattr(self.incident, kind)
+            before = getattr(plan, field)
+            setattr(plan, field, value)
+            with self.assertRaisesRegex(ValueError, "no longer matches"):
+                await self.coordinator.decide(self.incident.id, "approve", kind, "", None, signer_role=self.incident.approver_role)
+            setattr(plan, field, before)
+        self.assertEqual(self.incident.status, "awaiting_approval")
+
+    async def test_start_over_keeps_the_audit_trail(self):
+        count = len(self.coordinator.audit.records)
+        await self.coordinator.reset("duty_engineer")
+        records = self.coordinator.audit.records
+        self.assertEqual((len(self.coordinator.incidents), len(records)), (0, count + 1))
+        self.assertEqual((records[-1].action, records[-1].signer), ("Started over", "duty_engineer"))
+        self.assertTrue(self.coordinator.audit.verify()["ok"])
+
+
 class ApproverApiTest(unittest.TestCase):
     def test_app_startup_creates_approver_codes(self):
         from api.main import app
@@ -134,7 +209,9 @@ class ApproverApiTest(unittest.TestCase):
 
         codes = approver_codes()
         with TestClient(app) as client, patch.dict("os.environ", NO_AI):
-            client.post("/api/ops/reset")
+            self.assertEqual(client.post("/api/ops/reset").status_code, 401)  # not signed in
+            manager = {"X-Approver-Role": "noc_shift_manager", "X-Approver-Code": codes["noc_shift_manager"]}
+            self.assertEqual(client.post("/api/ops/reset", headers=manager).status_code, 200)
             client.post("/api/ops/batches/next")
             incident_id = next(iter(coordinator.incidents))
             for _ in range(300):  # the agents run in the background

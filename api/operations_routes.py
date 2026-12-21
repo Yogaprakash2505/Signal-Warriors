@@ -80,8 +80,9 @@ async def set_schedule(request: ScheduleRequest):
 
 
 @router.post("/reset")
-async def reset():
-    await coordinator.reset()
+async def reset(role: str = Depends(require_approver)):
+    """Clears every incident, so it needs a signed-in team member. The audit trail is kept."""
+    await coordinator.reset(role)
     from agents.qiskit_backend import runner  # incident ids start again at INC-0001
     runner.clear()
     return coordinator.status()

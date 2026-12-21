@@ -4,7 +4,8 @@ Two NIST standards from August 2024, both from the `cryptography` package
 (OpenSSL underneath):
 
 * ML-DSA-65 (FIPS 204) signs every agent plan and every human decision, so
-  the audit trail cannot be changed without the change being detected.
+  the audit trail cannot be changed without the change being detected. Each
+  tower also signs its own KPI samples (agents/tower_link.py).
 * ML-KEM-768 (FIPS 203), combined with X25519, protects the 15-minute KPI
   files on their way from a tower to the network operations centre (NOC).
   Using both is the "hybrid" approach recommended during the migration: the
@@ -83,8 +84,8 @@ class Signer:
         self.public_bytes = self._private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         self.fingerprint = fingerprint(self.public_bytes)
 
-    def sign(self, message: bytes) -> bytes:
-        return self._private.sign(message, SIGN_CONTEXT)
+    def sign(self, message: bytes, context: bytes = SIGN_CONTEXT) -> bytes:
+        return self._private.sign(message, context)
 
 
 _signers: dict[str, Signer] = {}
@@ -98,9 +99,9 @@ def signer(identity: str) -> Signer:
         return _signers[identity]
 
 
-def verify_signature(public_bytes: bytes, message: bytes, signature: bytes) -> bool:
+def verify_signature(public_bytes: bytes, message: bytes, signature: bytes, context: bytes = SIGN_CONTEXT) -> bool:
     try:
-        mldsa.MLDSA65PublicKey.from_public_bytes(public_bytes).verify(signature, message, SIGN_CONTEXT)
+        mldsa.MLDSA65PublicKey.from_public_bytes(public_bytes).verify(signature, message, context)
         return True
     except (InvalidSignature, ValueError):
         return False

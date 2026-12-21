@@ -300,7 +300,7 @@ scheduled collector.
 | `GET /api/ops/status` | Files processed, next file, schedule, latest window per tower, counts |
 | `POST /api/ops/batches/next` | Process the next capture file |
 | `POST /api/ops/schedule` | `{"mode": "off" \| "demo" \| "real"}` |
-| `POST /api/ops/reset` | Clear state, start from the first file |
+| `POST /api/ops/reset` | Clear incidents, start from the first file (needs sign-in; the audit trail is kept) |
 | `GET /api/ops/incidents` | Incident summaries, newest first (`?status=` filter) |
 | `GET /api/ops/incidents/{id}` | Full incident: every stage and agent output, decision, brief, log |
 | `POST /api/ops/incidents/{id}/decision` | `approve` (with `solution`), `reject`, or `request_changes` (comment required) |

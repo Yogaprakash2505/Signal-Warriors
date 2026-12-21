@@ -245,7 +245,7 @@
       "api/main.py",
       "api/data_sources.py"
     ],
-    "content": "Main endpoints: GET /api/ops/status, POST /api/ops/batches/next, POST /api/ops/schedule {mode: off|demo|real}, POST /api/ops/reset, GET /api/ops/incidents, GET /api/ops/incidents/{id}, POST /api/ops/incidents/{id}/decision {decision: approve|reject|request_changes, solution: ai|quantum, comment, approver}, POST /api/ops/incidents/{id}/work {status: in_progress|resolved, note}, GET /api/ops/team, /api/ops/events, /api/ops/agents, /api/ops/actions. Also GET /api/towers, /api/towers/{id}/snapshot, /api/towers/{id}/forecast, /api/network/topology, /routing, /placement, /spectrum and POST /api/chat."
+    "content": "Main endpoints: GET /api/ops/status, POST /api/ops/batches/next, POST /api/ops/schedule {mode: off|demo|real}, POST /api/ops/reset (needs a signed-in team member; the audit trail is kept), GET /api/ops/incidents, GET /api/ops/incidents/{id}, POST /api/ops/incidents/{id}/decision {decision: approve|reject|request_changes, solution: ai|quantum, comment, approver}, POST /api/ops/incidents/{id}/work {status: in_progress|resolved, note}, GET /api/ops/team, /api/ops/events, /api/ops/agents, /api/ops/actions. Also GET /api/towers, /api/towers/{id}/snapshot, /api/towers/{id}/forecast, /api/network/topology, /routing, /placement, /spectrum and POST /api/chat."
   },
   {
     "id": "safety-and-limitations",
@@ -483,7 +483,7 @@
       "api/approver_auth.py",
       "frontend/src/security/SecurityPage.jsx"
     ],
-    "content": "The Quantum security tab uses NIST post-quantum standards from August 2024. Every agent plan and human action is signed with ML-DSA-65 (FIPS 204) and chained by SHA3-256 hashes; a plan can only be approved if it matches the signed version. Approvers sign in with a personal approver code (scrypt-hashed, in data/keys/approvers.json; five wrong codes lock for a minute). High severity is decided by the NOC Shift Manager, others by the Duty Network Engineer; work updates by the assigned engineer. Each 15-minute KPI file is encrypted with hybrid ML-KEM-768 (FIPS 203) + X25519 and AES-256-GCM before the IngestAgent reads it; the link is simulated on one computer but the encryption is real. The 5G risk check shows SUCI (ECIES), core TLS and IPsec backhaul as high risk from Shor's algorithm, signatures as medium, and 128-bit AKA and radio ciphers as low risk from Grover's algorithm."
+    "content": "The Quantum security tab uses NIST post-quantum standards from August 2024. Every agent plan and human action is signed with ML-DSA-65 (FIPS 204) and chained by SHA3-256 hashes; a signed record count shows if the newest records were deleted. A plan can only be approved if it matches the signed version, including its written steps. Start over needs sign-in and keeps the audit trail. Approvers sign in with a personal approver code (scrypt-hashed, in data/keys/approvers.json; five wrong codes lock for a minute). High severity is decided by the NOC Shift Manager, others by the Duty Network Engineer; work updates by the assigned engineer. Each tower signs its own samples with ML-DSA-65, then the 15-minute KPI file is encrypted with hybrid ML-KEM-768 (FIPS 203) + X25519 and AES-256-GCM before the IngestAgent reads it; the link is simulated on one computer but the encryption is real. The 5G risk check shows SUCI (ECIES), core TLS and IPsec backhaul as high risk from Shor's algorithm, signatures as medium, and 128-bit AKA and radio ciphers as low risk from Grover's algorithm."
   },
   {
     "id": "qiskit",

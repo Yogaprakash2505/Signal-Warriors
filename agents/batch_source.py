@@ -5,8 +5,10 @@ Each file holds the per-minute samples captured for every tower during one
 tower (the window average) plus the worst value seen in the window.
 
 Before the agents read a file it goes over a simulated tower-to-NOC link: the
-tower encrypts it with hybrid ML-KEM-768 + X25519 (agents/pq_crypto.py) and
-the NOC decrypts and integrity-checks it. A file changed on the way is refused.
+towers sign their own samples with ML-DSA-65 (agents/tower_link.py), the file
+is encrypted with hybrid ML-KEM-768 + X25519 (agents/pq_crypto.py), and the NOC
+decrypts it and checks every signature. A file that was changed on the way, or
+data that did not come from the tower it names, is refused.
 """
 
 import io
@@ -18,7 +20,8 @@ import pandas as pd
 from pydantic import BaseModel
 
 from agents.base import BaseAgent, KPIReading, KPIValues
-from agents.pq_crypto import KEM_ALGORITHM, noc_keys, open_envelope, seal
+from agents.pq_crypto import KEM_ALGORITHM, SIGNATURE_ALGORITHM, noc_keys, open_envelope, seal
+from agents.tower_link import sign_capture, verify_capture
 from api.data_sources import DATA_DIR, TOWERS
 
 BATCH_DIR = DATA_DIR / "batches"
@@ -52,6 +55,8 @@ class SecureTransfer(BaseModel):
     open_ms: float
     verified: bool
     receiver_fingerprint: str
+    signature_algorithm: str = SIGNATURE_ALGORITHM
+    signed_by: list[str]  # towers whose signature was checked
 
 
 class BatchWindow(BaseModel):
@@ -125,7 +130,7 @@ class IngestAgent(BaseAgent):
         return f"Capture file {payload.file} (window #{payload.seq + 1})."
 
     def _output_summary(self, output: BatchWindow) -> str:
-        secure = " Received encrypted (ML-KEM-768 + X25519) and integrity-checked." if output.transfer else ""
+        secure = " Received encrypted (ML-KEM-768 + X25519) and signed by the towers (ML-DSA-65)." if output.transfer else ""
         return (
             f"Read {output.rows} samples for {len(output.towers)} towers in the "
             f"{output.window_minutes}-minute window starting {output.window_start:%d %b %H:%M}.{secure}"
@@ -137,14 +142,15 @@ class IngestAgent(BaseAgent):
             raise ValueError("Unknown capture file.")
         raw = path.read_bytes()
         started = time.perf_counter()
-        envelope = seal(raw, path.name)  # tower side
+        envelope = seal(sign_capture(raw, path.name), path.name)  # tower side: sign, then encrypt
         sealed = time.perf_counter()
-        received = open_envelope(envelope, path.name)  # NOC side; raises if changed
+        # NOC side: raises if the file was changed or a tower's signature is wrong
+        received, signed_by = verify_capture(open_envelope(envelope, path.name), path.name)
         opened = time.perf_counter()
         window = read_batch(path, payload.seq, received)
         window.transfer = SecureTransfer(
             plaintext_bytes=len(raw), envelope_bytes=len(envelope), overhead_bytes=len(envelope) - len(raw),
             seal_ms=round((sealed - started) * 1000, 3), open_ms=round((opened - sealed) * 1000, 3),
-            verified=received == raw, receiver_fingerprint=noc_keys().fingerprint,
+            verified=received == raw, receiver_fingerprint=noc_keys().fingerprint, signed_by=signed_by,
         )
         return window

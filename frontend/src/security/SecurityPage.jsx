@@ -69,7 +69,7 @@ function AuditTrail() {
   return (
     <section className="panel">
       <SectionTitle eyebrow="ML-DSA-65 · FIPS 204" title="Signed audit trail" topic="post-quantum-crypto" />
-      <p className="small muted">Every agent plan and every human action is signed and chained to the record before it. Change, delete or reorder any record and the check fails.</p>
+      <p className="small muted">Every agent plan and every human action is signed and chained to the record before it. The number of records is signed too. Change, delete or reorder any record, even the newest, and the check fails.</p>
       <div className="button-row">
         <button type="button" className="primary" disabled={busy !== ""} onClick={() => run("verify")}><ShieldCheck size={14} /> Verify all signatures</button>
         <button type="button" className="ghost" disabled={busy !== ""} onClick={() => run("tamper-test")}><FlaskConical size={14} /> Tamper test (on a copy)</button>
@@ -78,7 +78,8 @@ function AuditTrail() {
         <div className={`info-box ${result.ok ? "box-ok" : "box-bad"}`}>
           {result.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
           <div>
-            {check.kind === "tamper-test" && <><b>Changed:</b> {check.data.changed}. {check.data.message}<br /></>}
+            {check.kind === "tamper-test" && <><b>Changed:</b> {check.data.changed}. {check.data.message}<br />
+              <b>Also tried:</b> {check.data.deletion.changed}: {check.data.deletion.result.ok ? "not detected" : `detected (${check.data.deletion.result.problems[0].reason})`}.<br /></>}
             <b>{result.summary}</b>
             {result.problems.length > 0 && <ul className="plain-list">{result.problems.map((p, i) => <li key={i}>Record #{p.seq}: {p.reason}</li>)}</ul>}
           </div>
@@ -93,7 +94,7 @@ function AuditTrail() {
                 <tr key={r.seq}>
                   <td>{r.seq}</td>
                   <td>{clock(r.at)}</td>
-                  <td><a href={`#/ops/${r.incident_id}`}>{r.incident_id}</a></td>
+                  <td>{r.incident_id === "-" ? "—" : <a href={`#/ops/${r.incident_id}`}>{r.incident_id}</a>}</td>
                   <td><b>{r.action}</b></td>
                   <td>{r.actor}<small>{r.signer === "system" ? "agents' key" : r.actor_role}</small></td>
                   <td><small>{[r.detail.solution && `${r.detail.solution === "ai" ? "AI" : "Quantum"} plan`, r.detail.actions?.join(", "),
@@ -116,7 +117,7 @@ function Keys() {
   return (
     <section className="panel">
       <SectionTitle eyebrow="WHO SIGNS" title="Signing keys" topic="post-quantum-crypto" />
-      <p className="small muted">One ML-DSA-65 key pair per person, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
+      <p className="small muted">One ML-DSA-65 key pair per person and per tower, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>Name</th><th>Role</th><th>Public key fingerprint</th><th>Public key size</th></tr></thead>
@@ -136,17 +137,18 @@ function TowerLink() {
   return (
     <section className="panel">
       <SectionTitle eyebrow="ML-KEM-768 + X25519 · FIPS 203" title="Encrypted tower link" topic="post-quantum-crypto" />
-      <p className="small muted">Each 15-minute KPI file is encrypted by the tower for the NOC key <code>{data.noc_fingerprint}</code> and checked before the agents read it. {data.algorithm}.</p>
+      <p className="small muted">Each tower signs its own samples with ML-DSA-65. The 15-minute KPI file is then encrypted for the NOC key <code>{data.noc_fingerprint}</code>. The NOC checks every signature before the agents read it. {data.algorithm}.</p>
       {!data.transfers.length ? <p className="note">No files received yet. Process a capture file on the Operations dashboard.</p> : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>File</th><th>Received</th><th>File size</th><th>Encrypted size</th><th>Extra bytes</th><th>Encrypt</th><th>Decrypt + check</th><th>Integrity</th></tr></thead>
+            <thead><tr><th>File</th><th>Received</th><th>File size</th><th>Encrypted size</th><th>Extra bytes</th><th>Sign + encrypt</th><th>Decrypt + check</th><th>Signed by</th><th>Integrity</th></tr></thead>
             <tbody>
               {data.transfers.map((t) => (
                 <tr key={t.file}>
                   <td><FileLock2 size={12} /> {t.file}</td><td>{clock(t.processed_at)}</td>
                   <td>{t.plaintext_bytes.toLocaleString()} B</td><td>{t.envelope_bytes.toLocaleString()} B</td><td>+{t.overhead_bytes.toLocaleString()} B</td>
                   <td>{t.seal_ms} ms</td><td>{t.open_ms} ms</td>
+                  <td>{t.signed_by.map((id) => id.replace("tower-", "T")).join(", ")}</td>
                   <td>{t.verified ? <span className="ok"><Check size={12} /> intact</span> : <span className="bad"><X size={12} /> refused</span>}</td>
                 </tr>
               ))}
@@ -211,7 +213,7 @@ function SecurityIntro() {
       </div>
       <div className="plan-tools">
         <div className="plan-tool"><b><ShieldCheck size={15} /> Signed approvals</b><p>Every plan and decision is signed with <b>ML-DSA-65</b>. Approvers sign in with their own code.</p></div>
-        <div className="plan-tool"><b><KeyRound size={15} /> Encrypted tower data</b><p>KPI files travel encrypted with <b>ML-KEM-768 + X25519</b>; a changed file is refused.</p></div>
+        <div className="plan-tool"><b><KeyRound size={15} /> Encrypted tower data</b><p>KPI files travel encrypted with <b>ML-KEM-768 + X25519</b> and are signed by each tower; a changed or forged file is refused.</p></div>
         <div className="plan-tool"><b><Radio size={15} /> 5G risk check</b><p>Which parts of a 5G network are at risk, and what replaces them.</p></div>
       </div>
     </section>

@@ -13,7 +13,8 @@ Every agent plan and human action is signed with ML-DSA-65 into a
 hash-chained audit trail (agents/audit_trail.py). A plan can only be approved
 if it still matches the version the agents signed.
 
-State is kept in memory: restarting the API starts the demo again.
+State is kept in memory: restarting the API starts the demo again. "Start
+over" clears the incidents but never the audit trail.
 """
 
 import asyncio
@@ -46,6 +47,7 @@ from api.data_sources import DATA_DIR, TOWERS
 TEAM_FILE = DATA_DIR / "team.json"
 SCHEDULE_SECONDS = {"demo": 20, "real": 15 * 60}
 SUPERVISOR_ROLE = "noc_shift_manager"  # may act on any incident
+NO_INCIDENT = "-"  # audit records about the whole demo, not one incident
 SYSTEM_IDENTITY = "system"  # key used by the agents and the auto-approval policy
 OPEN_STATUSES = {"analyzing", "awaiting_approval", "approved", "in_progress"}
 
@@ -187,13 +189,17 @@ class OperationsCoordinator:
         self.schedule_mode: Literal["off", "demo", "real"] = "off"
         self.next_run_at: datetime | None = None
         self.events.clear()
-        self.audit.clear()
 
-    async def reset(self) -> None:
+    async def reset(self, signer_role: str) -> None:
+        """Start again from the first file. The audit trail is kept and records who did it."""
         await self.set_schedule("off")
         for task in list(self._tasks):
             task.cancel()
+        cleared, files = len(self.incidents), self.cursor
         self.reset_state()
+        name, _ = self._person(signer_role)
+        self.audit.append(NO_INCIDENT, "Started over", name, signer_role, signer_role,
+                          {"note": f"Cleared {cleared} incident(s) after {files} file(s); incident numbers start again."})
 
     def files(self) -> list[Path]:
         return list_batch_files(self.batch_dir)

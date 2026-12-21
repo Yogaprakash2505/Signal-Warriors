@@ -232,7 +232,8 @@ Each incident makes up to 4 AI calls (analysis, AI solution, review, brief). Sch
 - **How:** the tower makes a fresh secret with **ML-KEM-768** (post-quantum) and with **X25519** (classical) for the NOC's public keys. Both secrets go into **HKDF-SHA256** → an **AES-256-GCM** key. The file name is bound in as extra authenticated data. Envelope = magic "SWQ1" | 32-byte X25519 key | 1,088-byte ML-KEM ciphertext | 12-byte nonce | ciphertext.
 - **Hybrid** = safe if *either* method holds (protects against a flaw in the new algorithm and against quantum attacks).
 - The NOC decrypts and **checks integrity before the IngestAgent reads it**; a changed file, or a file opened under the wrong name, is **refused**.
-- **Cost:** about **+1,150 bytes per file** (e.g., 6,046 → 7,198 bytes), **under 10 ms**. Two encryptions of the same file look different (fresh keys).
+- **Tower signatures:** before encryption, each tower signs its own rows with its own **ML-DSA-65** key. The NOC refuses a file if any signature is missing or wrong, so nobody can send data in a tower's name.
+- **Cost:** about **+14,400 bytes per file** (e.g., 5,985 → 20,410 bytes), mostly the four signatures. Two encryptions of the same file look different (fresh keys).
 - Both ends run on one computer, so the *link* is simulated, but the **encryption is real**.
 
 ### 10.2 Signed approvals and audit trail — ML-DSA-65 (FIPS 204)
@@ -240,8 +241,8 @@ Each incident makes up to 4 AI calls (analysis, AI solution, review, brief). Sch
 - **Sign-in:** each person signs in with their own **approver code** (format like `K7QM-2PXD`). The server keeps only **scrypt hashes** (`data/keys/approvers.json`); plain codes are written once to `data/keys/approver_codes.txt` to hand out, then that file should be deleted. **Five wrong codes lock that person for 60 seconds.** Headers `X-Approver-Role` / `X-Approver-Code`.
 - **Permissions enforced by the server** (401 not signed in / wrong code; 403 wrong person): high severity → shift manager; others → duty engineer; Start work / Mark resolved → the assigned engineer; the shift manager may do anything. The UI also locks buttons and says who may act.
 - **Signing:** one **ML-DSA-65 key pair per person** plus one for the agents ("system"). Every agent plan ("Plan signed", two per incident: AI and quantum), every human action (Approved, Rejected, Requested changes, Started work, Resolved) and auto-approvals become **records signed with ML-DSA-65** and **chained by SHA3-256 hashes** (each record contains the hash of the one before).
-- **Plan integrity:** a plan can only be approved if it **still matches the version the agents signed** (a "plan digest"); a changed plan is refused.
-- **Verify all signatures:** checks every signature and the chain ("All N records…"). **Tamper test:** changes one record **in a copy** (e.g., flips the chosen solution or the actor) and shows the check catching it; the real trail is untouched. Changing, deleting or reordering any record breaks verification.
+- **Plan integrity:** a plan can only be approved if it **still matches the version the agents signed** (a "plan digest" of the whole plan, including its written steps); a changed plan is refused.
+- **Verify all signatures:** checks every signature and the chain ("All N records…"). **Tamper test:** changes one record **in a copy** (e.g., flips the chosen solution or the actor) and shows the check catching it; the real trail is untouched. It also deletes the newest record in a copy. Changing, deleting or reordering any record breaks verification; a **signed record count** catches deletions at the end. **Start over** needs sign-in and keeps the trail.
 - **Sizes:** ML-DSA-65 public key **1,952 bytes**, signature **3,309 bytes** (vs Ed25519: 32-byte key, 64-byte signature).
 
 ### 10.3 5G quantum-risk check
@@ -355,7 +356,7 @@ All three use the synthetic map + each tower's last 2 hours of KPIs, make **no A
 - **Why post-quantum cryptography in a network-ops tool?** Approvals and tower data must stay trustworthy and private for years; "harvest now, decrypt later" means today's recorded data is at risk. Using NIST's 2024 standards (ML-KEM, ML-DSA) now protects them.
 - **Why hybrid (ML-KEM + X25519)?** Secure if either algorithm holds — protects against both quantum attacks and possible undiscovered flaws in the new algorithm. This is how industry (TLS X25519MLKEM768) deploys it.
 - **What does ML-DSA protect?** Authenticity and integrity: who approved what, and that plans weren't changed after the agents signed them. Tamper test proves it.
-- **What's the cost of PQC?** Speed is similar; size is the cost (signatures 3,309 B vs 64 B; KEM ciphertext 1,088 B vs 32 B) — about +1,150 B per KPI file.
+- **What's the cost of PQC?** Speed is similar; size is the cost (signatures 3,309 B vs 64 B; KEM ciphertext 1,088 B vs 32 B) — about +14,400 B per KPI file, mostly the four tower signatures.
 - **Who approves what?** High severity: NOC Shift Manager (Meera Iyer). Medium/low: Duty Network Engineer (Arjun Nair). Work: the assigned engineer. Low-risk-only plans on non-high incidents are auto-approved by policy.
 - **What happens on "Request changes"?** The comment goes back to the AI optimizer, the agents rework the plan, and it returns for approval (rework count increases).
 - **What if the AI key is missing or out of credit?** Labelled rule-based fallbacks run; the flow never stops.
