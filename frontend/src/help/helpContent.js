@@ -86,6 +86,10 @@ const HELP_TOPICS = {
         title: "Important limitation",
         body: "These cryptographic algorithms run on ordinary computers; no quantum computer is involved. The tower-to-NOC transfer is simulated locally, not a real network link.",
       },
+      {
+        title: "Try to break it: the Attack lab",
+        body: "The Attack lab tab runs eight attacks on a copy of the link: a DDoS flood, changing a KPI value, replaying an old report, a fake tower, harvest now decrypt later, a downgrade, guessing an approver code and rewriting the audit trail. Each shows which check stopped it. PQC does not stop a flood by itself: rate limits and a quick format check do, and PQC makes sure no fake file is ever believed.",
+      },
     ],
   },
   "network-planning": {

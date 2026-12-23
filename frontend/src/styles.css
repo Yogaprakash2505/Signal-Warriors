@@ -626,3 +626,27 @@ td > .bad { display: inline-flex; align-items: center; gap: 4px; white-space: no
 .spin { animation: spin 1s linear infinite; }
 pre.qasm { max-height: 260px; overflow: auto; padding: 10px; background: #0f1b2a; color: #d7e6f5; border-radius: 8px; font-size: 11px; }
 @media (max-width: 900px) { .qiskit-controls { grid-template-columns: 1fr; } }
+
+/* v5: responsive shell */
+.topbar { background: linear-gradient(90deg, #0a1626 0%, #0d1f33 60%, #10263b 100%); box-shadow: 0 4px 18px #0a162630; }
+.brand-text { min-width: 0; }
+.brand-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab.active { box-shadow: 0 0 14px #5ae6c155; }
+.tabs { scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 1280px) {
+  .topbar { padding: 10px 16px 0; }
+  .brand { max-width: 100%; }
+  .tabs { flex-wrap: nowrap; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px 10px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  .tab { flex: none; scroll-snap-align: start; }
+}
+@media (max-width: 620px) {
+  .brand-text strong { max-width: calc(100vw - 90px); font-size: 14px; }
+  .brand-text small { display: none; }
+  .brand-mark { width: 32px; height: 32px; }
+  .tab { padding: 8px 11px; }
+  .panel, .card { padding: 14px 12px; }
+  .section-title h2 { font-size: 16px; }
+  .assistant-launcher { right: 12px; bottom: 12px; padding: 11px; }
+  .assistant-launcher span { display: none; }
+}

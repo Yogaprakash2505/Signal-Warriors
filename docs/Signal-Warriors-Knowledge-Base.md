@@ -263,6 +263,39 @@ Each incident makes up to 4 AI calls (analysis, AI solution, review, brief). Sch
 
 ---
 
+## 10b. Attack lab — attacks, defences and what PQC does
+
+The **Attack lab** tab (`frontend/src/security/AttackLab.jsx`, `agents/attack_lab.py`,
+`api/lab_routes.py`) runs eight attacks against a copy of the tower-to-NOC link. Every
+check uses the project's real ML-KEM-768 + X25519, AES-256-GCM, ML-DSA-65, SHA3-256 and
+scrypt code; live incidents, keys and approver codes are never touched.
+
+A lab KPI report carries the tower, a sequence number, the time and the 8 KPI values. The
+tower signs it (ML-DSA-65) and locks it for the NOC (hybrid ML-KEM-768 + X25519 → AES-256-GCM).
+The NOC gateway checks, cheapest first: rate limit → quick format check → open the lock →
+check the signature against the tower's registered key → check the report is new.
+
+At the top of the tab, **How a report is locked, step by step** locks one real report in 8 steps (values → report → SHA3-256 fingerprint → ML-DSA-65 signature → ML-KEM-768 + X25519 secrets mixed by HKDF → AES-256-GCM bytes per KPI value → the envelope byte map → the NOC opens it), with the real bytes and timings (`POST /api/lab/encrypt`; secrets are shown only partly). Each attack also has a **How strong is each shield?** card: security bits, whether it is quantum-safe, the odds in plain words and an honest weak point.
+
+| Attack | What the attacker does | What stops it |
+|---|---|---|
+| DDoS flood | Up to 2,000 bots × 20 requests/s of junk and look-alike envelopes | Per-address and global rate limits, quick check, a reserved lane for registered towers; PQC refuses every fake that gets through |
+| Change a value | Change any KPI (you pick tower, KPI and value) by flipping bytes, keeping the tower's signature, or signing with their own key | AES-GCM tag (any changed byte), ML-DSA-65 signature |
+| Replay | Re-send an old, genuine, healthy report | Signed sequence number and 5-minute time window |
+| Fake tower | Lock a report with the public NOC key and sign it with their own key | Signature checked only against the registered tower key |
+| Harvest now, decrypt later | Gets the X25519 secret (what Shor's algorithm would give) | The hybrid lock also needs the ML-KEM-768 secret; the X25519-only lock opens |
+| Downgrade | Sends a classical-only envelope or cuts out the ML-KEM part | Policy accepts only hybrid envelopes; a missing part breaks the AES-GCM tag |
+| Guess the code | Tries many approver codes | scrypt hashes, 5 wrong codes lock the role for 60 s (the real `ApproverStore.check`) |
+| Rewrite history | Changes and deletes audit records (on a copy) | ML-DSA-65 signatures, SHA3-256 chain, signed record count |
+
+**Honest points.** PQC does not stop a flood by itself: rate limits and the quick check do,
+and PQC makes sure no fake is ever believed. The DDoS run uses a virtual 10-second clock and a
+gateway that serves 250 requests per second, so it finishes in about a second; the crypto
+checks inside it are real. Typical result with 500 bots × 10 requests/s: shields off, about 10%
+of tower reports arrive; shields on, 100% arrive and ~49,600 of 50,000 requests are dropped
+at the edge without any crypto work. The batch pipeline (Process next file) reads files from
+disk and does not pass through this lab gateway.
+
 ## 11. Network planning (use cases 2–4)
 
 All three use the synthetic map + each tower's last 2 hours of KPIs, make **no AI calls**, and are **advisory**. Each has a classical answer and an optional **"Run quantum solver"** answer (same BF-DCQO engine, QAOA baseline, exact check). Planning problems are given to the quantum solver as their **exact cost including many-qubit terms**, not an approximation.
@@ -308,7 +341,8 @@ All three use the synthetic map + each tower's last 2 hours of KPIs, make **no A
 3. **Tower data** — Tower CSV files (per tower, paged rows with problems highlighted), 15-minute capture files (average per tower = what the agents use, plus raw per-minute samples), Scenario files.
 4. **Network planning** — "What is this tab?" intro, scenario picker, sub-tabs Routing & congestion / Tower placement / Spectrum allocation, maps, tables, classical plan, **Quantum answer** ("Run quantum solver", classical vs quantum, how well each quantum method did, chance of best per bias-field iteration).
 5. **Quantum security** — intro (3 features), Signed audit trail (Verify / Tamper test), Encrypted tower link, Quantum-risk check + benchmark, Signing keys.
-6. **Help & glossary** — every panel has a **?** icon (hover = short explanation; click = full page: why it exists, how to read it, rows, columns, terms). Pages include Qiskit, Shots, Quantum security, Approver sign-in, Tower link, 5G risk, quantum engine, each planning tool, KPIs.
+6. **Attack lab** — eight attack cards (DDoS flood, change a value, replay, fake tower, harvest now decrypt later, downgrade, guess the code, rewrite history); each has a Start button, an animation, every check with its time, and the result.
+7. **Help & glossary** — every panel has a **?** icon (hover = short explanation; click = full page: why it exists, how to read it, rows, columns, terms). Pages include Qiskit, Shots, Quantum security, Approver sign-in, Tower link, 5G risk, quantum engine, each planning tool, KPIs.
 - **Project assistant** ("Ask about this project" button, bottom right) — a chatbot that answers from the project's knowledge base (19 facts) with sources; if AI is unavailable it quotes the most relevant facts with citations.
 
 ---

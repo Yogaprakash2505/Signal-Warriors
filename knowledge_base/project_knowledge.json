@@ -508,5 +508,36 @@
       "frontend/src/ops/QiskitCard.jsx"
     ],
     "content": "Qiskit (IBM's open-source quantum toolkit, version 2.3.1 here) is used on every incident page, in the card 'Check the quantum answer with Qiskit' between the two solutions and the comparison, and on the Human approval page. It rebuilds the QuantumAgent's BF-DCQO circuit for the 8 candidate fixes (8 qubits) gate by gate (RY, RZ, RZZ, RX and the counterdiabatic Y and YZ terms) and checks it against the project's numpy simulator: fidelity 1.0 means the same quantum state. It learns the bias fields with Qiskit's StatevectorSampler, then measures the final circuit with a chosen number of shots (100 to 4,000). A shot is one run of the circuit plus one measurement, giving one plan; shots needed for a 99% chance of seeing the best plan once = ln(0.01)/ln(1-p). With IBM_QUANTUM_TOKEN in .env, a signed-in approver can send the same circuit, compiled to the chip's native gates (rz, sx, x, cz), to a real IBM quantum computer through qiskit-ibm-runtime SamplerV2. In a test on ibm_fez (156 qubits) the job took about 33 seconds including the queue and used 3 seconds of QPU time; the compiled circuit had 1,626 two-qubit gates, so hardware noise left only 0.4% of shots on the best plan versus 53% on the noise-free simulator, about the same as random guessing (0.39%). Today's hardware is too noisy for this circuit depth; the simulator results are the reliable ones."
+  },
+  {
+    "id": "attack-lab",
+    "title": "Attack lab: attacks on the PQC link and the defences",
+    "keywords": [
+      "attack",
+      "attack lab",
+      "ddos",
+      "dos",
+      "flood",
+      "botnet",
+      "tamper",
+      "change a value",
+      "replay",
+      "impersonation",
+      "fake tower",
+      "harvest now decrypt later",
+      "downgrade",
+      "brute force",
+      "guess code",
+      "rate limit",
+      "secured",
+      "prove",
+      "hacker"
+    ],
+    "sources": [
+      "agents/attack_lab.py",
+      "api/lab_routes.py",
+      "frontend/src/security/AttackLab.jsx"
+    ],
+    "content": "### Attack lab (try to break it) The **Attack lab** tab (`frontend/src/security/AttackLab.jsx`, `agents/attack_lab.py`, `api/lab_routes.py`) runs eight attacks against a copy of the tower-to-NOC link. Every check uses the project's real ML-KEM-768 + X25519, AES-256-GCM, ML-DSA-65, SHA3-256 and scrypt code; live incidents, keys and approver codes are never touched. A lab KPI report carries the tower, a sequence number, the time and the 8 KPI values. The tower signs it (ML-DSA-65) and locks it for the NOC (hybrid ML-KEM-768 + X25519 → AES-256-GCM). The NOC gateway checks, cheapest first: rate limit → quick format check → open the lock → check the signature against the tower's registered key → check the report is new. Attack What the attacker does What stops it DDoS flood Up to 2,000 bots × 20 requests/s of junk and look-alike envelopes Per-address and global rate limits, quick check, a reserved lane for registered towers; PQC refuses every fake that gets through Change a value Change any KPI (you pick tower, KPI and value) by flipping bytes, keeping the tower's signature, or signing with their own key AES-GCM tag (any changed byte), ML-DSA-65 signature Replay Re-send an old, genuine, healthy report Signed sequence number and 5-minute time window Fake tower Lock a report with the public NOC key and sign it with their own key Signature checked only against the registered tower key Harvest now, decrypt later Gets the X25519 secret (what Shor's algorithm would give) The hybrid lock also needs the ML-KEM-768 secret; the X25519-only lock opens Downgrade Sends a classical-only envelope or cuts out the ML-KEM part Policy accepts only hybrid envelopes; a missing part breaks the AES-GCM tag Guess the code Tries many approver codes scrypt hashes, 5 wrong codes lock the role for 60 s (the real `ApproverStore.check`) Rewrite history Changes and deletes audit records (on a copy) ML-DSA-65 signatures, SHA3-256 chain, signed record count **Honest points.** PQC does not stop a flood by itself: rate limits and the quick check do, and PQC makes sure no fake is ever believed. The DDoS run uses a virtual 10-second clock and a gateway that serves 250 requests per second, so it finishes in about a second; the crypto checks inside it are real. Typical result with 500 bots × 10 requests/s: shields off, about 10% of tower reports arrive; shields on, 100% arrive and ~49,600 of 50,000 requests are dropped at the edge without any crypto work. The batch pipeline (Process next file) reads files from disk and does not pass through this lab gateway."
   }
 ]

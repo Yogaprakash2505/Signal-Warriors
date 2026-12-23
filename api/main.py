@@ -15,6 +15,7 @@ from api.project_assistant import answer_project_question
 from api.operations_routes import coordinator, router as operations_router
 from api.network_routes import router as network_router
 from api.security_routes import router as security_router
+from api.lab_routes import router as lab_router
 from api.qiskit_routes import router as qiskit_router
 from agents.forecast_agent import MAX_HISTORY, forecast_kpis
 
@@ -29,6 +30,7 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(operations_router)
 app.include_router(network_router)
 app.include_router(security_router)
+app.include_router(lab_router)
 app.include_router(qiskit_router)
 
 
