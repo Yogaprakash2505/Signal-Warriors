@@ -101,8 +101,10 @@
       "Python",
       "Pandas",
       "LangGraph",
+      "Anthropic SDK",
       "OpenAI SDK",
-      "Responses API"
+      "Groq",
+      "Claude API"
     ],
     "sources": [
       "frontend/package.json",
@@ -111,7 +113,7 @@
       "config/settings.py",
       "agents/graph_agent.py"
     ],
-    "content": "The frontend is a JavaScript React application built with Vite and Tailwind CSS. It calls a Python FastAPI backend. FastAPI reads the supplied KPI CSV files using pandas. The legacy multi-agent workflow is composed with LangGraph. Project text generation uses the OpenAI Python SDK configured for any OpenAI-compatible Chat Completions provider set by AI_BASE_URL (for example Groq, Google Gemini, OpenAI, or Capgemini Generative Engine). In local development, Vite proxies /api and /run-system requests to FastAPI on 127.0.0.1:8000."
+    "content": "The frontend is a JavaScript React application built with Vite and Tailwind CSS. It calls a Python FastAPI backend. FastAPI reads the supplied KPI CSV files using pandas. The legacy multi-agent workflow is composed with LangGraph. Project text generation uses Groq (free tier, model openai/gpt-oss-120b, through the openai Python SDK on Groq's OpenAI-compatible endpoint) or Anthropic's Claude API (model claude-opus-5-5, through the official anthropic Python SDK), whichever key is set in .env. In local development, Vite proxies /api and /run-system requests to FastAPI on 127.0.0.1:8000."
   },
   {
     "id": "telemetry",
@@ -168,12 +170,15 @@
       "Capgemini",
       "Generative Engine",
       "API key",
-      "AI_API_KEY",
-      "AI_MODEL",
-      "AI_BASE_URL",
+      "ANTHROPIC_API_KEY",
+      "GROQ_API_KEY",
       "Groq",
-      "Gemini",
-      "OpenAI",
+      "gpt-oss",
+      "SW_CLAUDE_MODEL",
+      "Claude",
+      "Anthropic",
+      "Opus",
+      "which model",
       "root cause",
       "model",
       "model name",
@@ -200,7 +205,7 @@
       "agents/action_plan.py",
       "config/settings.py"
     ],
-    "content": "The configured AI provider (AI_BASE_URL, AI_API_KEY, AI_MODEL in .env; Anthropic Claude Opus 5.5 by default, or Groq, Gemini, OpenAI, Capgemini) is called through the OpenAI-compatible Chat Completions API by the Analyzer (explains the likely root cause), the Optimizer (writes the AI solution), the Reviewer (consistency review), the Brief agent (plain-language brief) and the project chatbot. Both solutions solve the same decision: which of 8 remediation actions (antenna tilt, neighbour power, sub-band change, load balancing, backhaul reroute, QoS shaping, extra carrier, standby small cell) to apply. The plan score is a QUBO: benefit to the breached KPIs weighted by how far past their thresholds they are, minus effort, overlap between actions fixing the same KPI, conflicts (sub-band with carrier, tilt with small cell) and a coordination cost per extra change. The AI solution is the language model's choice (or a greedy rule-based choice if AI is unavailable). The quantum solution uses BF-DCQO (QAOA baseline) with 8 qubits and 3 layers, tuned with COBYLA and sampled with 1,024 shots, on an exact numpy statevector simulator; no quantum hardware is used (Qiskit is blocked on this machine). The exact best plan, found by checking all 256 combinations, grades both. The comparison recommends the higher-scoring plan; when they tie, the AI solution is recommended because it is faster, cheaper and runs on normal servers. At 8 variables quantum gives no advantage; it could matter only for much larger network-wide problems, which is unproven on today's noisy hardware."
+    "content": "The AI provider set in .env is called by: either Groq (GROQ_API_KEY, free tier, model openai/gpt-oss-120b, via the openai SDK) or Anthropic Claude (ANTHROPIC_API_KEY, paid, model claude-opus-5-5, via the anthropic SDK); Groq is used if both keys are set unless SW_AI_PROVIDER=claude. It is used by the Analyzer (explains the likely root cause), the Optimizer (writes the AI solution), the Reviewer (consistency review), the Brief agent (plain-language brief) and the project chatbot. Both solutions solve the same decision: which of 8 remediation actions (antenna tilt, neighbour power, sub-band change, load balancing, backhaul reroute, QoS shaping, extra carrier, standby small cell) to apply. The plan score is a QUBO: benefit to the breached KPIs weighted by how far past their thresholds they are, minus effort, overlap between actions fixing the same KPI, conflicts (sub-band with carrier, tilt with small cell) and a coordination cost per extra change. The AI solution is the language model's choice (or a greedy rule-based choice if AI is unavailable). The quantum solution uses BF-DCQO (QAOA baseline) with 8 qubits and 3 layers, tuned with COBYLA and sampled with 1,024 shots, on an exact numpy statevector simulator; no quantum hardware is used (Qiskit is blocked on this machine). The exact best plan, found by checking all 256 combinations, grades both. The comparison recommends the higher-scoring plan; when they tie, the AI solution is recommended because it is faster, cheaper and runs on normal servers. At 8 variables quantum gives no advantage; it could matter only for much larger network-wide problems, which is unproven on today's noisy hardware."
   },
   {
     "id": "project-chatbot",
@@ -296,7 +301,7 @@
       "run.py",
       "frontend/package.json"
     ],
-    "content": "From the project root on Windows, activate the Python environment with .venv\\Scripts\\Activate.ps1, install dependencies with python -m pip install -r requirements.txt, and start FastAPI with python run.py. In a second terminal run cd frontend, npm install, then npm run dev, and open http://127.0.0.1:5173. On the Operations dashboard press Process next file, or choose the Demo schedule (one file every 20 seconds) or Real time (every 15 minutes). For AI answers set AI_BASE_URL, AI_API_KEY and AI_MODEL in the project-root .env before starting FastAPI (see .env.example for Groq and Gemini free tiers); without a working key the agents use labelled rule-based fallbacks. To regenerate the 15-minute files run python -m scripts.make_batches. Keep the key out of frontend files and source control."
+    "content": "From the project root on Windows, activate the Python environment with .venv\\Scripts\\Activate.ps1, install dependencies with python -m pip install -r requirements.txt, and start FastAPI with python run.py. In a second terminal run cd frontend, npm install, then npm run dev, and open http://127.0.0.1:5173. On the Operations dashboard press Process next file, or choose the Demo schedule (one file every 20 seconds) or Real time (every 15 minutes). For AI answers set GROQ_API_KEY (free) or ANTHROPIC_API_KEY in the project-root .env before starting FastAPI (see .env.example); without a working key the agents use labelled rule-based fallbacks. To regenerate the 15-minute files run python -m scripts.make_batches. Keep the key out of frontend files and source control."
   },
   {
     "id": "kpi-forecasting",

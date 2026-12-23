@@ -11,7 +11,7 @@ from agents import pq_crypto, qiskit_backend
 from agents.qiskit_backend import QiskitRunner, bfdcqo_circuit, engine_fidelity, shots_for_99
 from agents.quantum_engine import Qubo, _Space
 
-NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
+NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 _keys = tempfile.TemporaryDirectory()
 _old_key_dir = os.environ.get("SW_KEY_DIR")
 

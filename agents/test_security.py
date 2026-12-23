@@ -12,7 +12,7 @@ from agents import pq_crypto, tower_link
 from agents.audit_trail import AuditTrail
 from agents.operations import OperationsCoordinator, load_team
 
-NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
+NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 _keys = tempfile.TemporaryDirectory()
 _old_key_dir = os.environ.get("SW_KEY_DIR")
 

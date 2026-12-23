@@ -2,7 +2,8 @@ import unittest
 from unittest.mock import patch
 
 import httpx
-from openai import APIStatusError
+from anthropic import APIStatusError
+import openai
 
 from api.project_assistant import (
     answer_project_question,
@@ -31,7 +32,7 @@ class ProjectAssistantTest(unittest.TestCase):
         prompt = generate_text.call_args.args[0]
         self.assertIn("DetectionAgent (calculation, no AI) applies the seven KPI threshold rules", prompt)
 
-    @patch.dict("os.environ", {"AI_MODEL": "capgemini.test-model"})
+    @patch.dict("os.environ", {"SW_CLAUDE_MODEL": "claude-test-model", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""})
     @patch("api.project_assistant.generate_text", return_value="The assistant uses the configured model. [S1]")
     def test_ai_question_includes_configured_model_and_usage(self, generate_text):
         result = answer_project_question(
@@ -39,7 +40,7 @@ class ProjectAssistantTest(unittest.TestCase):
             [],
         )
         prompt = generate_text.call_args.args[0]
-        self.assertIn("capgemini.test-model", prompt)
+        self.assertIn("claude-test-model", prompt)
         self.assertIn("project chatbot", prompt)
         self.assertIn("likely root cause", prompt)
         self.assertTrue(any("config/settings.py" in source["paths"] for source in result["sources"]))
@@ -95,7 +96,12 @@ class ProjectAssistantTest(unittest.TestCase):
 
     def test_model_failure_falls_back_to_quoting_retrieved_facts(self):
         failures = (
-            RuntimeError("AI_API_KEY is required for the AI workflow."),
+            RuntimeError("No AI key is set."),
+            openai.APIStatusError(
+                "denied",
+                response=httpx.Response(403, request=httpx.Request("POST", "https://example.test")),
+                body=None,
+            ),
             APIStatusError(
                 "denied",
                 response=httpx.Response(403, request=httpx.Request("POST", "https://example.test")),

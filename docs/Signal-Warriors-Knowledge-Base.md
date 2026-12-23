@@ -43,7 +43,7 @@ Plus cross-cutting: **Qiskit / IBM quantum hardware**, **post-quantum cryptograp
 - **Frontend:** React 18 + Vite, styled with Tailwind CSS (plus custom CSS), icons from lucide-react. Runs at `http://127.0.0.1:5173`.
 - **Backend:** Python **FastAPI** at `http://127.0.0.1:8000` (`python run.py`). pandas reads the CSV data.
 - **Agents:** Python classes; the incident workflow is built with **LangGraph** (analyzer → optimizer and quantum **in parallel** → comparison → reviewer). An `OperationsCoordinator` runs the batches, keeps incidents, approvals, assignments and audit log **in memory** (state resets when the API restarts).
-- **AI:** any OpenAI-compatible provider through the OpenAI Python SDK, configured in `.env` (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`). **In my setup: Groq, model `openai/gpt-oss-120b`** (free tier). Supported alternatives: Anthropic Claude, Google Gemini, OpenAI, Capgemini Generative Engine. Without a key, every AI agent uses a **labelled rule-based fallback**, so the flow never stops.
+- **AI:** one key in `.env` picks the provider. **Groq** (`GROQ_API_KEY`, free tier, model `openai/gpt-oss-120b`, via the `openai` SDK) or **Anthropic Claude** (`ANTHROPIC_API_KEY`, paid, model `claude-opus-5-5`, via the `anthropic` SDK). Groq wins if both are set, unless `SW_AI_PROVIDER=claude`. Without a key, every AI agent uses a **labelled rule-based fallback**, so the flow never stops.
 - **Quantum:** own engine `agents/quantum_engine.py` (numpy exact state-vector simulator, up to 18 qubits) + **Qiskit 2.3.1** and **qiskit-ibm-runtime 0.52.1** for IBM simulators and real hardware.
 - **Post-quantum cryptography:** Python `cryptography` 51.0.1 (OpenSSL) — ML-DSA-65, ML-KEM-768, X25519, AES-256-GCM, HKDF, SHA3-256, scrypt.
 - **Other:** scipy (HiGHS MILP solver, COBYLA optimiser), numpy.
@@ -154,9 +154,9 @@ Each incident makes up to 4 AI calls (analysis, AI solution, review, brief). Sch
 ## 7. The AI part
 
 - AI is used by: **Analyzer** (cause), **Optimizer** (AI solution), **Reviewer** (consistency review), **Brief** (report) and the **project assistant** chatbot.
-- Provider: Groq, model `openai/gpt-oss-120b` (a reasoning model; the project sets reasoning effort "low" for speed). Configurable to Claude, Gemini, OpenAI or Capgemini.
+- Provider: Groq (free, `openai/gpt-oss-120b`, reasoning effort "low") or Anthropic Claude (paid, `claude-opus-5-5`, effort "low", with a server-side fallback model if Claude declines).
 - AI answers vary run to run and can be wrong; they are labelled. If the AI is unavailable (no key, no credit, rate limit), rule-based fallbacks (e.g., a greedy plan) are used and labelled.
-- **AI vs quantum time (example from the demo incident INC-0001):** AI answer ~2,470 ms (includes the network round trip to Groq) vs quantum simulation ~553 ms (includes BF-DCQO, the QAOA baseline and the exact check). The AI time is mostly network and model latency; the quantum time is local CPU simulation.
+- **AI vs quantum time (example from the demo incident INC-0001):** AI answer ~2,470 ms (measured with Groq; includes the network round trip) vs quantum simulation ~553 ms (includes BF-DCQO, the QAOA baseline and the exact check). The AI time is mostly network and model latency; the quantum time is local CPU simulation.
 - Example result (INC-0001, Tower 01, high severity — low SINR, high latency, high packet loss, low CQI, congestion): **AI plan score 21.2 (92.9% of best)** vs **quantum plan score 22.84 (100% of best)** → quantum recommended. The quantum plan: reduce neighbour power, move to a cleaner sub-band, load-balance, reroute backhaul, QoS shaping (bits `01111100`). Often both reach the same best plan; that is expected at this size.
 
 ---
@@ -358,7 +358,7 @@ All three use the synthetic map + each tower's last 2 hours of KPIs, make **no A
 ## 14. How to run (for reference)
 
 1. Windows PowerShell, project root: `py -3 -m venv .venv`, `.\.venv\Scripts\Activate.ps1`, `python -m pip install -r requirements.txt`.
-2. Copy `.env.example` to `.env`; set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` (Groq free tier) and optionally `IBM_QUANTUM_TOKEN`. **Never commit `.env`.**
+2. Copy `.env.example` to `.env`; set `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` and optionally `IBM_QUANTUM_TOKEN`. **Never commit `.env`.**
 3. Terminal 1: `python run.py` (API on port 8000). Terminal 2: `cd frontend`, `npm install`, `npm run dev`, open `http://127.0.0.1:5173`.
 4. First start creates keys and approver codes in `data/keys/`; read codes from `data/keys/approver_codes.txt`, hand out, delete the file.
 5. Tests: `python -m unittest agents.test_qiskit agents.test_security agents.test_quantum_planning agents.test_operations agents.test_ai_agents agents.test_network_agents agents.test_forecast_agent agents.test_monitor_agent api.test_main api.test_project_assistant` (93 tests).

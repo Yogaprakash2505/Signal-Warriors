@@ -14,7 +14,7 @@ from agents.quantum_engine import Qubo, _Space, qaoa_state, solve
 from api.approver_auth import require_approver
 from api.main import app
 
-NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
+NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 
 
 def first_incident_detection():

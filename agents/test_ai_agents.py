@@ -12,8 +12,8 @@ from agents.detection_agent import detect
 from agents.optimizer_agent import OptimizerAgent
 from config.settings import generate_text
 
-AI_ENV = {"AI_API_KEY": "test-key", "AI_MODEL": "test-model"}
-NO_AI = {"AI_API_KEY": "", "AIPG_API_KEY": "", "AI_MODEL": "", "AIPG_MODEL": ""}
+AI_ENV = {"ANTHROPIC_API_KEY": "test-key", "SW_CLAUDE_MODEL": "test-model", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
+NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 
 
 def sample_window() -> TowerWindow:
@@ -37,17 +37,85 @@ def analyzer_payload():
 
 
 class GenerateTextTest(unittest.TestCase):
+    def _client(self, **response):
+        client = MagicMock()
+        client.__enter__.return_value = client
+        defaults = {"stop_reason": "end_turn", "stop_details": None, "content": []}
+        client.beta.messages.create.return_value = SimpleNamespace(**{**defaults, **response})
+        return client
+
+    def _run(self, client):
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test-key", "SW_CLAUDE_MODEL": "", "SW_CLAUDE_EFFORT": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}):
+            with patch("config.settings.anthropic.Anthropic", return_value=client):
+                return generate_text("prompt", "instructions")
+
     def test_generate_text_rejects_incomplete_model_response(self):
+        client = self._client(stop_reason="max_tokens")
+        with self.assertRaisesRegex(RuntimeError, "status: incomplete; reason: max_tokens"):
+            self._run(client)
+
+    def test_generate_text_reports_a_refusal(self):
+        client = self._client(stop_reason="refusal", stop_details=SimpleNamespace(category="cyber"))
+        with self.assertRaisesRegex(RuntimeError, "status: refused; category: cyber"):
+            self._run(client)
+
+    def test_generate_text_calls_claude_and_joins_text_blocks(self):
+        client = self._client(content=[
+            SimpleNamespace(type="thinking", thinking=""),
+            SimpleNamespace(type="text", text="Hello "),
+            SimpleNamespace(type="text", text="tower."),
+        ])
+        self.assertEqual(self._run(client), "Hello tower.")
+        kwargs = client.beta.messages.create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "claude-opus-5-5")
+        self.assertEqual(kwargs["system"], "instructions")
+        self.assertEqual(kwargs["output_config"], {"effort": "low"})
+        self.assertEqual(kwargs["fallbacks"], "default")
+        self.assertIn("server-side-fallback-2026-07-01", kwargs["betas"])
+        self.assertNotIn("thinking", kwargs)
+
+    def test_credit_error_is_reported_as_billing(self):
+        from config.settings import describe_status_error
+        text = describe_status_error(400, "Your credit balance is too low to access the Anthropic API.")
+        self.assertIn("no API credits", text)
+        self.assertNotIn("SW_CLAUDE_MODEL", text)
+
+    def test_generate_text_needs_an_anthropic_key(self):
+        with patch.dict("os.environ", NO_AI):
+            with self.assertRaisesRegex(RuntimeError, "No AI key is set"):
+                generate_text("prompt", "instructions")
+
+
+class GroqTextTest(unittest.TestCase):
+    ENV = {"GROQ_API_KEY": "gsk-test", "SW_GROQ_MODEL": "", "SW_AI_PROVIDER": "", "ANTHROPIC_API_KEY": "ak-test"}
+
+    def _client(self, finish_reason="stop", content="Low SINR means interference."):
         client = MagicMock()
         client.__enter__.return_value = client
         client.chat.completions.create.return_value = SimpleNamespace(
-            choices=[SimpleNamespace(finish_reason="length", message=SimpleNamespace(content=""))],
+            choices=[SimpleNamespace(finish_reason=finish_reason, message=SimpleNamespace(content=content))],
         )
-        with patch.dict("os.environ", {"AI_API_KEY": "test-key"}):
-            with patch("config.settings.get_openai_client", return_value=client):
-                with patch("config.settings.get_model_name", return_value="test-model"):
-                    with self.assertRaisesRegex(RuntimeError, "status: incomplete; reason: length"):
-                        generate_text("prompt", "instructions")
+        return client
+
+    def test_groq_key_selects_groq_even_when_a_claude_key_exists(self):
+        client = self._client()
+        with patch.dict("os.environ", self.ENV), patch("config.settings.openai.OpenAI", return_value=client) as make:
+            self.assertEqual(generate_text("prompt", "instructions"), "Low SINR means interference.")
+        self.assertEqual(make.call_args.kwargs["base_url"], "https://api.groq.com/openai/v1")
+        self.assertEqual(make.call_args.kwargs["api_key"], "gsk-test")
+        kwargs = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "openai/gpt-oss-120b")
+        self.assertEqual(kwargs["messages"][0], {"role": "system", "content": "instructions"})
+
+    def test_groq_cut_off_answer_is_rejected(self):
+        with patch.dict("os.environ", self.ENV), patch("config.settings.openai.OpenAI", return_value=self._client("length", "")):
+            with self.assertRaisesRegex(RuntimeError, "status: incomplete; reason: length"):
+                generate_text("prompt", "instructions")
+
+    def test_provider_can_be_forced_to_claude(self):
+        from config.settings import get_provider
+        with patch.dict("os.environ", {**self.ENV, "SW_AI_PROVIDER": "claude"}):
+            self.assertEqual(get_provider(), "claude")
 
 
 class AnalyzerTest(unittest.IsolatedAsyncioTestCase):

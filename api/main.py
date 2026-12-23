@@ -3,12 +3,11 @@ from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
-from openai import APIConnectionError, APIStatusError, APITimeoutError
 from pydantic import BaseModel, Field
 
 from agents.base import KPIValues
 from agents.pq_crypto import approver_store
-from config.settings import describe_status_error
+from config.settings import CONNECTION_ERRORS, STATUS_ERRORS, TIMEOUT_ERRORS, describe_status_error, provider_label
 from api.data_sources import TOWERS
 from agents.monitor_agent import detect_poor_network
 from api.project_assistant import answer_project_question
@@ -92,14 +91,14 @@ def chat_about_project(request: ProjectChatRequest):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except APITimeoutError as exc:
+    except TIMEOUT_ERRORS as exc:
         raise HTTPException(status_code=504, detail="The AI provider request timed out.") from exc
-    except APIConnectionError as exc:
-        raise HTTPException(status_code=502, detail="Could not connect to the AI provider. Check AI_BASE_URL and your network.") from exc
-    except APIStatusError as exc:
+    except CONNECTION_ERRORS as exc:
+        raise HTTPException(status_code=502, detail=f"Could not connect to {provider_label()}. Check your network.") from exc
+    except STATUS_ERRORS as exc:
         raise HTTPException(
             status_code=502,
-            detail=describe_status_error(exc.status_code),
+            detail=describe_status_error(exc.status_code, getattr(exc, "message", "")),
         ) from exc
 
 

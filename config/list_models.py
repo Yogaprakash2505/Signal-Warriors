@@ -1,9 +1,10 @@
-from config.settings import get_openai_client
+from config.settings import get_client, provider_label
 
 
 def main():
-    with get_openai_client() as client:
-        for model in client.models.list().data:
+    with get_client() as client:
+        print(f"Models for {provider_label()}:")
+        for model in client.models.list():
             print(model.id)
 
 

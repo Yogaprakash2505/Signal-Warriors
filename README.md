@@ -46,9 +46,8 @@ See [the technical guide](./SIGNAL_WARRIORS_TECHNICAL_GUIDE.md) for details.
 ## Requirements
 
 - Python 3.10 or newer
-- An API key from any OpenAI-compatible provider for AI analysis — Groq and
-  Google Gemini have free tiers (optional for the dashboard's CSV and
-  signal-animation features)
+- An AI key for AI analysis: Groq (free tier) or Anthropic Claude (paid). Optional: everything else,
+  including the CSV, quantum and signal-animation features, works without it)
 
 ## Setup on Windows
 
@@ -61,10 +60,15 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-For the AI workflow, copy `.env.example` to `.env`, keep one provider block
-(Anthropic Claude by default with claude-opus-5-5, or Groq, Gemini, OpenAI, Capgemini) and set `AI_BASE_URL`, `AI_API_KEY` and
-`AI_MODEL`. The older `AIPG_API_KEY` / `AIPG_MODEL` names still work for
-Capgemini:
+For the AI workflow, copy `.env.example` to `.env` and set ONE key:
+
+- `GROQ_API_KEY` — Groq, free tier, model `openai/gpt-oss-120b` (called with
+  the `openai` SDK on Groq's OpenAI-compatible endpoint), or
+- `ANTHROPIC_API_KEY` — Anthropic Claude, paid, model `claude-opus-5-5`
+  (called with the official `anthropic` SDK).
+
+If both are set, Groq is used unless `SW_AI_PROVIDER=claude`. Optional:
+`SW_GROQ_MODEL`, `SW_CLAUDE_MODEL`, `SW_CLAUDE_EFFORT` (default `low`):
 
 ```powershell
 Copy-Item .env.example .env
@@ -76,15 +80,13 @@ Analyzer, Optimizer, Reviewer and Brief agents then use labelled rule-based
 fallbacks, and the quantum and comparison steps never need AI. Each incident
 makes up to four model calls (analysis, AI solution, review, brief).
 
-With the key set, list models enabled for your account:
+With the key set, list the models your key can use:
 
 ```powershell
 python -m config.list_models
 ```
 
-Copy a model ID from the output into `AI_MODEL` in `.env`. The model name
-is account-specific; do not assume the example model in provider documentation
-is enabled for your account.
+To use a different one, copy its ID into `SW_GROQ_MODEL` or `SW_CLAUDE_MODEL` in `.env`.
 
 ## Run the dashboard
 
@@ -109,8 +111,8 @@ Open `http://127.0.0.1:5173`. On **Operations dashboard** press **Process
 next file**, or pick the schedule **Demo · every 20 s** or **Real time · every
 15 min**. Then open **Human approval** to decide.
 
-For AI answers set `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in the
-project-root `.env` (see `.env.example`; Groq and Gemini have free tiers).
+For AI answers set `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` in the
+project-root `.env` (see `.env.example`).
 Without a working key every AI agent uses a labelled rule-based fallback.
 
 To regenerate the 15-minute files from the tower CSVs:

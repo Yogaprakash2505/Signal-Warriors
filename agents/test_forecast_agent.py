@@ -26,7 +26,7 @@ HEALTHY = {
     "CQI": 9.0,
     "Congestion": 0.2,
 }
-NO_AI = {"AI_API_KEY": "", "AI_MODEL": "", "AIPG_API_KEY": "", "AIPG_MODEL": ""}
+NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 
 
 def series_rows(count: int, **overrides) -> tuple[list[dict], list[datetime]]:

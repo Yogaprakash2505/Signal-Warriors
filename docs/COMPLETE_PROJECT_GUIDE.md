@@ -228,7 +228,7 @@ It also draws an **80% prediction interval**: the forecast plus or minus 1.28 ti
 
 An LLM is a program trained on a very large amount of text. It predicts the next small piece of text (a **token**), again and again. It can read numbers and rules in a prompt and write a useful answer. It can also be wrong while sounding confident. That is called **hallucination**.
 
-**In this project:** any provider with an OpenAI-style API works. The current `.env` uses Groq with the model `openai/gpt-oss-120b`. The default in the code is Claude.
+**In this project:** the key in `.env` picks the provider. **Groq** (free tier, model `openai/gpt-oss-120b`, called with the `openai` SDK) or **Anthropic Claude** (paid, model `claude-opus-5-5`, called with the official `anthropic` SDK).
 
 ## 5.2 What is an agent here?
 
@@ -285,11 +285,12 @@ analyzer --> optimizer (AI) --+
 ## 5.5 Concepts used to call the AI reliably
 
 - **Timeout:** stop waiting after 90 seconds.
-- **Retry:** try up to 4 more times if the provider is busy (HTTP 429) or has a server error.
+- **Retry:** try up to 4 more times if the API is busy (HTTP 429 or 529) or has a server error.
 - **Semaphore:** a gate that lets only 2 calls through at a time. Like a shop with 2 billing counters: the third customer waits. This helps with free-plan limits.
-- **Finish-reason check:** if the answer was cut off, it is refused, not used half-finished.
-- **Reasoning effort:** some models "think" first. The project sets this to low for `gpt-oss`, so answers are quicker.
-- **Key safety:** the key is in `.env`, which git ignores. An old provider's key is never sent to a new provider.
+- **Stop-reason check:** if the answer was cut off (`max_tokens`) or declined (`refusal`), it is not used.
+- **Effort:** both models think first. The project sets effort to "low", so answers are quicker and cheaper.
+- **Fallback model (Claude only):** if Claude declines a request, the API tries a fallback model inside the same call.
+- **Key safety:** the key is in `.env`, which git ignores. Old `AI_*` settings from earlier providers are ignored, so an old key is never sent to a different provider.
 
 ## 5.6 The greedy backup plan
 
@@ -916,7 +917,8 @@ Example with 100 MHz: at SINR 0 dB, log2(2) = 1, so 100 Mbps. At 15 dB, log2(32.
 | **uvicorn** | 0.55.0 | The web server that runs FastAPI | `run.py` |
 | **pydantic** | 2.14.4 | Defines and checks data shapes | Every agent and API input |
 | **langgraph** | 1.2.25 | Runs agents as a graph, with parallel steps | `agents/graph_agent.py` |
-| **openai** | 3.63.0 | Talks to any OpenAI-style AI provider; retries and error types | `config/`, `agents/base.py`, `api/` |
+| **anthropic** | 2.25.0 | Official Claude API SDK: Messages API calls, retries and error types |
+| **openai** | 3.63.0 | Calls Groq's OpenAI-compatible API (free tier); retries and error types | `config/`, `agents/base.py`, `api/` |
 | **python-dotenv** | 1.2.4 | Loads keys and settings from `.env` | `config/settings.py` |
 | **pandas** | 2.3.3 | Reads and averages CSV tables | Ingest, network model, API, scripts |
 | **numpy** | 2.5.5 | Fast number arrays | Quantum engine, forecast, all planners |

@@ -6,10 +6,9 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Callable, ClassVar, Literal
 
-from openai import APIError, APIStatusError
 from pydantic import BaseModel, ConfigDict, Field
 
-from config.settings import describe_status_error, generate_text, get_api_key, get_configured_model
+from config.settings import API_ERRORS, STATUS_ERRORS, describe_status_error, generate_text, get_api_key, get_configured_model, key_name
 
 
 AgentStatus = Literal["idle", "running", "done", "error", "ai_unavailable"]
@@ -285,9 +284,9 @@ class LLMBaseAgent(BaseAgent):
         max_output_tokens: int = 512,
     ) -> str:
         if not get_api_key():
-            raise AIUnavailableError("AI is unavailable: AI_API_KEY is not configured.")
+            raise AIUnavailableError(f"AI is unavailable: {key_name()} is not configured.")
         if not get_configured_model():
-            raise AIUnavailableError("AI is unavailable: AI_MODEL is not configured.")
+            raise AIUnavailableError("AI is unavailable: no model is configured.")
 
         try:
             async with self.model_semaphore:
@@ -306,8 +305,8 @@ class LLMBaseAgent(BaseAgent):
                 f"AI is unavailable: model request timed out after "
                 f"{self.timeout_seconds:g} seconds."
             ) from exc
-        except APIStatusError as exc:
-            raise AIUnavailableError(f"AI is unavailable: {describe_status_error(exc.status_code)}") from exc
-        except (APIError, RuntimeError) as exc:
+        except STATUS_ERRORS as exc:
+            raise AIUnavailableError(f"AI is unavailable: {describe_status_error(exc.status_code, getattr(exc, "message", ""))}") from exc
+        except (*API_ERRORS, RuntimeError) as exc:
             detail = str(exc).strip() or type(exc).__name__
             raise AIUnavailableError(f"AI is unavailable: {detail}") from exc

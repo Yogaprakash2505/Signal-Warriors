@@ -9,9 +9,8 @@ import pandas as pd
 from agents.base import KPIValues
 from agents.monitor_agent import detect_poor_network
 from api.data_sources import DATA_DIR, TOWERS
-from openai import APIError
 
-from config.settings import describe_status_error, generate_text, get_configured_model
+from config.settings import API_ERRORS, describe_status_error, generate_text, get_configured_model, provider_label
 
 KNOWLEDGE_BASE_FILE = Path(__file__).resolve().parents[1] / "knowledge_base" / "project_knowledge.json"
 STOP_WORDS = {
@@ -289,11 +288,11 @@ def answer_project_question(
         if model_name:
             model_fact["content"] += (
                 f" The model ID currently configured in this backend is {model_name} "
-                "(read from AI_MODEL; the API key is not included)."
+                f"(provider: {provider_label()}; the API key is not included)."
             )
         else:
             model_fact["content"] += (
-                " The exact model ID is environment-specific and is read from AI_MODEL; "
+                " The exact model ID is environment-specific and is read from .env; "
                 "no model ID is currently configured in this process."
             )
     facts.extend(_dataset_facts(tower_id, selected_row))
@@ -347,7 +346,7 @@ def answer_project_question(
             instructions=ASSISTANT_INSTRUCTIONS,
             max_output_tokens=700,
         )
-    except (APIError, RuntimeError) as exc:
+    except (*API_ERRORS, RuntimeError) as exc:
         # The facts are already retrieved, so answer from them instead of failing.
         return {
             "answer": fallback_answer(retrieval_question, matches, source_ids),
@@ -369,7 +368,7 @@ def answer_project_question(
 def _failure_reason(exc: Exception) -> str:
     status_code = getattr(exc, "status_code", None)
     if status_code is not None:
-        return describe_status_error(status_code)
+        return describe_status_error(status_code, getattr(exc, "message", ""))
     return str(exc).strip() or type(exc).__name__
 
 

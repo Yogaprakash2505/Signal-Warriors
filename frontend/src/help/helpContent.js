@@ -29,7 +29,7 @@ const HELP_TOPICS = {
     sections: [
       {
         title: "API key and model",
-        body: "AI_API_KEY authenticates the app with the provider at AI_BASE_URL. AI_MODEL selects the model. The key is a credential; it does not contain model knowledge or make the model search online.",
+        body: "GROQ_API_KEY (free, model openai/gpt-oss-120b) or ANTHROPIC_API_KEY (Claude, model claude-opus-5-5) authenticates the app with that provider. The key is a credential; it does not contain model knowledge or make the model search online.",
       },
       {
         title: "Incident agents",

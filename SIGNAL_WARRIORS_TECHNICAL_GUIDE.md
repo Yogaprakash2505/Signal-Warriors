@@ -186,9 +186,9 @@ estimates, not measurements.
 
 ## 3. Where AI is used
 
-The configured provider (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` in `.env`;
-Anthropic Claude Opus 5.5 by default, or Groq, Gemini, OpenAI, Capgemini) is called through the OpenAI-compatible
-Chat Completions API by AnalyzerAgent, OptimizerAgent, ReviewerAgent,
+The AI provider chosen by the key in `.env` — Groq (`GROQ_API_KEY`, free,
+`openai/gpt-oss-120b`, via the `openai` SDK) or Anthropic Claude
+(`ANTHROPIC_API_KEY`, paid, `claude-opus-5-5`, via the `anthropic` SDK) — is called by AnalyzerAgent, OptimizerAgent, ReviewerAgent,
 BriefAgent and the project chatbot. Up to four model calls per incident, at
 most two at a time, 20-second timeout. If the key is missing or rejected (for
 example HTTP 403 when credit runs out), or the answer is invalid (unknown
@@ -285,7 +285,7 @@ scheduled collector.
 | `api/network_routes.py` | `/api/network/*` endpoints |
 | `api/main.py` | App setup, towers, snapshot, forecast, chat |
 | `api/project_assistant.py`, `knowledge_base/project_knowledge.json` | Project chatbot |
-| `config/settings.py` | AI provider settings and Chat Completions call |
+| `config/settings.py` | AI provider settings (Groq or Claude) and the model call |
 | `data/team.json` | Approvers and engineers (placeholder names) |
 | `frontend/src/App.jsx` | Shell, tabs, hash routes |
 | `frontend/src/ops/` | Operations dashboard and incident step cards |
@@ -321,7 +321,7 @@ python run.py
 ```
 
 In a second terminal: `cd frontend`, `npm install`, `npm run dev`, then open
-`http://127.0.0.1:5173`. Set `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in
+`http://127.0.0.1:5173`. Set `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` in
 `.env` for AI answers (see `.env.example`); everything else works without them.
 
 Tests:
