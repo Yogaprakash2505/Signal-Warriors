@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Atom, Check, Cpu, Loader2, Play, X } from "lucide-react";
 import { HelpTip } from "../help/Help.jsx";
 import { api, clock, num, useApprover, usePolling } from "../api.js";
+import { PlanSpace, QiskitResultViz } from "./IncidentVisuals.jsx";
 
 const pct = (value) => (value == null ? "—" : `${(value * 100).toFixed(1)}%`);
 
@@ -43,13 +44,13 @@ function RunDetail({ run }) {
         </p>
         <p className="small muted">Bias-field learning on Qiskit's sampler (share of shots on the best plan):{" "}
           {run.learning.map((step) => `#${step.iteration} ${pct(step.best_share)}`).join(" → ")}</p>
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>Measured result</th><th>Fixes</th><th>Shots</th><th>Share</th><th>Score</th></tr></thead>
           <tbody>{run.top_states.map((s) => (
             <tr key={s.bits}><td><code>{s.bits}</code> {s.optimal && <span className="badge badge-win">best</span>}</td><td>{s.actions.join(", ") || "none"}</td>
               <td>{s.shots}</td><td>{pct(s.share)}</td><td>{s.score}</td></tr>
           ))}</tbody>
-        </table>
+        </table></div>
         <details>
           <summary>OpenQASM 2 source (open it in IBM Quantum Composer or any Qiskit tool)</summary>
           <pre className="qasm">{run.qasm}</pre>
@@ -89,6 +90,7 @@ function QiskitCard({ incident }) {
         </div>
       </header>
       <div className="step-body">
+        <PlanSpace quantum={incident.quantum} run={latest} />
         {status && !status.qiskit ? <p className="note">{status.error || "Qiskit is not installed on the server."}</p> : (
           <>
             <div className="qiskit-controls">
@@ -128,6 +130,7 @@ function QiskitCard({ incident }) {
                 </table>
               </div>
             )}
+            {latest && <QiskitResultViz run={latest} />}
             {latest && <RunDetail run={latest} />}
           </>
         )}

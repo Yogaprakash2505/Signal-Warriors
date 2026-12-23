@@ -7,6 +7,7 @@ import { HelpTip } from "../help/Help.jsx";
 import { clock, num, ROLE_LABELS, STATUS_LABELS, windowTime } from "../api.js";
 import { fmt, KPI_BY_KEY, ruleText } from "../kpi.js";
 import { QiskitCard } from "./QiskitCard.jsx";
+import { BreachBars, CauseMap, FixMatrix, ReportJourney, VersusPanel } from "./IncidentVisuals.jsx";
 
 const WHO = {
   detection: "Calculation", analyzer: "AI", optimizer: "AI", quantum: "Quantum computer (simulated)",
@@ -90,7 +91,9 @@ function DetectionCard({ incident }) {
         <span>Urgency <b>{d.risk_score}/100</b></span>
         {incident.recurrences.length > 0 && <span>Still bad in <b>{incident.recurrences.length} later window(s)</b></span>}
       </div>
+      <BreachBars incident={incident} />
       {d.breaches.length > 0 && (
+        <details><summary>Exact values ({d.breaches.length})</summary>
         <ul className="problem-list">
           {d.breaches.map((b) => {
             const kpi = KPI_BY_KEY[b.metric];
@@ -104,6 +107,7 @@ function DetectionCard({ incident }) {
             );
           })}
         </ul>
+        </details>
       )}
       {d.predicted.length > 0 && (
         <ul className="problem-list predicted">
@@ -131,10 +135,11 @@ function AnalysisCard({ analysis }) {
       explain="The Analyzer uses KPI evidence to suggest a likely cause; it does not search the web.">
       {!analysis ? <Waiting /> : (
         <>
-          <p className="answer">{analysis.likely_cause}</p>
-          <div className="facts"><span>Confidence <b>{analysis.confidence}</b></span></div>
+          {analysis.evidence.length > 0 ? <CauseMap analysis={analysis} /> : (
+            <><p className="answer">{analysis.likely_cause}</p><div className="facts"><span>Confidence <b>{analysis.confidence}</b></span></div></>
+          )}
           {analysis.evidence.length > 0 && (
-            <details><summary>Evidence used ({analysis.evidence.length})</summary>
+            <details><summary>Why each piece of evidence matters ({analysis.evidence.length})</summary>
               <ul className="plain-list">{analysis.evidence.map((e) => <li key={e.kpi}><b>{KPI_BY_KEY[e.kpi]?.name || e.kpi} = {num(e.value, 2)}</b>: {e.reason}</li>)}</ul>
             </details>
           )}
@@ -207,10 +212,13 @@ function SolutionsCard({ incident }) {
         <>
           {ai.issue_summary && <p className="answer">{ai.issue_summary}</p>}
           <ScoreCompare ai={ai} quantum={quantum} />
+          <FixMatrix ai={ai} quantum={quantum} best={comparison?.best_possible_actions} />
+          <details><summary>Step-by-step fixes of each plan</summary>
           <div className="plans">
             <PlanColumn kind="ai" plan={ai} recommended={comparison?.recommended === "ai"} />
             <PlanColumn kind="quantum" plan={quantum} recommended={comparison?.recommended === "quantum"} />
           </div>
+          </details>
           {same && (
             <div className="info-box">
               <Equal size={15} />
@@ -253,14 +261,15 @@ function SolutionsCard({ incident }) {
 }
 
 /* ---------- step 4 ---------- */
-function ComparisonCard({ comparison }) {
+function ComparisonCard({ comparison, ai, quantum }) {
   return (
-    <Step number={4} question="Which answer is better, and why?" topic="quantum-optimizer" icon={Trophy}
+    <Step number={4} question="AI vs Quantum: which answer is better, and why?" topic="quantum-optimizer" icon={Trophy}
       badge={comparison && <span className="badge badge-win">Best: {comparison.recommended === "ai" ? "AI solution" : "Quantum solution"}</span>}
       explain="Both plans use the same score; quantum is not guaranteed to beat AI.">
       {!comparison ? <Waiting /> : (
         <>
           <p className="verdict">{comparison.headline}</p>
+          {ai && quantum && <VersusPanel ai={ai} quantum={quantum} comparison={comparison} />}
           <ul className="plain-list">{comparison.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <details>
             <summary>Full comparison table</summary>
@@ -344,6 +353,7 @@ function BriefCard({ brief, incident }) {
   return (
     <Step number={7} question="Summary report" icon={FileText} className="brief"
       badge={brief && <SourceBadge {...brief} />}>
+      <ReportJourney incident={incident} />
       {!brief ? (
         <p className="note">{incident.status === "awaiting_approval" || incident.status === "analyzing"
           ? "The report is written after the human decision." : "Writing the report…"}</p>
@@ -404,7 +414,7 @@ function IncidentDetail({ incident, showApproval = true }) {
       <AnalysisCard analysis={incident.analysis} />
       <SolutionsCard incident={incident} />
       <QiskitCard incident={incident} />
-      <ComparisonCard comparison={incident.comparison} />
+      <ComparisonCard comparison={incident.comparison} ai={incident.ai} quantum={incident.quantum} />
       <ReviewCard reviewer={incident.reviewer} />
       {showApproval && <ApprovalCard incident={incident} />}
       <BriefCard brief={incident.brief} incident={incident} />

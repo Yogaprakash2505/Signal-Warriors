@@ -401,3 +401,13 @@
   .wt-controls { width: 100%; } .wt-controls > * { flex: 1 1 auto; }
   .timings div { grid-template-columns: 100px 1fr 50px; }
 }
+
+/* "Clean Sky" theme: bright blue banner instead of navy (terminal-style panels stay dark on purpose) */
+.lab-hero { background: linear-gradient(135deg, #2f5bd3 0%, #2a73d9 55%, #0a9fd8 100%); color: #eaf2ff; }
+.lab-hero p, .pipeline small { color: #dbe8ff; }
+.eyebrow.light { color: #d6f5ff; }
+.hero-chips span { color: #fff; background: #ffffff1f; border-color: #ffffff40; }
+.pipeline li { background: #ffffff1a; border-color: #ffffff33; }
+.pipeline span { color: #0f2a6b; background: #ffffff; }
+.pipeline li:nth-child(2) span, .pipeline li:nth-child(3) span, .pipeline li:nth-child(5) span { color: #fff; background: #6d3fd6; }
+.pipeline li:not(:last-child)::after { background: linear-gradient(90deg, #ffffff, transparent); }

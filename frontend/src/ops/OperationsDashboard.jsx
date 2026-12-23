@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Clock, FileSpreadsheet, Lock, Pause, Play,
-  RotateCcw, SkipForward, UserCheck, Wrench,
+  Activity, AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Clock, FileSpreadsheet, Lock, Pause, Play,
+  Radio, RotateCcw, SkipForward, UserCheck, Wrench,
 } from "lucide-react";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, num, useApprover, usePolling, windowTime } from "../api.js";
 import { fmt, isBad, KPIS, ruleText } from "../kpi.js";
 import { PageHeader, TableScroll } from "../ui.jsx";
 import { IncidentDetail, SeverityPill, StatusPill } from "./IncidentParts.jsx";
+import { LiveChart, LiveFeed, networkSeries, Sparkline, TowerMap, UrgencyBars, useKpiHistory } from "./live.jsx";
 
 const MODES = [
   { mode: "off", title: "Manual", text: "Nothing happens until you press “Process next file”." },
@@ -23,38 +24,105 @@ function useCountdown(target) {
   return seconds >= 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${seconds} s`;
 }
 
-function Overview({ status }) {
+const AUTOPLAY_KEY = "sw-autoplay-started";
+
+// Fast demo starts by itself the first time this page opens in a browser tab.
+// After the user pauses, it stays paused (the flag lives in sessionStorage).
+function useAutoplay(status, onChange) {
+  useEffect(() => {
+    if (!status || sessionStorage.getItem(AUTOPLAY_KEY)) return;
+    sessionStorage.setItem(AUTOPLAY_KEY, "1");
+    if (status.schedule_mode === "off" && status.files_processed < status.files_total) {
+      api("/api/ops/schedule", { method: "POST", body: { mode: "demo" } }).then(onChange).catch(() => {});
+    }
+  }, [status, onChange]);
+}
+
+function LiveHeader({ status, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const countdown = useCountdown(status.next_run_at);
+  const live = status.schedule_mode !== "off";
+  const done = status.files_processed >= status.files_total;
+  const toggle = async () => {
+    setBusy(true);
+    try { await api("/api/ops/schedule", { method: "POST", body: { mode: live ? "off" : "demo" } }); onChange(); } finally { setBusy(false); }
+  };
+  return (
+    <header className="noc-header">
+      <div className="noc-title">
+        <p className="eyebrow">Network operations centre</p>
+        <h1>Signal Warriors NOC
+          <span className={`live-pill ${live ? "on" : "off"}`} role="status">
+            {live ? <><span className="live-dot" /> LIVE · {status.schedule_mode === "demo" ? "Fast demo" : "Real time"}</> : <><Pause size={12} /> {done ? "All files played" : "Paused"}</>}
+          </span>
+        </h1>
+        <p className="noc-sub">Replaying demo CSV data from 4 towers · one file = one 15-minute window · quantum results are simulated on a normal computer</p>
+      </div>
+      <div className="noc-actions">
+        {live && countdown && <span className="next-in"><Clock size={14} /> Next file in <b>{countdown}</b></span>}
+        <button type="button" className={live ? "ghost" : "primary"} onClick={toggle} disabled={busy || (done && !live)}>
+          {live ? <><Pause size={15} /> Pause</> : <><Play size={15} /> Play fast demo</>}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function KpiTiles({ minutes, status }) {
+  const latest = minutes[minutes.length - 1];
+  const tiles = [
+    { key: "Throughput", title: "Network throughput", reduce: "sum", unit: "Mbps", digits: 0, icon: Activity },
+    { key: "Latency", title: "Average delay", reduce: "avg", unit: "ms", digits: 0, icon: Clock },
+    { key: "PacketLoss", title: "Average packet loss", reduce: "avg", unit: "%", digits: 1, icon: AlertTriangle },
+    { key: "SINR", title: "Average interference (SINR)", reduce: "avg", unit: "dB", digits: 1, icon: Radio },
+  ];
+  return (
+    <section className="noc-kpis" aria-label="Network KPIs, latest minute">
+      {tiles.map((tile) => {
+        const series = networkSeries(minutes, tile.key, tile.reduce);
+        const value = series[series.length - 1];
+        const before = series.length > 15 ? series[series.length - 16] : series[0];
+        const change = Number.isFinite(value) && Number.isFinite(before) ? value - before : null;
+        const rows = latest ? Object.values(latest.towers) : [];
+        const breaking = rows.filter((row) => isBad(tile.key, row[tile.key])).length;
+        const Icon = tile.icon;
+        return (
+          <article key={tile.key} className="kpi-tile">
+            <div className="kt-top">
+              <span><Icon size={14} aria-hidden="true" /> {tile.title}</span>
+              {change != null && <em className="kt-change">{change >= 0 ? "+" : ""}{change.toFixed(tile.digits)} <small>vs 15 min ago</small></em>}
+            </div>
+            <div className="kt-main">
+              <b>{Number.isFinite(value) ? value.toFixed(tile.digits) : "—"}<small> {tile.unit}</small></b>
+              <Sparkline values={series.slice(-45)} label={`${tile.title} trend over the last ${Math.min(series.length, 45)} minutes`} />
+            </div>
+            <small className={`kt-foot ${breaking ? "bad" : "ok"}`}>
+              {!rows.length ? "Waiting for data" : breaking
+                ? <><AlertTriangle size={12} aria-hidden="true" /> {breaking} of {rows.length} towers {ruleText(tile.key)}</>
+                : <><CheckCircle2 size={12} aria-hidden="true" /> All towers within limit</>}
+            </small>
+          </article>
+        );
+      })}
+      <StatusStrip status={status} />
+    </section>
+  );
+}
+
+function StatusStrip({ status }) {
   const open = status.towers.filter((t) => t.open_incident).length;
   const working = (status.incident_counts.approved || 0) + (status.incident_counts.in_progress || 0);
   const share = status.files_total ? Math.round((status.files_processed / status.files_total) * 100) : 0;
   return (
-    <>
-      <PageHeader eyebrow="Network operations centre" title="Operations" topic="kpi-analysis" labels={["demo", "window", "quantum"]}>
-        When a tower's KPIs break a limit, AI and a simulated quantum optimizer each propose a fix, the better plan is
-        recommended, and a person approves it before any work starts.
-      </PageHeader>
-      <section className="stat-tiles" aria-label="Summary">
-        <div className="stat-tile">
-          <FileSpreadsheet aria-hidden="true" /><span>Files processed</span>
-          <b>{status.files_processed}<small> / {status.files_total}</small></b>
-          <div className="meter" role="img" aria-label={`${share}% of demo files processed`}><i style={{ width: `${share}%` }} /></div>
-        </div>
-        <div className="stat-tile stat-red">
-          <AlertTriangle aria-hidden="true" /><span>Towers with an issue</span><b>{open}<small> / {status.towers.length}</small></b>
-        </div>
-        <div className={`stat-tile stat-amber ${status.pending_approvals ? "has-work" : ""}`}>
-          <UserCheck aria-hidden="true" /><span>Waiting for approval</span><b>{status.pending_approvals}</b>
-          {status.pending_approvals > 0 ? <a href="#/approvals">Review now <ArrowRight size={13} /></a> : <span className="stat-sub">Nothing to decide</span>}
-        </div>
-        <div className="stat-tile stat-blue"><Wrench aria-hidden="true" /><span>Work in progress</span><b>{working}</b></div>
-        <div className="stat-tile stat-teal"><CheckCircle2 aria-hidden="true" /><span>Resolved</span><b>{status.incident_counts.resolved || 0}</b></div>
-      </section>
-      <ol className="how-strip" aria-label="How to use this page">
-        <li><span>1</span><div><b>Load a file</b><small>Press “Process next file”, or choose Fast demo.</small></div></li>
-        <li><span>2</span><div><b>Read the incident</b><small>What broke, why, and the AI and quantum plans.</small></div></li>
-        <li><span>3</span><div><b>Decide</b><small>Approve or reject in <a href="#/approvals">Human approval</a>.</small></div></li>
-      </ol>
-    </>
+    <ul className="status-strip" aria-label="Summary">
+      <li><FileSpreadsheet size={14} aria-hidden="true" /> Files <b>{status.files_processed}/{status.files_total}</b>
+        <span className="meter" role="img" aria-label={`${share}% of demo files processed`}><i style={{ width: `${share}%` }} /></span></li>
+      <li className={open ? "ss-bad" : ""}><AlertOctagon size={14} aria-hidden="true" /> Towers with an issue <b>{open}/{status.towers.length}</b></li>
+      <li className={status.pending_approvals ? "ss-warn" : ""}><UserCheck size={14} aria-hidden="true" /> Waiting for approval <b>{status.pending_approvals}</b>
+        {status.pending_approvals > 0 && <a href="#/approvals">Review <ArrowRight size={12} /></a>}</li>
+      <li><Wrench size={14} aria-hidden="true" /> Work in progress <b>{working}</b></li>
+      <li><CheckCircle2 size={14} aria-hidden="true" /> Resolved <b>{status.incident_counts.resolved || 0}</b></li>
+    </ul>
   );
 }
 
@@ -71,7 +139,7 @@ function DataPanel({ status, onChange }) {
   const last = status.processed[0];
   return (
     <section className="panel">
-      <SectionTitle eyebrow="Step 1" title="Load network data" topic="kpi-analysis" />
+      <SectionTitle eyebrow="Controls" title="Load network data" topic="kpi-analysis" />
       <p className="small muted">Each demo file holds 15 minutes of samples from all 4 towers (one per minute). Browse them in <a href="#/data">Tower data</a>.</p>
       <div className="data-row">
         <div className="data-now">
@@ -117,7 +185,7 @@ const TOWER_STATE = {
 function TowerCards({ towers, onOpen }) {
   return (
     <section className="panel">
-      <SectionTitle eyebrow="Step 2" title="Tower health · latest 15-minute window" topic="kpi-analysis" />
+      <SectionTitle eyebrow="Towers" title="Tower health · latest 15-minute window" topic="kpi-analysis" />
       <div className="tower-cards">
         {towers.map((tower) => {
           const d = tower.detection;
@@ -162,7 +230,7 @@ function TowerCards({ towers, onOpen }) {
 function IncidentList({ items, selected, onSelect }) {
   return (
     <section className="panel incident-list">
-      <SectionTitle eyebrow="Step 3" title={`Incidents (${items.length})`} />
+      <SectionTitle eyebrow="Incidents" title={`Incidents (${items.length})`} />
       {items.length === 0 ? <p className="note"><CircleDashed size={15} /> No incidents yet. Process a file first.</p> : (
         <ul>
           {items.map((item) => (
@@ -215,24 +283,37 @@ function SelectedIncident({ id }) {
 
 function OperationsDashboard({ status, reloadStatus, incidentId }) {
   const { data: incidents, reload: reloadIncidents } = usePolling("/api/ops/incidents", 2500);
+  const { data: events } = usePolling("/api/ops/events?limit=25", 3000);
   const [selected, setSelected] = useState(incidentId || null);
+  const { minutes, streaming } = useKpiHistory(status);
+  const refresh = useCallback(() => { reloadStatus(); reloadIncidents(); }, [reloadStatus, reloadIncidents]);
+  useAutoplay(status, refresh);
   useEffect(() => { if (incidentId) setSelected(incidentId); }, [incidentId]);
   useEffect(() => {
     if (!selected && incidents?.length) setSelected(incidents[incidents.length - 1].id);
     if (selected && incidents && !incidents.some((item) => item.id === selected)) setSelected(incidents[0]?.id || null);
   }, [incidents, selected]);
   if (!status) return <div className="page"><PageHeader eyebrow="Network operations centre" title="Operations" /><p className="note" role="status">Connecting to the API…</p></div>;
-  const refresh = () => { reloadStatus(); reloadIncidents(); };
   const open = (id) => { setSelected(id); document.getElementById("problems")?.scrollIntoView({ behavior: "smooth" }); };
+  const live = status.schedule_mode !== "off";
   return (
-    <div className="page">
-      <Overview status={status} />
-      <DataPanel status={status} onChange={refresh} />
+    <div className="page noc">
+      <LiveHeader status={status} onChange={refresh} />
+      <KpiTiles minutes={minutes} status={status} />
+      <div className="noc-grid">
+        <LiveChart minutes={minutes} streaming={streaming} />
+        <TowerMap towers={status.towers} transfer={status.processed[0]?.transfer} live={live} />
+      </div>
+      <div className="noc-grid even">
+        <UrgencyBars towers={status.towers} />
+        <LiveFeed events={events} incidents={incidents} pending={status.pending_approvals} />
+      </div>
       <TowerCards towers={status.towers} onOpen={open} />
       <div className="split" id="problems">
         <IncidentList items={incidents || []} selected={selected} onSelect={setSelected} />
         <div className="split-main"><SelectedIncident id={selected} /></div>
       </div>
+      <DataPanel status={status} onChange={refresh} />
       <ActivityLog />
     </div>
   );

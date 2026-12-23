@@ -85,7 +85,7 @@ function PendingReview({ id, team, onDone }) {
       <AnalysisCard analysis={data.analysis} />
       <SolutionsCard incident={data} />
       <QiskitCard incident={data} />
-      <ComparisonCard comparison={data.comparison} />
+      <ComparisonCard comparison={data.comparison} ai={data.ai} quantum={data.quantum} />
       <ReviewCard reviewer={data.reviewer} />
     </div>
   );
