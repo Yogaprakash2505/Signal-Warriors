@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CloudLightning, Check, ChevronLeft, ChevronRight, FileSpreadsheet, RadioTower } from "lucide-react";
+import { AlertTriangle, CloudLightning, Check, ChevronLeft, ChevronRight, FileSpreadsheet, RadioTower } from "lucide-react";
+import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, windowTime } from "../api.js";
 import { fmt, isBad, KPIS } from "../kpi.js";
@@ -31,16 +32,23 @@ function KpiHeader() {
 }
 
 function KpiCells({ values }) {
-  return KPIS.map((k) => <td key={k.key} className={isBad(k.key, values[k.key]) ? "bad cell-bad" : ""}>{fmt(k.key, values[k.key])}</td>);
+  return KPIS.map((k) => {
+    const bad = isBad(k.key, values[k.key]);
+    return <td key={k.key} className={bad ? "bad cell-bad" : ""} title={bad ? `${k.name} is outside its limit` : undefined}>{fmt(k.key, values[k.key])}</td>;
+  });
+}
+
+function Kind({ children, badge }) {
+  return <h4 className="data-kind">{children} <span className="badge">{badge}</span></h4>;
 }
 
 function Pager({ page, pages, setPage }) {
   return (
-    <div className="pager">
-      <button type="button" className="ghost small-btn" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft size={13} /> Previous</button>
-      <span>Page <b>{page + 1}</b> of {pages || 1}</span>
-      <button type="button" className="ghost small-btn" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next <ChevronRight size={13} /></button>
-    </div>
+    <nav className="pager" aria-label="Table pages">
+      <button type="button" className="ghost" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft size={15} /> Previous</button>
+      <span aria-live="polite">Page <b>{page + 1}</b> of {pages || 1}</span>
+      <button type="button" className="ghost" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next <ChevronRight size={15} /></button>
+    </nav>
   );
 }
 
@@ -54,15 +62,16 @@ function TowerCsv() {
   const pages = Math.ceil(rows.length / PAGE);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="SOURCE DATA" title="Tower CSV files" />
-      <div className="tower-pick" role="tablist" aria-label="Tower">
+      <SectionTitle eyebrow="Source data" title="Tower CSV files" />
+      <div className="tower-pick" role="group" aria-label="Choose a tower">
         {Object.keys(TOWER_FILES).map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tower === id} className={tower === id ? "chosen" : ""} onClick={() => setTower(id)}>
+          <button key={id} type="button" aria-pressed={tower === id} className={tower === id ? "chosen" : ""} onClick={() => setTower(id)}>
             <RadioTower size={14} /> Tower 0{id.slice(-1)}
           </button>
         ))}
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {!data && !error && <p className="note" role="status">Loading tower file…</p>}
       {data && (
         <>
           <div className="facts">
@@ -73,9 +82,10 @@ function TowerCsv() {
             <span>Average delay <b>{data.averages.latency} ms</b></span>
             <span>Average speed <b>{data.averages.throughput} Mbps</b></span>
           </div>
-          <label className="check"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} /> Show only rows with a problem</label>
-          <p className="small muted">Red values are outside their limit. Hover a column title to see what it means.</p>
-          <div className="table-wrap">
+          <label className="check"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} /> Show only rows with a problem ({data.incident_count})</label>
+          <p className="small muted"><AlertTriangle size={13} /> Values marked ▲ in red are outside their limit. Each column title shows the limit.</p>
+          <Kind badge="Source rows">Rows from the CSV ({rows.length})</Kind>
+          <TableScroll label={`Tower 0${tower.slice(-1)} KPI rows`}>
             <table className="table data-table">
               <thead><tr><th>Row</th><th>Time (IST)</th><KpiHeader /><th>Problems</th></tr></thead>
               <tbody>
@@ -84,13 +94,13 @@ function TowerCsv() {
                     <td>{r.row_index + 1}</td>
                     <td>{windowTime(r.data.timestamp)}</td>
                     <KpiCells values={r.data} />
-                    <td>{r.issues.length ? <span className={`pill sev-${r.severity}`}>{r.issues.length}</span> : <span className="ok"><Check size={12} /></span>}
+                    <td>{r.issues.length ? <span className={`pill sev-${r.severity}`}><AlertTriangle size={12} aria-hidden="true" /> {r.issues.length}</span> : <span className="ok"><Check size={13} /> none</span>}
                       {r.issues.length > 0 && <small>{r.issues.join(", ")}</small>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <Pager page={page} pages={pages} setPage={setPage} />
         </>
       )}
@@ -107,45 +117,46 @@ function CaptureFiles() {
   const samples = (batch?.rows || []).filter((r) => towerFilter === "all" || r.tower_id === towerFilter);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="WHAT THE AGENTS READ" title="15-minute capture files" />
+      <SectionTitle eyebrow="What the agents read" title="15-minute capture files" />
       <p className="small muted">These are the files the Operations dashboard processes, one every 15 minutes (or every 20 seconds in Fast demo).
         Each holds one sample per minute for every tower. The agents use the <b>average</b> of each tower's 15 samples.</p>
       <div className="file-browser">
-        <ul className="file-list">
+        <ul className="file-list" aria-label="Capture files">
           {(files || []).map((f) => (
             <li key={f.file}>
-              <button type="button" className={selected === f.file ? "selected" : ""} onClick={() => setSelected(f.file)}>
+              <button type="button" className={selected === f.file ? "selected" : ""} aria-pressed={selected === f.file} onClick={() => setSelected(f.file)}>
                 <FileSpreadsheet size={13} /> {f.file}{f.processed && <span className="badge badge-ai">processed</span>}
               </button>
             </li>
           ))}
         </ul>
         <div className="file-view">
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          {!batch && !error && <p className="note" role="status">Loading file…</p>}
           {batch && (
             <>
               <h3>{batch.file} <small className="muted">window starting {windowTime(batch.window_start)}</small></h3>
-              <h4>Average per tower (what the agents use)</h4>
-              <div className="table-wrap">
+              <Kind badge="Averaged">Average per tower · what the agents use</Kind>
+              <TableScroll label="Average per tower">
                 <table className="table data-table">
                   <thead><tr><th>Tower</th><th>Samples</th><KpiHeader /><th>Problems</th></tr></thead>
                   <tbody>
                     {batch.averages.map((a) => (
                       <tr key={a.tower_id}><td><b>{a.tower_name}</b></td><td>{a.samples}</td><KpiCells values={a} />
-                        <td>{a.flags.length ? <small>{a.flags.join(", ")}</small> : <span className="ok"><Check size={12} /> none</span>}</td></tr>
+                        <td>{a.flags.length ? <><AlertTriangle size={13} className="bad" aria-hidden="true" /> <small>{a.flags.join(", ")}</small></> : <span className="ok"><Check size={13} /> none</span>}</td></tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
-              <h4>Raw per-minute samples ({samples.length})</h4>
-              <div className="tower-pick small-pick">
+              </TableScroll>
+              <Kind badge="Source rows">Raw per-minute samples ({samples.length})</Kind>
+              <div className="tower-pick small-pick" role="group" aria-label="Filter samples by tower">
                 {["all", "tower-1", "tower-2", "tower-3", "tower-4"].map((id) => (
-                  <button key={id} type="button" className={towerFilter === id ? "chosen" : ""} onClick={() => setTowerFilter(id)}>
+                  <button key={id} type="button" aria-pressed={towerFilter === id} className={towerFilter === id ? "chosen" : ""} onClick={() => setTowerFilter(id)}>
                     {id === "all" ? "All towers" : `Tower 0${id.slice(-1)}`}
                   </button>
                 ))}
               </div>
-              <div className="table-wrap tall">
+              <TableScroll label="Per-minute samples" tall>
                 <table className="table data-table">
                   <thead><tr><th>Minute</th><th>Tower</th><KpiHeader /></tr></thead>
                   <tbody>
@@ -154,7 +165,7 @@ function CaptureFiles() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             </>
           )}
         </div>
@@ -172,35 +183,35 @@ function ScenarioFiles() {
   const failed = new Set(files.find((item) => item.id === selected)?.failed_towers || []);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="PLANNING SCENARIOS" title="Scenario KPI files" />
+      <SectionTitle eyebrow="Planning scenarios" title="Scenario KPI files" />
       <p className="small muted">The tower CSVs only describe everyday incidents. These files describe bigger events for the
         <a href="#/planning"> Network planning</a> tab: 2 hours (8 rows of 15 minutes) for every tower, same columns as the tower CSVs.</p>
-      <div className="tower-pick">
+      <div className="tower-pick" role="group" aria-label="Choose a scenario">
         {files.map((item) => (
-          <button key={item.id} type="button" className={selected === item.id ? "chosen" : ""} onClick={() => setSelected(item.id)}>
+          <button key={item.id} type="button" aria-pressed={selected === item.id} className={selected === item.id ? "chosen" : ""} onClick={() => setSelected(item.id)}>
             <CloudLightning size={14} /> {item.name}
           </button>
         ))}
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {data && (
         <>
           <p className="scenario-story">{data.story} File <code>data/scenarios/{data.kpi_file}</code>.</p>
-          <h4>Average per tower (what the planners use)</h4>
-          <div className="table-wrap">
+          <Kind badge="Scenario data · averaged">Average per tower · what the planners use</Kind>
+          <TableScroll label="Scenario average per tower">
             <table className="table data-table">
               <thead><tr><th>Tower</th><KpiHeader /></tr></thead>
               <tbody>
                 {Object.entries(data.averages).map(([towerId, values]) => (
                   <tr key={towerId} className={failed.has(towerId) ? "row-failed" : ""}>
-                    <td><b>{towerId.replace("tower-", "Tower 0")}</b>{failed.has(towerId) && <small className="bad">down</small>}</td><KpiCells values={values} />
+                    <td><b>{towerId.replace("tower-", "Tower 0")}</b>{failed.has(towerId) && <small className="bad">✕ down</small>}</td><KpiCells values={values} />
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-          <h4>All rows ({data.rows.length})</h4>
-          <div className="table-wrap tall">
+          </TableScroll>
+          <Kind badge="Scenario data">All rows ({data.rows.length})</Kind>
+          <TableScroll label="All scenario rows" tall>
             <table className="table data-table">
               <thead><tr><th>Time (IST)</th><th>Tower</th><KpiHeader /></tr></thead>
               <tbody>
@@ -211,7 +222,7 @@ function ScenarioFiles() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </>
       )}
     </section>
@@ -222,10 +233,14 @@ function TowerDataPage() {
   const [view, setView] = useState("towers");
   return (
     <div className="page">
-      <div className="subtabs">
-        <button type="button" className={view === "towers" ? "chosen" : ""} onClick={() => setView("towers")}><RadioTower size={14} /> Tower CSV files</button>
-        <button type="button" className={view === "files" ? "chosen" : ""} onClick={() => setView("files")}><FileSpreadsheet size={14} /> 15-minute capture files</button>
-        <button type="button" className={view === "scenarios" ? "chosen" : ""} onClick={() => setView("scenarios")}><CloudLightning size={14} /> Scenario files</button>
+      <PageHeader eyebrow="Data" title="Tower data" topic="kpi-analysis" labels={["demo", "window"]}>
+        The demo KPI files behind the dashboard: each tower's CSV, the 15-minute capture files the agents read, and the
+        scenario files used for network planning.
+      </PageHeader>
+      <div className="subtabs" role="group" aria-label="Data view">
+        {[["towers", RadioTower, "Tower CSV files"], ["files", FileSpreadsheet, "15-minute capture files"], ["scenarios", CloudLightning, "Scenario files"]].map(([id, Icon, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} className={view === id ? "chosen" : ""} onClick={() => setView(id)}><Icon size={15} /> {label}</button>
+        ))}
       </div>
       {view === "towers" && <TowerCsv />}
       {view === "files" && <CaptureFiles />}

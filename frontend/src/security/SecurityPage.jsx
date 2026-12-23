@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { AlertTriangle, Check, FileLock2, FlaskConical, KeyRound, Radio, ShieldCheck, X } from "lucide-react";
-import { HelpTip, SectionTitle } from "../help/Help.jsx";
+import { AlertTriangle, Bot, Check, FileLock2, FlaskConical, Link2, Loader2, LockKeyhole, PenLine, RadioTower, ShieldCheck, UserCheck, X } from "lucide-react";
+import { PageHeader, TableScroll } from "../ui.jsx";
+import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, usePolling } from "../api.js";
 
 const RISKS = [
@@ -58,24 +59,40 @@ function AuditTrail() {
   const { data: records, reload } = usePolling("/api/security/audit", 3000);
   const [check, setCheck] = useState(null);
   const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
   const run = async (kind) => {
-    setBusy(kind);
+    setBusy(kind); setError(""); setCheck(null);
     try {
       setCheck({ kind, data: await api(`/api/security/audit/${kind}`, { method: "POST" }) });
       reload();
-    } finally { setBusy(""); }
+    } catch (err) { setError(err.message); } finally { setBusy(""); }
   };
   const result = check?.kind === "verify" ? check.data : check?.data?.result;
   return (
     <section className="panel">
       <SectionTitle eyebrow="ML-DSA-65 · FIPS 204" title="Signed audit trail" topic="post-quantum-crypto" />
       <p className="small muted">Every agent plan and every human action is signed and chained to the record before it. The number of records is signed too. Change, delete or reorder any record, even the newest, and the check fails.</p>
+      {records?.length > 0 && (
+        <div className="audit-chain" role="img" aria-label={`The latest ${Math.min(5, records.length)} records; each one stores the SHA3-256 hash of the record before it`}>
+          <p className="audit-chain-label">Latest records, oldest to newest. Each one stores the hash of the record before it (“after …”), so changing one breaks every link after it.</p>
+          {records.slice(0, 5).reverse().map((r, i) => (
+            <span key={r.seq} style={{ display: "contents" }}>
+              {i > 0 && <Link2 size={16} className="audit-chain-link" aria-hidden="true" />}
+              <span className="audit-chain-block"><b>#{r.seq} {r.action}</b><span>{r.actor}</span>
+                <code>hash {r.hash.slice(0, 8)}…</code><small className="muted">after {r.prev_hash ? `${r.prev_hash.slice(0, 8)}…` : "start"}</small></span>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="button-row">
-        <button type="button" className="primary" disabled={busy !== ""} onClick={() => run("verify")}><ShieldCheck size={14} /> Verify all signatures</button>
-        <button type="button" className="ghost" disabled={busy !== ""} onClick={() => run("tamper-test")}><FlaskConical size={14} /> Tamper test (on a copy)</button>
+        <button type="button" className="primary" disabled={busy !== ""} onClick={() => run("verify")}>
+          {busy === "verify" ? <Loader2 size={15} className="spin" /> : <ShieldCheck size={15} />} {busy === "verify" ? "Checking every signature…" : "Verify all signatures"}</button>
+        <button type="button" className="ghost" disabled={busy !== ""} onClick={() => run("tamper-test")}>
+          {busy === "tamper-test" ? <Loader2 size={15} className="spin" /> : <FlaskConical size={15} />} {busy === "tamper-test" ? "Testing on a copy…" : "Tamper test (on a copy)"}</button>
       </div>
+      {error && <p className="error" role="alert"><AlertTriangle size={16} /> {error}</p>}
       {check && (check.kind === "tamper-test" && !check.data.done ? <p className="note">{check.data.message}</p> : (
-        <div className={`info-box ${result.ok ? "box-ok" : "box-bad"}`}>
+        <div className={`info-box ${result.ok ? "box-ok" : "box-bad"}`} role="status">
           {result.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
           <div>
             {check.kind === "tamper-test" && <><b>Changed:</b> {check.data.changed}. {check.data.message}<br />
@@ -85,8 +102,8 @@ function AuditTrail() {
           </div>
         </div>
       ))}
-      {!records?.length ? <p className="note">No records yet. Process a capture file on the Operations dashboard.</p> : (
-        <div className="table-wrap tall">
+      {!records?.length ? <p className="note">No records yet. Process a capture file on the Operations page.</p> : (
+        <TableScroll label="Signed audit records" tall>
           <table className="table">
             <thead><tr><th>#</th><th>Time</th><th>Incident</th><th>Action</th><th>By</th><th>Details</th><th>Signed by key</th><th>Signature</th></tr></thead>
             <tbody>
@@ -105,7 +122,7 @@ function AuditTrail() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
     </section>
   );
@@ -116,9 +133,9 @@ function Keys() {
   if (!data) return null;
   return (
     <section className="panel">
-      <SectionTitle eyebrow="WHO SIGNS" title="Signing keys" topic="post-quantum-crypto" />
+      <SectionTitle eyebrow="Who signs" title="Signing keys" topic="post-quantum-crypto" />
       <p className="small muted">One ML-DSA-65 key pair per person and per tower, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
-      <div className="table-wrap">
+      <TableScroll label="Signing keys">
         <table className="table">
           <thead><tr><th>Name</th><th>Role</th><th>Public key fingerprint</th><th>Public key size</th></tr></thead>
           <tbody>
@@ -126,7 +143,7 @@ function Keys() {
             <tr><td><b>NOC receiver</b></td><td>Decrypts tower KPI files (ML-KEM-768 + X25519)</td><td><code>{data.noc.fingerprint}</code></td><td>{data.noc.public_key_bytes.toLocaleString()} bytes</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }
@@ -138,8 +155,8 @@ function TowerLink() {
     <section className="panel">
       <SectionTitle eyebrow="ML-KEM-768 + X25519 · FIPS 203" title="Encrypted tower link" topic="post-quantum-crypto" />
       <p className="small muted">Each tower signs its own samples with ML-DSA-65. The 15-minute KPI file is then encrypted for the NOC key <code>{data.noc_fingerprint}</code>. The NOC checks every signature before the agents read it. {data.algorithm}.</p>
-      {!data.transfers.length ? <p className="note">No files received yet. Process a capture file on the Operations dashboard.</p> : (
-        <div className="table-wrap">
+      {!data.transfers.length ? <p className="note">No files received yet. Process a capture file on the Operations page.</p> : (
+        <TableScroll label="Encrypted tower-link transfers">
           <table className="table">
             <thead><tr><th>File</th><th>Received</th><th>File size</th><th>Encrypted size</th><th>Extra bytes</th><th>Sign + encrypt</th><th>Decrypt + check</th><th>Signed by</th><th>Integrity</th></tr></thead>
             <tbody>
@@ -154,7 +171,7 @@ function TowerLink() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
     </section>
   );
@@ -164,25 +181,26 @@ function RiskCheck() {
   const { data: bench } = usePolling("/api/security/benchmark", 600000);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="5G NETWORK" title="Quantum-risk check" topic="post-quantum-crypto" />
+      <SectionTitle eyebrow="5G network" title="Quantum-risk check" topic="post-quantum-crypto" />
       <p className="small muted">Which parts of a 5G network a large quantum computer would threaten, and what replaces them. NIST plans to retire RSA and elliptic-curve methods by 2035.</p>
-      <div className="table-wrap">
+      <TableScroll label="Quantum risk by part of 5G">
         <table className="table risk-table">
           <thead><tr><th>Part of 5G</th><th>Protected today by</th><th>Quantum threat</th><th>Risk</th><th>Post-quantum replacement</th><th>In this demo</th></tr></thead>
           <tbody>
             {RISKS.map((r) => (
               <tr key={r.part}>
                 <td><b>{r.part}</b></td><td>{r.today}</td><td>{r.threat}</td>
-                <td><span className={`pill risk-${r.risk}`}>{r.risk}</span></td>
+                <td><span className={`pill risk-${r.risk}`}>{r.risk === "high" ? <AlertTriangle size={12} aria-hidden="true" /> : r.risk === "low" ? <Check size={12} aria-hidden="true" /> : null}{r.risk}</span></td>
                 <td>{r.fix}</td><td>{r.here ? <span className="ok"><Check size={12} /> {r.here}</span> : <span className="muted">—</span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <h4>Today's methods vs their replacements, measured on this computer</h4>
+      {!bench && <p className="note" role="status">Measuring on this computer…</p>}
       {bench && (
-        <div className="table-wrap">
+        <TableScroll label="Benchmark of today's methods and replacements">
           <table className="table">
             <thead><tr><th>Job</th><th>Method</th><th>Quantum-safe</th><th>Public key</th><th>Sent each time</th><th>Speed (average of 50 runs)</th></tr></thead>
             <tbody>
@@ -196,27 +214,37 @@ function RiskCheck() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
       <p className="small muted">The post-quantum methods are about as fast; the main cost is size: keys and signatures are tens of times bigger, which matters for radio messages and small IoT devices.</p>
     </section>
   );
 }
 
+const FLOW = [
+  { tone: "sf-violet", icon: PenLine, title: "1. Tower signs", text: "Each tower signs its own KPI samples.", algo: "ML-DSA-65" },
+  { tone: "sf-violet", icon: LockKeyhole, title: "2. File is locked", text: "Two secrets make one key, then the file is encrypted.", algo: "ML-KEM-768 + X25519 → AES-256-GCM" },
+  { tone: "sf-blue", icon: RadioTower, title: "3. NOC opens & checks", text: "A changed or forged file is refused before any agent reads it.", algo: "AES-GCM tag + signature" },
+  { tone: "sf-teal", icon: Bot, title: "4. Agents & people act", text: "Plans and decisions are signed by whoever made them.", algo: "ML-DSA-65" },
+  { tone: "sf-amber", icon: UserCheck, title: "5. Audit chain", text: "Each record links to the one before; verify it below.", algo: "SHA3-256 chain + signatures" },
+];
+
 function SecurityIntro() {
   return (
-    <section className="panel start-here">
-      <div className="start-intro">
-        <h1>Quantum-safe security <HelpTip topic="post-quantum-crypto" label="Quantum-safe security" /></h1>
-        <p>This project simulates a quantum optimization algorithm; a future large quantum computer could also threaten today's public-key cryptography.
-          This demo uses NIST post-quantum standards that run on ordinary computers:</p>
-      </div>
-      <div className="plan-tools">
-        <div className="plan-tool"><b><ShieldCheck size={15} /> Signed approvals</b><p>Every plan and decision is signed with <b>ML-DSA-65</b>. Approvers sign in with their own code.</p></div>
-        <div className="plan-tool"><b><KeyRound size={15} /> Encrypted tower data</b><p>KPI files travel encrypted with <b>ML-KEM-768 + X25519</b> and are signed by each tower; a changed or forged file is refused.</p></div>
-        <div className="plan-tool"><b><Radio size={15} /> 5G risk check</b><p>Which parts of a 5G network are at risk, and what replaces them.</p></div>
-      </div>
-    </section>
+    <>
+      <PageHeader eyebrow="Post-quantum cryptography" title="Quantum security" topic="post-quantum-crypto" labels={["local", "quantum"]}>
+        A future large quantum computer could break today's public-key methods. This demo uses the NIST post-quantum
+        standards, which run on ordinary computers, to protect the simulated tower-to-NOC link and every decision.
+      </PageHeader>
+      <ol className="sec-flow" aria-label="How data and decisions are protected">
+        {FLOW.map(({ tone, icon: Icon, title, text, algo }) => (
+          <li key={title} className={tone}>
+            <span className="sf-icon"><Icon size={18} aria-hidden="true" /></span>
+            <b>{title}</b><small>{text}</small><code>{algo}</code>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 

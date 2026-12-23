@@ -1,4 +1,8 @@
-import { ArrowRight, Atom, Bot, Check, CircleCheck, Equal, FileText, Minus, ShieldCheck, Trophy, UserCheck, Wrench, X } from "lucide-react";
+import {
+  AlertOctagon, AlertTriangle, ArrowRight, Atom, Ban, Bot, Check, CheckCircle2, CircleCheck, Clock, Equal, FileText, Loader2,
+  Minus, ShieldCheck, Trophy, UserCheck, Wrench, X,
+} from "lucide-react";
+import { TableScroll } from "../ui.jsx";
 import { HelpTip } from "../help/Help.jsx";
 import { clock, num, ROLE_LABELS, STATUS_LABELS, windowTime } from "../api.js";
 import { fmt, KPI_BY_KEY, ruleText } from "../kpi.js";
@@ -13,13 +17,19 @@ const STAGE_STATUS = {
   waiting: "Waiting for a person", skipped: "Not needed", error: "Error",
 };
 
+const STATUS_ICONS = { analyzing: Loader2, awaiting_approval: UserCheck, approved: Wrench, in_progress: Wrench, resolved: CheckCircle2, rejected: Ban, error: X };
+const SEVERITY = {
+  high: ["High severity", AlertOctagon], medium: ["Medium severity", AlertTriangle], low: ["Low · predicted", Clock], healthy: ["Healthy", CheckCircle2],
+};
+
 function StatusPill({ status }) {
-  return <span className={`pill pill-${status}`}>{STATUS_LABELS[status] || status}</span>;
+  const Icon = STATUS_ICONS[status];
+  return <span className={`pill pill-${status}`}>{Icon && <Icon size={12} aria-hidden="true" className={status === "analyzing" ? "spin" : ""} />}{STATUS_LABELS[status] || status}</span>;
 }
 
 function SeverityPill({ severity }) {
-  const label = { high: "High severity", medium: "Medium severity", low: "Low · predicted", healthy: "Healthy" }[severity] || severity;
-  return <span className={`pill sev-${severity}`}>{label}</span>;
+  const [label, Icon] = SEVERITY[severity] || [severity, null];
+  return <span className={`pill sev-${severity}`}>{Icon && <Icon size={12} aria-hidden="true" />}{label}</span>;
 }
 
 function Step({ number, question, explain, topic, icon: Icon, badge, children, className = "" }) {
@@ -71,7 +81,7 @@ function ProgressTimeline({ incident }) {
 function DetectionCard({ incident }) {
   const d = incident.detection;
   return (
-    <Step number={1} question="What went wrong?" topic="kpi-analysis" badge={<span className="badge">Calculation · no AI</span>}
+    <Step number={1} question="What went wrong?" topic="kpi-analysis" badge={<span className="badge">Threshold rules · no AI</span>}
       explain="Threshold rules flag breaches; a forecast can add early warnings.">
       <div className="facts">
         <span>Tower <b>{incident.tower_name}</b></span>
@@ -168,6 +178,25 @@ function PlanColumn({ kind, plan, recommended }) {
   );
 }
 
+// Both plans are scored by the same objective; the bar is "% of the best possible plan".
+function ScoreCompare({ ai, quantum }) {
+  const rows = [["ai", "AI plan", Bot, ai], ["q", "Quantum plan", Atom, quantum]];
+  return (
+    <figure className="score-compare" aria-label="Plan scores compared">
+      {rows.map(([key, name, Icon, plan]) => (
+        <div key={key} className={`sc-line sc-${key}`}>
+          <span><Icon size={15} aria-hidden="true" /> {name}</span>
+          <span className="sc-track" role="img" aria-label={`${name}: ${plan.evaluation.pct_of_best}% of the best possible plan`}>
+            <i style={{ width: `${Math.max(0, Math.min(100, plan.evaluation.pct_of_best))}%` }} />
+          </span>
+          <b>{plan.evaluation.pct_of_best}% · {plan.evaluation.score}</b>
+        </div>
+      ))}
+      <p>Bar = share of the best possible plan's score (same scoring for both). Right: % of best · plan score.</p>
+    </figure>
+  );
+}
+
 function SolutionsCard({ incident }) {
   const { ai, quantum, comparison } = incident;
   const same = ai && quantum && ai.actions.map((a) => a.id).join() === quantum.actions.map((a) => a.id).join();
@@ -177,6 +206,7 @@ function SolutionsCard({ incident }) {
       {!ai || !quantum ? <Waiting /> : (
         <>
           {ai.issue_summary && <p className="answer">{ai.issue_summary}</p>}
+          <ScoreCompare ai={ai} quantum={quantum} />
           <div className="plans">
             <PlanColumn kind="ai" plan={ai} recommended={comparison?.recommended === "ai"} />
             <PlanColumn kind="quantum" plan={quantum} recommended={comparison?.recommended === "quantum"} />
@@ -201,19 +231,19 @@ function SolutionsCard({ incident }) {
               {ai.message && <p className="note">{ai.message}</p>}
               <p><b>Quantum:</b> {quantum.rationale}</p>
               <p>{quantum.details.qubits} qubits · {quantum.details.report.bfdcqo.circuit} · {quantum.details.two_qubit_gates} two-qubit gates · {quantum.details.shots} measurements ("shots") · {num(quantum.runtime_ms)} ms. {quantum.details.backend}.</p>
-              <table className="table">
+              <TableScroll label="Quantum methods compared"><table className="table">
                 <thead><tr><th>Quantum method</th><th>Found the best plan?</th><th>Chance per run</th><th>Time</th></tr></thead>
                 <tbody>
                   {[["BF-DCQO (2024), used", quantum.details.report.bfdcqo], ["QAOA (2014), baseline", quantum.details.report.qaoa]].filter(([, run]) => run).map(([label, run]) => (
                     <tr key={label}><td>{label}</td><td>{run.optimal ? "Yes" : `No, ${run.gap_pct}% short`}</td><td>{(run.probability_of_best * 100).toFixed(1)}%</td><td>{num(run.runtime_ms)} ms</td></tr>
                   ))}
                 </tbody>
-              </table>
+              </table></TableScroll>
               <p className="small muted">Random guessing finds the best plan {(quantum.details.report.random_guess_probability * 100).toFixed(1)}% of the time. Most likely answers of the final BF-DCQO circuit:</p>
-              <table className="table">
+              <TableScroll label="Most likely measured answers"><table className="table">
                 <thead><tr><th>Measured result</th><th>Fixes</th><th>Chance per run</th><th>Score</th></tr></thead>
                 <tbody>{quantum.details.top_states.map((s) => <tr key={s.bitstring}><td><code>{s.bitstring}</code></td><td>{s.actions.join(", ") || "none"}</td><td>{(s.probability * 100).toFixed(1)}%</td><td>{s.score}</td></tr>)}</tbody>
-              </table>
+              </table></TableScroll>
             </div>
           </details>
         </>
@@ -234,7 +264,7 @@ function ComparisonCard({ comparison }) {
           <ul className="plain-list">{comparison.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <details>
             <summary>Full comparison table</summary>
-            <table className="table compare-table">
+            <TableScroll label="Full comparison"><table className="table compare-table">
               <thead><tr><th>What is compared</th><th>AI solution</th><th>Quantum solution</th><th>Better</th></tr></thead>
               <tbody>
                 {comparison.rows.map((row) => (
@@ -246,7 +276,7 @@ function ComparisonCard({ comparison }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></TableScroll>
           </details>
         </>
       )}
@@ -342,17 +372,33 @@ function incidentTitle(incident) {
   return `${incident.tower_name}: ${d.predicted[0] ? KPI_BY_KEY[d.predicted[0].metric].name.toLowerCase() : "a KPI"} may go out of limits`;
 }
 
+function StageStrip({ stages }) {
+  const finished = stages.filter((s) => ["done", "ai_unavailable", "skipped"].includes(s.status)).length;
+  const now = stages.find((s) => ["running", "waiting", "error"].includes(s.status));
+  return (
+    <div className="stage-strip">
+      <ol style={{ "--n": stages.length }} aria-hidden="true">
+        {stages.map((stage) => <li key={stage.key} className={`s-${stage.status}`} title={`${stage.label}: ${STAGE_STATUS[stage.status]}`} />)}
+      </ol>
+      <p>{finished} of {stages.length} steps finished{now ? ` · now: ${now.label} (${STAGE_STATUS[now.status].toLowerCase()})` : ""}</p>
+    </div>
+  );
+}
+
 function IncidentDetail({ incident, showApproval = true }) {
   return (
     <div className="incident-detail">
       <div className="detail-head">
         <div>
-          <div className="eyebrow">{incident.id} · {windowTime(incident.window_start)}</div>
-          <h2>{incidentTitle(incident)}</h2>
+          <div>
+            <div className="eyebrow">{incident.id} · window {windowTime(incident.window_start)}</div>
+            <h2>{incidentTitle(incident)}</h2>
+          </div>
+          <div className="badge-group"><SeverityPill severity={incident.severity} /><StatusPill status={incident.status} /></div>
         </div>
-        <div className="badge-group"><SeverityPill severity={incident.severity} /><StatusPill status={incident.status} /></div>
+        <StageStrip stages={incident.stages} />
       </div>
-      {incident.error && <p className="error">{incident.error}</p>}
+      {incident.error && <p className="error" role="alert"><AlertTriangle size={16} /> {incident.error}</p>}
       <ProgressTimeline incident={incident} />
       <DetectionCard incident={incident} />
       <AnalysisCard analysis={incident.analysis} />

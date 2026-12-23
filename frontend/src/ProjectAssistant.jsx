@@ -3,7 +3,7 @@ import { BookOpen, Bot, LoaderCircle, MessageCircle, Send, User, X } from "lucid
 
 const INITIAL_MESSAGE = {
   role: "assistant",
-  content: "Hi! I’m the HybridQuantumAI_5g6g_KPI_Prediction_routing project assistant. Ask me about the use case, dashboard, KPI thresholds, data, architecture, AI, or how to run it. I’ll use project facts and show the sources I relied on.",
+  content: "Hi! I’m the Signal Warriors project assistant. Ask about the use case, the dashboard, KPI limits, the demo data, AI, quantum, security or how to run it. I answer from project files and show my sources.",
   sources: [],
 };
 
@@ -204,8 +204,8 @@ function ProjectAssistant({ open, onClose, towerId, selectedRow }) {
 
 function AssistantLauncher({ onClick }) {
   return (
-    <button className="assistant-launcher" type="button" onClick={onClick}>
-      <MessageCircle size={17} />
+    <button className="assistant-launcher" type="button" onClick={onClick} aria-label="Ask about this project" aria-haspopup="dialog">
+      <MessageCircle size={20} aria-hidden="true" />
       <span>Ask about this project</span>
     </button>
   );

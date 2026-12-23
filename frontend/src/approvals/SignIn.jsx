@@ -23,7 +23,7 @@ function SignIn({ team }) {
           <b>Signed in as {approver.name}</b> <span className="muted">({approver.title})</span>
           <small>Your decisions are signed with your ML-DSA-65 key · fingerprint <code>{approver.fingerprint}</code> · <a href="#/security">see the signed audit trail</a></small>
         </div>
-        <button type="button" className="ghost small-btn" onClick={() => setApprover(null)}><LogOut size={12} /> Sign out</button>
+        <button type="button" className="ghost" onClick={() => setApprover(null)}><LogOut size={14} /> Sign out</button>
       </section>
     );
   }
@@ -40,7 +40,7 @@ function SignIn({ team }) {
     <form className="panel sign-in" onSubmit={submit}>
       <KeyRound size={18} />
       <div className="sign-in-fields">
-        <b>Sign in to approve or update work</b>
+        <b>Not signed in · sign in to approve or update work</b>
         <small className="muted">Every decision is checked against your approver code and signed with your post-quantum key.</small>
         <div className="sign-in-row">
           <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Team member">
@@ -48,9 +48,9 @@ function SignIn({ team }) {
           </select>
           <input type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Approver code, e.g. K7QM-2PXD"
             maxLength={20} autoComplete="off" aria-label="Approver code" />
-          <button type="submit" className="primary small-btn" disabled={busy || !code.trim()}>Sign in</button>
+          <button type="submit" className="primary" disabled={busy || !code.trim()}>{busy ? "Checking…" : "Sign in"}</button>
         </div>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
       </div>
     </form>
   );

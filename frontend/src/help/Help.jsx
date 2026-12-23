@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, BookOpen, CircleHelp, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, Atom, CircleHelp, Database, ExternalLink, LayoutDashboard, Lightbulb } from "lucide-react";
 import { HELP_ORDER, HELP_TOPICS } from "./helpContent.js";
 
 function HelpTip({ topic, label }) {
   const [open, setOpen] = useState(false);
   const content = HELP_TOPICS[topic];
   if (!content) return null;
+  const onKeyDown = (event) => { if (event.key === "Escape") setOpen(false); };
   return (
     <span
       className="help-tip"
@@ -13,8 +14,9 @@ function HelpTip({ topic, label }) {
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+      onKeyDown={onKeyDown}
     >
-      <button type="button" className="help-icon" aria-label={`What is ${label || content.title}?`} aria-expanded={open}>
+      <button type="button" className="help-icon" aria-label={`What is ${typeof label === "string" ? label : content.title}?`} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <CircleHelp size={14} />
       </button>
       {open && (
@@ -47,7 +49,10 @@ function TopicPage({ id }) {
   if (!topic) return <p>Unknown help topic.</p>;
   return (
     <article className="help-article">
-      <a className="help-back" href="#/help"><ArrowLeft size={13} /> Key concepts</a>
+      <nav className="help-nav" aria-label="Back">
+        <a className="help-back" href="#/help"><ArrowLeft size={15} /> All key concepts</a>
+        <a className="help-back" href="#/ops"><LayoutDashboard size={15} /> Back to Operations</a>
+      </nav>
       <h1>{topic.title}</h1>
       <p className="help-lead">{topic.short}</p>
       {topic.formula && <pre className="help-formula">{topic.formula}</pre>}
@@ -66,17 +71,21 @@ function HelpPage({ topicId }) {
   if (topicId) return <div className="page help-page"><TopicPage id={topicId} /></div>;
   return (
     <div className="page help-page">
-      <div className="help-intro">
-        <BookOpen size={20} />
-        <div>
-          <h1>Key concepts</h1>
-          <p>The essential points about KPI analysis, AI, quantum optimization, security, and network planning.</p>
+      {/* Written out here rather than with PageHeader: ui.jsx imports this file, so importing it back would make a cycle. */}
+      <header className="page-header">
+        <span className="eyebrow">Learn</span>
+        <h1>Key concepts</h1>
+        <p>Short, plain-English explanations of KPI analysis, AI, quantum optimization, security and network planning. The <CircleHelp size={15} aria-label="help" /> buttons across the app open the same topics.</p>
+        <div className="labels">
+          <span className="label-chip label-demo"><Database size={13} aria-hidden="true" /> Demo CSV data · 4 towers</span>
+          <span className="label-chip label-quantum"><Atom size={13} aria-hidden="true" /> Quantum is simulated on a normal computer</span>
+          <span className="label-chip label-advisory"><Lightbulb size={13} aria-hidden="true" /> Advisory only · no real equipment changed</span>
         </div>
-      </div>
+      </header>
       <div className="help-grid">
         {HELP_ORDER.map((id) => (
           <a key={id} className="help-card" href={`#/help/${id}`}>
-            <strong>{HELP_TOPICS[id].title}</strong>
+            <strong>{HELP_TOPICS[id].title} <ArrowRight size={16} aria-hidden="true" /></strong>
             <span>{HELP_TOPICS[id].short}</span>
           </a>
         ))}

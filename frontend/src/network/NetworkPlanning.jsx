@@ -515,8 +515,8 @@ function NetworkPlanning() {
   return (
     <section className="panel planning-section" id="planning">
       <div className="panel-heading">
-        <div><div className="eyebrow">USE CASES 2-4 · NETWORK OPTIMISATION</div><h3>Network planning <HelpTip topic="network-planning" label={TABS.find((item) => item.id === tab).label} /></h3></div>
-        <span className="simulation-badge">CLASSICAL + QUANTUM · NO AI</span>
+        <div><div className="eyebrow">Planning tools · use cases 2–4</div><h3>Choose a scenario and a tool <HelpTip topic="network-planning" label={TABS.find((item) => item.id === tab).label} /></h3></div>
+        <span className="simulation-badge">Advisory demo plan · classical + simulated quantum · no AI</span>
       </div>
       <ScenarioPicker value={scenario} onChange={setScenario} />
       <div className="planning-tabs" role="tablist" aria-label="Network planning tools">
@@ -537,12 +537,12 @@ function NetworkPlanning() {
       {tab === "placement" && <PlacementTab scenario={scenario} scenarioFailed={scenarioFailed} />}
       {tab === "spectrum" && <SpectrumTab scenario={scenario} />}
       <div className="planning-footnote">
-        <Network size={13} /> Uses a synthetic layout (data/network_topology.json) with the chosen scenario's KPIs
+        <Network size={15} aria-hidden="true" /> <span>Uses a synthetic layout (data/network_topology.json) with the chosen scenario's KPIs
         (the towers' own CSVs, or a scenario file in data/scenarios), because the CSVs contain no coordinates,
         links or population data. The quantum answers run on a simulated quantum computer. All results are advisory;
         nothing is applied to the network. The AI and quantum solutions on the Operations dashboard use
         these tools through the "Reroute backhaul traffic", "Move to a cleaner sub-band" and "Activate
-        standby small cell" actions.
+        standby small cell" actions.</span>
       </div>
     </section>
   );

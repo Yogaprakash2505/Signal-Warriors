@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Lock, MessageSquare, RotateCcw, ShieldCheck, Wrench, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Inbox, Lock, RotateCcw, ShieldCheck, Wrench, X } from "lucide-react";
+import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, useApprover, usePolling, windowTime } from "../api.js";
 import { canActAs, SignIn } from "./SignIn.jsx";
@@ -12,7 +13,7 @@ function DecisionForm({ incident, team, onDone }) {
   const recommended = incident.comparison?.recommended || "ai";
   const [solution, setSolution] = useState(recommended);
   const [comment, setComment] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const approver = useApprover();
   useEffect(() => { setSolution(recommended); setComment(""); setError(""); }, [incident.id, recommended]);
@@ -21,15 +22,15 @@ function DecisionForm({ incident, team, onDone }) {
   const who = incident.approver_role === "noc_shift_manager"
     ? `${incident.approver_name} (NOC Shift Manager)` : `${incident.approver_name} or the NOC Shift Manager`;
   const submit = async (decision) => {
-    setBusy(true); setError("");
+    setBusy(decision); setError("");
     try {
       await api(`/api/ops/incidents/${incident.id}/decision`, { method: "POST", body: { decision, solution, comment }, signed: true });
-      onDone();
-    } catch (err) { setError(err.message); } finally { setBusy(false); }
+      onDone({ id: incident.id, decision, solution });
+    } catch (err) { setError(err.message); } finally { setBusy(""); }
   };
   return (
     <section className="panel decision-form">
-      <SectionTitle eyebrow="YOUR DECISION" title={`Approve ${incident.id}?`} />
+      <SectionTitle eyebrow="Your decision" title={`Decide on ${incident.id}`} />
       <p className="lead">Routed to <b>{incident.approver_name}</b> ({role}) because severity is <b>{incident.severity}</b>. {incident.approval_reason}</p>
       <fieldset className="choice">
         <legend>Solution to carry out</legend>
@@ -55,11 +56,11 @@ function DecisionForm({ incident, team, onDone }) {
         <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000}
           placeholder="e.g. Approved for tonight's maintenance window. Inform the field team before the tilt change." />
       </label>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert"><AlertTriangle size={16} /> {error}</p>}
       <div className="button-row">
-        <button type="button" className="primary" disabled={busy || !allowed} onClick={() => submit("approve")}><Check size={14} /> Approve and assign</button>
-        <button type="button" className="ghost" disabled={busy || !allowed} onClick={() => submit("request_changes")}><RotateCcw size={13} /> Request changes</button>
-        <button type="button" className="danger" disabled={busy || !allowed} onClick={() => submit("reject")}><X size={14} /> Reject</button>
+        <button type="button" className="primary" disabled={Boolean(busy) || !allowed} onClick={() => submit("approve")}><Check size={15} /> {busy === "approve" ? "Signing and saving…" : "Approve and assign"}</button>
+        <button type="button" className="ghost" disabled={Boolean(busy) || !allowed} onClick={() => submit("request_changes")}><RotateCcw size={14} /> {busy === "request_changes" ? "Sending…" : "Request changes"}</button>
+        <button type="button" className="danger" disabled={Boolean(busy) || !allowed} onClick={() => submit("reject")}><X size={15} /> {busy === "reject" ? "Rejecting…" : "Reject"}</button>
       </div>
     </section>
   );
@@ -67,18 +68,19 @@ function DecisionForm({ incident, team, onDone }) {
 
 function PendingReview({ id, team, onDone }) {
   const { data, reload } = usePolling(id ? `/api/ops/incidents/${id}` : null, 3000);
-  if (!data) return <section className="panel"><p className="note">Loading…</p></section>;
+  if (!data) return <section className="panel"><p className="note" role="status">Loading incident…</p></section>;
   if (data.status !== "awaiting_approval") {
     return <IncidentDetail incident={data} />;
   }
   return (
     <div className="incident-detail">
-      <section className="panel">
-        <div className="eyebrow">{data.id} · {windowTime(data.window_start)}</div>
+      <section className="panel review-head">
+        <div className="eyebrow">{data.id} · window {windowTime(data.window_start)}</div>
         <h2>{incidentTitle(data)}</h2>
-        <p className="small">Read the steps below, then decide in the orange box.</p>
+        <div className="badge-group"><SeverityPill severity={data.severity} /><StatusPill status={data.status} /></div>
+        <p className="small muted">Your decision box is just below. The evidence and both plans follow it.</p>
       </section>
-      <DecisionForm incident={data} team={team} onDone={() => { reload(); onDone(); }} />
+      <DecisionForm incident={data} team={team} onDone={(result) => { reload(); onDone(result); }} />
       <DetectionCard incident={data} />
       <AnalysisCard analysis={data.analysis} />
       <SolutionsCard incident={data} />
@@ -93,13 +95,15 @@ function WorkTracker({ items, onChange }) {
   const [notes, setNotes] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(null);
-  const [local, setLocal] = useState({}); // status shown right after a click, before the next refresh
+  const [local, setLocal] = useState({}); // status shown after the server accepted it, before the next refresh
+  const [saved, setSaved] = useState("");
   const approver = useApprover();
   const update = async (id, status) => {
-    setError(""); setBusy(id);
+    setError(""); setSaved(""); setBusy(id);
     try {
       await api(`/api/ops/incidents/${id}/work`, { method: "POST", body: { status, note: notes[id] || "" }, signed: true });
       setLocal({ ...local, [id]: status });
+      setSaved(`${id}: ${status === "resolved" ? "marked resolved" : "work started"}. The update is signed.`);
       setNotes({ ...notes, [id]: "" });
       onChange();
     } catch (err) { setError(err.message); } finally { setBusy(null); }
@@ -111,11 +115,12 @@ function WorkTracker({ items, onChange }) {
   });
   return (
     <section className="panel">
-      <SectionTitle eyebrow="AFTER APPROVAL" title="Work tracker: who is fixing what" />
+      <SectionTitle eyebrow="After approval" title="Work tracker: who is fixing what" />
       <p className="small muted">The assigned engineer signs in and presses <b>Start work</b> when they begin and <b>Mark resolved</b> when the fix is done. Each update is signed.</p>
-      {error && <p className="error">{error}</p>}
-      {rows.length === 0 ? <p className="note">No approved work yet.</p> : (
-        <div className="table-wrap">
+      {error && <p className="error" role="alert"><AlertTriangle size={16} /> {error}</p>}
+      {saved && <p className="success" role="status"><CheckCircle2 size={17} /> {saved}</p>}
+      {rows.length === 0 ? <p className="note"><Inbox size={15} /> No approved work yet.</p> : (
+        <TableScroll label="Work tracker">
           <table className="table">
             <thead><tr><th>Problem</th><th>Approved answer</th><th>Assigned to</th><th>Status</th><th>Note (optional)</th><th>Next step</th></tr></thead>
             <tbody>
@@ -128,8 +133,8 @@ function WorkTracker({ items, onChange }) {
                   <td><input className="note-input" value={notes[item.id] || ""} onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} placeholder="e.g. Tilt changed by 2°" disabled={item.status === "resolved"} /></td>
                   <td>
                     {item.status !== "resolved" && !canActAs(approver, item.assignee_key) ? <small className="muted"><Lock size={11} /> Sign in as {item.assignee}</small> : <>
-                      {item.status === "approved" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "in_progress")}><Wrench size={12} /> Start work</button>}
-                      {item.status === "in_progress" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "resolved")}><Check size={12} /> Mark resolved</button>}
+                      {item.status === "approved" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "in_progress")}><Wrench size={13} /> {busy === item.id ? "Saving…" : "Start work"}</button>}
+                      {item.status === "in_progress" && <button type="button" className="primary small-btn" disabled={busy === item.id} onClick={() => update(item.id, "resolved")}><Check size={13} /> {busy === item.id ? "Saving…" : "Mark resolved"}</button>}
                     </>}
                     {item.status === "resolved" && <span className="ok"><Check size={12} /> Done</span>}
                   </td>
@@ -137,7 +142,7 @@ function WorkTracker({ items, onChange }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
     </section>
   );
@@ -150,13 +155,13 @@ function DecisionHistory({ details }) {
     .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 30);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="AUDIT TRAIL" title="Decision history" />
+      <SectionTitle eyebrow="Audit trail" title="Decision history (latest 30)" />
       <p className="small muted"><ShieldCheck size={12} /> Every entry here is also signed in the <a href="#/security">quantum-safe audit trail</a>, where you can verify it.</p>
-      {rows.length === 0 ? <p className="note">No decisions yet.</p> : (
-        <table className="table">
+      {rows.length === 0 ? <p className="note"><Inbox size={15} /> No decisions yet.</p> : (
+        <TableScroll label="Decision history"><table className="table">
           <thead><tr><th>Time</th><th>Incident</th><th>By</th><th>Action</th><th>Comment</th></tr></thead>
           <tbody>{rows.map((row, i) => <tr key={i}><td>{clock(row.at)}</td><td><a href={`#/ops/${row.id}`}>{row.id}</a></td><td>{row.actor}</td><td>{row.action}</td><td>{row.note}</td></tr>)}</tbody>
-        </table>
+        </table></TableScroll>
       )}
     </section>
   );
@@ -197,18 +202,29 @@ function ApprovalsPage({ incidentId, onChange }) {
         assignee: item.decision.assignee, assignee_role: item.decision.assignee_role, assignee_key: item.assignee_key,
       };
     }), [details]);
-  const refresh = () => { reload(); onChange(); };
+  const [flash, setFlash] = useState(null);
+  const refresh = (result) => { reload(); onChange(); if (result?.decision) setFlash(result); };
+  const flashText = flash && {
+    approve: `${flash.id} approved (${flash.solution === "ai" ? "AI" : "quantum"} plan) and assigned. The signed decision is in the audit trail.`,
+    request_changes: `Changes requested for ${flash.id}. The agents are reworking the plan.`,
+    reject: `${flash.id} rejected. The signed decision is in the audit trail.`,
+  }[flash.decision];
   return (
     <div className="page">
+      <PageHeader eyebrow="Human in the loop" title="Human approval" labels={["quantum"]}>
+        Review the evidence, choose the AI or quantum plan, and approve, request changes or reject. Every decision is
+        checked against your approver code and signed with your post-quantum key.
+      </PageHeader>
       <SignIn team={team} />
+      {flashText && <p className="success" role="status"><CheckCircle2 size={18} /> <span>{flashText}</span><button type="button" onClick={() => setFlash(null)} aria-label="Dismiss message"><X size={16} /></button></p>}
       <div className="split">
         <section className="panel incident-list">
-          <SectionTitle eyebrow="HUMAN IN THE LOOP" title={`Waiting for approval (${pending.length})`} />
-          {pending.length === 0 ? <p className="note"><MessageSquare size={13} /> Nothing waits for a decision. New incidents appear here after the reviewer step.</p> : (
+          <SectionTitle eyebrow="Queue" title={`Waiting for approval (${pending.length})`} />
+          {pending.length === 0 ? <p className="note"><Inbox size={15} /> Nothing is waiting. New incidents appear here after the reviewer step.</p> : (
             <ul>
               {pending.map((item) => (
                 <li key={item.id}>
-                  <button type="button" className={selected === item.id ? "selected" : ""} onClick={() => setSelected(item.id)}>
+                  <button type="button" className={selected === item.id ? "selected" : ""} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
                     <span className="row1"><b>{item.id}</b> {item.tower_name}<SeverityPill severity={item.severity} /></span>
                     <span className="row2">{item.flags.join(", ") || item.summary}</span>
                     <span className="row3"><span className="muted">To: {item.approver_name}</span><span className="muted">since {clock(item.updated_at)}</span></span>
