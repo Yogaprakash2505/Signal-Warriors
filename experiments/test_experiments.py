@@ -194,6 +194,11 @@ class StoredResultsTest(unittest.TestCase):
         self.assertTrue(all(r["aer_run"] for r in table))
         self.assertTrue(all((r["ibm_run"] is None) == (r["ibm_job"] is None) for r in table))
 
+    def test_every_problem_has_the_data_for_the_live_demo(self):
+        for (goal, n), problem in PROBLEMS.items():
+            saved = json.loads(store.scene_path(goal, RECORD["id"], n).read_text("utf-8"))
+            self.assertEqual(saved, json.loads(json.dumps({"goal": goal, **problem.scene})), (goal, n))
+
     def test_guessing_is_worked_out_correctly(self):
         ref = {"qubits": 2, "linear": [-1.0, -2.0], "quadratic": [[0, 0], [0, 0]]}  # scores 0, 1, 2, 3
         one = compare.guessing(ref, 1)

@@ -185,6 +185,12 @@ Interactive docs: `http://127.0.0.1:8000/docs`.
 python -m unittest agents.test_qiskit agents.test_security agents.test_quantum_planning agents.test_operations agents.test_ai_agents agents.test_network_agents agents.test_forecast_agent agents.test_detection agents.test_attack_lab api.test_main api.test_project_assistant experiments.test_experiments
 ```
 
+Check that the live goal demo in the browser calculates the same as Python:
+
+```powershell
+node frontend/src/experiments/goalModels.test.mjs
+```
+
 In another terminal, validate the frontend bundle from `frontend`:
 
 ```powershell
@@ -233,7 +239,8 @@ the method works, not that quantum is faster. The same 216 circuits also ran on
 a real IBM quantum computer (`ibm_fez`, 52 seconds of quantum time): it found 136 best plans, where random
 guessing with the same shots would find about 96, and Aer finds 214. To repeat this, set `IBM_QUANTUM_TOKEN`
 and run the steps `ibm-plan`, `ibm-submit --confirm`, `ibm-collect` and `summary`.
-Chapter 13 of [the manual](./docs/Signal_Warriors_End_to_End_Use_Case_Manual_v1.1.md) explains everything.
+Each goal card opens a live demo that recalculates when you edit it; the
+[four-card guide](./docs/Signal_Warriors_Four_Goals_Guide.md) explains the cards in simple words. Chapter 13 of [the manual](./docs/Signal_Warriors_End_to_End_Use_Case_Manual_v1.1.md) explains everything.
 
 ## Quantum-safe security
 

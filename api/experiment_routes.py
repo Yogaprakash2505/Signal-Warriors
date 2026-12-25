@@ -91,7 +91,7 @@ def case(goal: Goal, dataset: str = Query(max_length=80), qubits: int = Query(),
     found["noise_model"] = _json(store.ROOT / "rehearsal" / f"{goal}_{dataset}_q{qubits:02d}_s{shots}_noise_model.json")
     runs = {name: run and {k: run.get(k) for k in RUN_PARTS} for name, run in found.items()}
     distance = total_variation(found["aer"]["counts"], found["ibm"]["counts"]) if found["aer"] and found["ibm"] else None
-    return {"reference": reference, "runs": runs, "distribution_distance": distance, "key_metric": KEY_METRIC[goal][0]}
+    return {"reference": reference, "scene": _json(store.scene_path(goal, dataset, qubits)), "runs": runs, "distribution_distance": distance, "key_metric": KEY_METRIC[goal][0]}
 
 
 @router.get("/export")

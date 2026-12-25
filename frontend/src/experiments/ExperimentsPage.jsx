@@ -3,6 +3,7 @@ import { AlertTriangle, Atom, Check, Cpu, Download, Loader2, MapPin, Play, Radio
 import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, useApprover } from "../api.js";
+import { EXAMPLES, GoalDemo } from "./GoalDemo.jsx";
 import { AttackResults, CryptoResults, Forecast, Inventory } from "./Evidence.jsx";
 import { CircuitPicture, Distribution, Learning, Matrix } from "./ExperimentVisuals.jsx";
 import "./experiments.css";
@@ -266,7 +267,8 @@ function ExperimentsPage() {
         <Progress label="AI plans" done={summary.ai_done} total={summary.problems} note="One per problem" />
         <Progress label="Workbook sheets used" done={sheets.length} total={info.inventory.length} note={`${sheets.filter((s) => !s.note).reduce((n, s) => n + s.rows, 0).toLocaleString()} different rows`} />
       </section>
-      <GoalCards goals={info.goals} summary={summary} value={choice.goal} onPick={(goal) => pick({ goal })} />
+      <GoalCards goals={info.goals} summary={summary} value={choice.goal} onPick={(goal) => pick({ goal, ...EXAMPLES[goal] })} />
+      <GoalDemo choice={choice} sheets={sheets} onPick={pick} place={`${Object.keys(sheet.locations).length > 1 ? "all 8 locations" : sheet.sheet}, ${choice.qubits} qubits`} />
       <section className="panel">
         <SectionTitle eyebrow="Demo" title="Run and compare one experiment">
           <button type="button" className="ghost small-btn" aria-pressed={recording} onClick={() => setRecording(!recording)}><Smartphone size={14} /> {recording ? "Leave recording view" : "Recording view"}</button>

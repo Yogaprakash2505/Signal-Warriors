@@ -2,6 +2,7 @@
 
   python -m scripts.run_quantum_benchmarks inventory      check every workbook sheet
   python -m scripts.run_quantum_benchmarks references     exact answers and the greedy rule
+  python -m scripts.run_quantum_benchmarks scenes         data for the live goal demo on the page
   python -m scripts.run_quantum_benchmarks aer            all Qiskit Aer runs (finished runs are skipped)
   python -m scripts.run_quantum_benchmarks ai             one AI plan per problem with the configured model (needs an AI key)
   python -m scripts.run_quantum_benchmarks forecast       MAE, RMSE and alerts of the classical forecast
@@ -76,6 +77,19 @@ def references() -> None:
             "ai": None,
         })
     print(f"{len(cases())} problems have an exact reference")
+
+
+def scenes() -> None:
+    """The network data behind every problem, so the page can redraw and recalculate it at once."""
+    for case in cases():
+        problem = make(*case)
+        reference = json.loads(store.reference_path(*case).read_text(encoding="utf-8"))
+        if reference["problem_hash"] != problem_hash(problem):
+            raise SystemExit(f"{case} is not the problem that was benchmarked.")
+        path = store.scene_path(*case)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"goal": problem.goal, **problem.scene}, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(cases())} scenes written")
 
 
 def _aer_case(case) -> int:
@@ -204,7 +218,7 @@ def ibm_collect() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=["inventory", "references", "aer", "ai", "forecast", "ibm-plan", "ibm-submit", "ibm-collect", "summary"])
+    parser.add_argument("step", choices=["inventory", "references", "scenes", "aer", "ai", "forecast", "ibm-plan", "ibm-submit", "ibm-collect", "summary"])
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--seconds", type=float, default=100, help="ai: stop asking after this time; run again to continue")
     parser.add_argument("--confirm", action="store_true", help="ibm-submit: really send jobs and use IBM time")
@@ -215,7 +229,7 @@ def main() -> None:
         from experiments.compare import write_summary
 
         return print(write_summary())
-    {"inventory": inventory, "references": references, "aer": lambda: aer(args.workers), "ai": lambda: ai(args.seconds), "forecast": forecast,
+    {"inventory": inventory, "references": references, "scenes": scenes, "aer": lambda: aer(args.workers), "ai": lambda: ai(args.seconds), "forecast": forecast,
      "ibm-plan": ibm_plan, "ibm-submit": lambda: ibm_plan(True), "ibm-collect": ibm_collect}[args.step]()
 
 

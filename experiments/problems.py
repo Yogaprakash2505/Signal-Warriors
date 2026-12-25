@@ -29,7 +29,7 @@ from agents.network_model import RECENT_READINGS, city_cells, city_tiles, get_sc
 from agents.placement_agent import _city_at, _covers, _spot, candidate_sites, demand_grid
 from agents.quantum_engine import Qubo
 from agents.routing_agent import CONGESTED_UTILISATION, _link_delays, _link_key, _path_links, _shortest_path, _simple_paths
-from agents.spectrum_agent import QUANTUM_SUBBANDS, _Evaluator, build_cells, channel_blocks, designated_subbands, received_power_mw
+from agents.spectrum_agent import IMPLEMENTATION_FACTOR, QUANTUM_SUBBANDS, SPECTRAL_EFFICIENCY_CAP, _Evaluator, build_cells, channel_blocks, designated_subbands, received_power_mw
 from api.data_sources import TOWERS
 from experiments.workbooks import windows
 
@@ -109,6 +109,7 @@ class Problem:
     violations: Callable[[np.ndarray], list[str]]
     context: dict = field(default_factory=dict)  # facts about the input, shown to people and to the AI
     unit: str = ""
+    scene: dict = field(default_factory=dict)  # everything the page needs to draw and recalculate this problem
 
     def objective(self, bits) -> float:
         """Higher is better."""
@@ -178,7 +179,11 @@ def kpi_problem(dataset: str, samples: pd.DataFrame, n: int) -> Problem:
     context = {"windows": [{"name": name(i), "bad_kpis": {KPI_LABELS[k]: round(w, 2) for k, w in item[3].items()}} for i, item in enumerate(worst)],
                "windows_checked": len(table)}
     return Problem("kpi", dataset, n, variables, Qubo(-np.array(gains), pair, labels=[v["label"] for v in variables]),
-                   outcome, violations, context, "points")
+                   outcome, violations, context, "points", {
+        "windows": [{"name": name(i), "bad": item[3]} for i, item in enumerate(worst)], "kpi_names": KPI_LABELS,
+        "slots": [{"window": w, "id": a.id, "title": a.title, "cost": a.cost, "team": a.owner_role, "effects": a.effects} for w, a in slots],
+        "conflicts": [[*sorted(pair), value] for pair, value in CONFLICTS.items()],
+        "benefit": BENEFIT_SCALE, "overlap": OVERLAP_SHARE, "coordination": COORDINATION, "repaired_from": ADDRESSED_EFFECT})
 
 
 # ---------- goal 2 ----------
@@ -244,7 +249,12 @@ def routing_problem(dataset: str, samples: pd.DataFrame, n: int) -> Problem:
     context = {"traffic_scale": PEAK_SCALE, "shortest_path_plan": figures(shortest),
                "paths": {layout[t]["name"]: {"main": route(main[t]), "second": route(second[t])} for t in {g[1] for g in groups}}}
     return Problem("routing", dataset, n, variables, Qubo(linear, quadratic, constant, [v["label"] for v in variables]),
-                   outcome, violations, context, "ms (negative cost)")
+                   outcome, violations, context, "ms (negative cost)", {
+        "nodes": [{"id": node, "name": label(node), "x": place["x"], "y": place["y"]} for node, place in [(core, topology["core"]), *layout.items()]],
+        "links": [{"from": k[0], "to": k[1], "base_ms": float(b), "capacity": float(c), "load": float(s), "touched": bool(t)}
+                  for k, b, c, s, t in zip(keys, base, capacity, shortest, touched)],
+        "delta": delta.tolist(), "groups": [{"tower": g[1], "mbps": g[0], "main": main[g[1]], "second": second[g[1]]} for g in groups],
+        "total": total, "scale": PEAK_SCALE, "queue_ms": topology["link_delay"]["queue_ms"], "congested": CONGESTED_UTILISATION})
 
 
 # ---------- goal 3 ----------
@@ -316,7 +326,14 @@ def placement_problem(dataset: str, samples: pd.DataFrame, n: int) -> Problem:
     context = {"failed_sites": [TOWERS[t]["name"] for t in failed], "cells_allowed": k, "coverage_before_failure_pct": round(100 * target, 1),
                "penalty": round(penalty, 4)}
     return Problem("placement", dataset, n, variables, Qubo(linear, quadratic, penalty * k * k, [v["label"] for v in variables]),
-                   outcome, violations, context, "share of demand")
+                   outcome, violations, context, "share of demand", {
+        "points": points.tolist(), "demand": demand.tolist(), "covers": [np.flatnonzero(row).tolist() for row in pool],
+        "before": np.flatnonzero(before).tolist(), "allowed": k,
+        "cities": [{"name": c["name"], "x": c["x"], "y": c["y"], "size": c["size"]} for c in cities],
+        "spots": [{"x": spots[j][1], "y": spots[j][2], "radius": reach[spots[j][0]["id"]]} for j in order],
+        "failed": [{"x": tiles["sites"][t]["x"], "y": tiles["sites"][t]["y"], "radius": tiles["sites"][t]["radius_km"]} for t in failed],
+        "districts": [{"name": c["name"], "x": c["x"], "y": c["y"], "spread": c["spread_km"]} for c in tiles["population_centres"]
+                      if (np.hypot(points[:, 0] - c["x"], points[:, 1] - c["y"]) <= c["spread_km"]).any()]})
 
 
 # ---------- goal 4 ----------
@@ -361,7 +378,12 @@ def spectrum_problem(dataset: str, samples: pd.DataFrame, n: int) -> Problem:
     context = {"location": TOWERS[location]["name"], "bandwidth_mhz": bandwidth, "cells_fixed_on_full_band": len(cells) - n,
                "full_band_plan": outcome([0] * n)}
     return Problem("spectrum", dataset, n, variables, Qubo(-single, -pair, -zero, [v["label"] for v in variables]),
-                   outcome, lambda bits: [], context, "fairness score")
+                   outcome, lambda bits: [], context, "fairness score", {
+        "location": TOWERS[location]["name"], "bandwidth": bandwidth, "area": city["area_km"][0], "active": active, "own": own,
+        "cells": [{"id": c["id"], "kind": c["kind"], "home": c["tower_id"] == location, "x": c["site"][0], "y": c["site"][1], "azimuth": c["azimuth"],
+                   "demand": float(c["demand"])} for c in cells],
+        "power": evaluate.power.tolist(), "widths": evaluate.widths.tolist(), "overlap": evaluate.overlap.tolist(), "noise_density": evaluate.noise_density,
+        "implementation": IMPLEMENTATION_FACTOR, "efficiency_cap": SPECTRAL_EFFICIENCY_CAP})
 
 
 BUILDERS = {"kpi": kpi_problem, "routing": routing_problem, "placement": placement_problem, "spectrum": spectrum_problem}

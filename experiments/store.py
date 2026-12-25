@@ -6,6 +6,7 @@ results/quantum_benchmarks/
   shots_NNN/<goal>/<sheet>/<backend>/qNN/<run>.json   everything about the run, with raw counts
   shots_NNN/<goal>/<sheet>/<backend>/qNN/<run>.csv    one row per measured answer
   references/<goal>/<sheet>/qNN.json                  problem, exact answer, greedy rule, AI plan
+  scenes/<goal>/<sheet>/qNN.json                      the network data behind a problem, for the live goal demo
   ibm_jobs/                                           submitted IBM jobs and what is pending
 """
 
@@ -57,6 +58,10 @@ def save_run(record: dict, root: Path = ROOT) -> Path:
 def runs(root: Path = ROOT, backend: str | None = None) -> list[tuple[Path, dict]]:
     pattern = f"shots_*/*/*/{backend or '*'}/q*/*.json"
     return [(path, json.loads(path.read_text(encoding="utf-8"))) for path in sorted(root.glob(pattern))]
+
+
+def scene_path(goal: str, dataset: str, qubits: int, root: Path = ROOT) -> Path:
+    return root / "scenes" / goal / dataset / f"q{qubits:02d}.json"
 
 
 def reference_path(goal: str, dataset: str, qubits: int, root: Path = ROOT) -> Path:
