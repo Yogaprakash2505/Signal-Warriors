@@ -26,19 +26,36 @@ Berlin, New York, San Francisco and Tokyo). Every file runs through:
 5. **ComparisonAgent** – scores both on the same model, against the exact best
    plan, and says which is best and why.
 6. **ReviewerAgent** (rules + AI) – checks the package and sends it for approval.
-7. **Human approval** – NOC Shift Manager (high severity) or Duty Network
-   Engineer: choose AI or quantum, comment, approve / request changes / reject.
+7. **Human approval** – choose AI or quantum, comment, approve / request changes /
+   reject. High severity needs signed votes from any 2 of 3 people: NOC Shift Manager,
+   Duty Network Engineer, RF Optimisation Engineer. Other incidents need one signature,
+   from the Duty Network Engineer or the NOC Shift Manager. A plan is approved by policy
+   only if the incident is not high severity, all its actions are low risk, the review
+   passed and the AI did not ask for a human.
 8. **Assigned engineer** – the owner of the approved actions starts the work
    and marks it resolved.
 9. **BriefAgent** (AI) – fully explained brief after the decision.
 
-The **Human approval** tab holds the approval queue, work tracker and decision
-history. Every section has a **?** icon: hover for a short explanation, click
-through to a page explaining why the section exists, how to read it, its rows,
-columns and every term. **Network planning** keeps the routing, placement and
-spectrum tools (use cases 2-4).
+The dashboard has eight pages:
 
-The dashboard also has a **live telemetry** panel for all locations. It is
+| Page | What it shows |
+|---|---|
+| Live home | Every location at a glance, with 3D towers |
+| Operations | Live telemetry, location health, incidents, file schedule, agent activity |
+| Human approval | Sign-in, approval queue, work tracker, decision history |
+| Location data | Location CSV files, 15-minute capture files, scenario files |
+| Network planning | Routing, tower placement and spectrum tools (use cases 2-4) |
+| Quantum security | Signed audit trail, approval group, encrypted link, 5G risk check, keys |
+| Attack lab | Nine attacks and how each is stopped |
+| Key concepts | Five help topics |
+
+**?** icons give a short explanation and a link to the full help topic. **Ask about
+this project** opens the project assistant on every page.
+
+There are 11 agents. The eight above handle files and incidents, and five of them use AI.
+RoutingAgent, PlacementAgent and SpectrumAgent run only in Network planning, without AI.
+
+Operations also has a **live telemetry** panel for all locations. It is
 simulated (`agents/live_stream.py`), not radio telemetry. Network planning uses the
 current KPI values of the 8 locations and real city distances; the links, districts and
 neighbour sites are assumed (`data/network_topology.json`), because the workbooks have none.
@@ -49,13 +66,16 @@ simulated, not quantum hardware; nothing changes on a real network; state is
 in memory and resets when the API restarts. Team names in `data/team.json` are
 fictional placeholders.
 
-See [the technical guide](./SIGNAL_WARRIORS_TECHNICAL_GUIDE.md) for details.
+See [the use-case manual](./docs/Signal_Warriors_End_to_End_Use_Case_Manual.md) for details.
+The older [technical guide](./SIGNAL_WARRIORS_TECHNICAL_GUIDE.md) describes an earlier version
+in places; the manual's Appendix J lists the differences.
 
 ## Requirements
 
 - Python 3.10 or newer
-- An AI key for AI analysis: Groq (free tier) or Anthropic Claude (paid). Optional: everything else,
-  including the CSV, quantum and signal-animation features, works without it)
+- Node.js with npm, for the dashboard
+- An AI key for AI analysis: Groq (free tier) or Anthropic Claude (paid). Optional: everything else
+  works without it, with labelled rule-based results in place of AI
 
 ## Setup on Windows
 
@@ -84,8 +104,8 @@ notepad .env
 ```
 
 Keep `.env` private and do not commit it. Everything runs without a key: the
-Analyzer, Optimizer, Reviewer and Brief agents then use labelled rule-based
-fallbacks, and the quantum and comparison steps never need AI. Each capture
+anomaly model then decides alone, the Analyzer, Optimizer, Reviewer and Brief agents
+use labelled rule-based fallbacks, and the quantum and comparison steps never need AI. Each capture
 file makes one detection call, and each incident up to four more (analysis, AI solution,
 review, brief).
 
@@ -116,9 +136,10 @@ npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. On **Operations dashboard** press **Process
-next file**, or pick the schedule **Demo · every 30 s** or **Real time · every
-15 min**. Then open **Human approval** to decide.
+Open `http://127.0.0.1:5173`. On **Operations** press **Process next
+file**, or pick **Fast demo** (one file every 30 seconds) or **Real time** (one file every
+15 minutes). Fast demo starts by itself the first time you open Operations in a browser
+tab; press **Pause** to stop it. Then open **Human approval** to decide.
 
 For AI answers set `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` in the
 project-root `.env` (see `.env.example`).
@@ -149,16 +170,18 @@ Interactive docs: `http://127.0.0.1:8000/docs`.
 - `POST /api/ops/incidents/{id}/work` `{"status": "in_progress" | "resolved", "note"}`,
   same headers.
 - `POST /api/security/login`, `GET /api/security/audit`, `POST /api/security/audit/verify`,
-  `POST /api/security/audit/tamper-test`, `GET /api/security/link | keys | benchmark`.
+  `POST /api/security/audit/tamper-test`, `GET /api/security/link | keys | quorum | benchmark`.
+- `GET /api/ops/batches`, `/api/ops/batches/{file}` – the capture files.
 - `GET /api/ops/team`, `/api/ops/events`, `/api/ops/agents`, `/api/ops/actions`.
-- `GET /api/network/routing | placement | spectrum | topology` – planners.
+- `GET /api/network/routing | placement | spectrum | topology | scenarios` – planners.
 - `GET /api/towers`, `/api/towers/{id}/snapshot`, `/api/towers/{id}/forecast`.
 - `POST /api/chat` – project assistant.
+- `/api/lab/...` – attack lab; `/api/qiskit/...` – Qiskit runs (see below).
 
 ## Validate
 
 ```powershell
-python -m unittest agents.test_qiskit agents.test_security agents.test_quantum_planning agents.test_operations agents.test_ai_agents agents.test_network_agents agents.test_forecast_agent agents.test_monitor_agent api.test_main api.test_project_assistant
+python -m unittest agents.test_qiskit agents.test_security agents.test_quantum_planning agents.test_operations agents.test_ai_agents agents.test_network_agents agents.test_forecast_agent agents.test_detection agents.test_attack_lab api.test_main api.test_project_assistant
 ```
 
 In another terminal, validate the frontend bundle from `frontend`:
@@ -183,8 +206,8 @@ It is used for the incident fixes (8 qubits) and, on request (`?quantum=true`), 
 Network planning: routing (traffic split levels per tower), tower placement (best
 k sites, exact coverage) and spectrum (full band or own sub-band per cell). Planning
 problems are given to the solver as their exact cost (including many-qubit terms),
-not an approximation. Everything runs on an exact state-vector simulator (up to
-18 qubits); there is no quantum hardware.
+not an approximation. All of this runs on an exact state-vector simulator (up to
+18 qubits), not on quantum hardware. The optional IBM run is described under Qiskit below.
 
 Planning scenarios live in `data/scenarios` (`scenarios.json` plus one KPI CSV each,
 generated by `python -m scripts.make_scenarios`): current network, flood (Chennai
@@ -203,9 +226,14 @@ The **Quantum security** tab uses the 2024 NIST post-quantum standards through t
   records were deleted. *Verify* checks every record; *Tamper test* changes one record
   and deletes another, on copies, to show the check catches both.
 * **Approver sign-in** – decisions and work updates need the person's approver code
-  (`X-Approver-Role` / `X-Approver-Code` headers). High severity: NOC Shift Manager;
-  others: Duty Network Engineer; work: the assigned engineer. The shift manager may
-  act on anything. Five wrong codes lock a role for a minute.
+  (`X-Approver-Role` / `X-Approver-Code` headers). High severity: any 2 of
+  NOC Shift Manager, Duty Network Engineer and RF Optimisation Engineer; others: Duty
+  Network Engineer or NOC Shift Manager; work: the assigned engineer or the NOC Shift
+  Manager. Five wrong codes lock a role for a minute.
+* **No single key is enough** – `agents/quorum.py`. High-severity votes are ML-DSA-65
+  signatures on the same plan, and the list of group members is signed by an ML-DSA-87
+  root key. Three witness keys (ML-DSA-87) sign checkpoints of the audit trail, and 2 of 3
+  must agree, so a stolen system key cannot quietly delete older records.
 * **Signed and encrypted tower link** – `agents/tower_link.py`, `agents/pq_crypto.py`.
   Each tower signs its own samples with ML-DSA-65, then the 15-minute KPI file is
   encrypted with hybrid **ML-KEM-768** (FIPS 203) **+ X25519** and AES-256-GCM, then
@@ -218,11 +246,11 @@ The **Quantum security** tab uses the 2024 NIST post-quantum standards through t
 ### Attack lab (try to break it)
 
 The **Attack lab** tab (`frontend/src/security/AttackLab.jsx`, `agents/attack_lab.py`,
-`api/lab_routes.py`) runs eight attacks against a copy of the tower-to-NOC link. Every
+`api/lab_routes.py`) runs nine attacks against a copy of the tower-to-NOC link. Every
 check uses the project's real ML-KEM-768 + X25519, AES-256-GCM, ML-DSA-65, SHA3-256 and
 scrypt code; live incidents, keys and approver codes are never touched.
 
-A lab KPI report carries the tower, a sequence number, the time and the 8 KPI values. The
+A lab KPI report carries the tower, a sequence number, the time and the 15 KPI values. The
 tower signs it (ML-DSA-65) and locks it for the NOC (hybrid ML-KEM-768 + X25519 → AES-256-GCM).
 The NOC gateway checks, cheapest first: rate limit → quick format check → open the lock →
 check the signature against the tower's registered key → check the report is new.
@@ -238,7 +266,8 @@ At the top of the tab, **How a report is locked, step by step** locks one real r
 | Harvest now, decrypt later | Gets the X25519 secret (what Shor's algorithm would give) | The hybrid lock also needs the ML-KEM-768 secret; the X25519-only lock opens |
 | Downgrade | Sends a classical-only envelope or cuts out the ML-KEM part | Policy accepts only hybrid envelopes; a missing part breaks the AES-GCM tag |
 | Guess the code | Tries many approver codes | scrypt hashes, 5 wrong codes lock the role for 60 s (the real `ApproverStore.check`) |
-| Rewrite history | Changes and deletes audit records (on a copy) | ML-DSA-65 signatures, SHA3-256 chain, signed record count |
+| Steal an approver's key | Uses one stolen key in five ways to approve a high-severity plan | 2 of 3 different people must sign; one key gives only one vote. Two stolen keys would be enough |
+| Rewrite history | Changes and deletes audit records (on a copy) | ML-DSA-65 signatures, SHA3-256 chain, signed record count, 2-of-3 witness checkpoints |
 
 **Honest points.** PQC does not stop a flood by itself: rate limits and the quick check do,
 and PQC makes sure no fake is ever believed. The DDoS run uses a virtual 10-second clock and a

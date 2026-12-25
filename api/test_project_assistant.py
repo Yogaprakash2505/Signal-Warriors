@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -5,7 +6,10 @@ import httpx
 from anthropic import APIStatusError
 import openai
 
+from agents.quantum_engine import BF_ITERATIONS, BF_SHOTS_PER_ITERATION
+from agents.quorum import QUORUM_MEMBERS, QUORUM_THRESHOLD
 from api.project_assistant import (
+    KNOWLEDGE_BASE_FILE,
     answer_project_question,
     load_knowledge_base,
     retrieve_facts,
@@ -17,6 +21,29 @@ class ProjectAssistantTest(unittest.TestCase):
         facts = load_knowledge_base()
         matches = retrieve_facts("When are latency and jitter flagged?", facts)
         self.assertIn("kpi-detection", [fact["id"] for fact in matches])
+
+    def test_facts_match_the_current_code(self):
+        facts = {fact["id"]: fact for fact in load_knowledge_base()}
+        for fact in facts.values():
+            for source in fact["sources"]:
+                self.assertTrue((KNOWLEDGE_BASE_FILE.parents[1] / source).exists(), f"{fact['id']}: {source}")
+        approval = facts["approval-rules"]["content"]
+        self.assertIn(f"any {QUORUM_THRESHOLD} of {len(QUORUM_MEMBERS)} people", approval)
+        roles = json.loads((KNOWLEDGE_BASE_FILE.parents[1] / "data" / "team.json").read_text(encoding="utf-8"))["roles"]
+        for role in QUORUM_MEMBERS:
+            self.assertIn(roles[role]["title"], approval)
+        self.assertIn(f"up to {BF_ITERATIONS} rounds of {BF_SHOTS_PER_ITERATION} shots", facts["ai-and-routing"]["content"])
+
+    def test_common_questions_retrieve_the_right_fact(self):
+        facts = load_knowledge_base()
+        for question, expected in (
+            ("Who approves high-severity incidents?", "approval-rules"),
+            ("How many attacks are in the attack lab?", "attack-lab"),
+            ("Which pages does the dashboard have?", "dashboard-ui"),
+            ("Which quantum algorithm is used?", "quantum"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(expected, [fact["id"] for fact in retrieve_facts(question, facts)][:3])
 
     def test_chatbot_question_retrieves_its_knowledge_base_explanation(self):
         facts = load_knowledge_base()
