@@ -194,6 +194,13 @@ class StoredResultsTest(unittest.TestCase):
         self.assertTrue(all(r["aer_run"] for r in table))
         self.assertTrue(all((r["ibm_run"] is None) == (r["ibm_job"] is None) for r in table))
 
+    def test_guessing_is_worked_out_correctly(self):
+        ref = {"qubits": 2, "linear": [-1.0, -2.0], "quadratic": [[0, 0], [0, 0]]}  # scores 0, 1, 2, 3
+        one = compare.guessing(ref, 1)
+        self.assertAlmostEqual(one["guess_finds_best"], 0.25)
+        self.assertAlmostEqual(one["guess_gap_pct"], 50, places=2)
+        self.assertGreater(compare.guessing(ref, 20)["guess_finds_best"], 0.99)
+
     def test_stored_problems_can_be_rebuilt(self):
         for (goal, n), problem in PROBLEMS.items():
             saved = json.loads(store.reference_path(goal, RECORD["id"], n).read_text("utf-8"))

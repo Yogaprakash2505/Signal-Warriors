@@ -98,7 +98,7 @@ function Matrix({ rows, goals, sheets, choice, onPick }) {
                 const value = cell?.[`${backend}_success_probability`];
                 const active = choice.goal === goal && choice.dataset === s.id && choice.qubits === qubits && choice.shots === shots;
                 return <td key={s.id}><button type="button" className={`${value == null ? "none" : ""} ${active ? "active" : ""}`} style={value == null ? undefined : { "--p": `${Math.round(10 + 80 * value)}%` }} data-strong={value > 0.85 || undefined}
-                  aria-label={`${goals[goal].title}, ${name(s)}, ${qubits} qubits, ${shots} shots: ${value == null ? "pending" : pct(value, 0)}`} onClick={() => onPick({ goal, dataset: s.id, qubits, shots })}>{value == null ? "–" : pct(value, 0)}{value != null && !cell[`${backend}_equals_exact`] && <sup>*</sup>}</button></td>;
+                  aria-label={`${goals[goal].title}, ${name(s)}, ${qubits} qubits, ${shots} shots: ${value == null ? "pending" : pct(value, 0)}`} onClick={() => onPick({ goal, dataset: s.id, qubits, shots })}>{value == null ? "–" : pct(value, value > 0 && value < 0.095 ? 1 : 0)}{value != null && !cell[`${backend}_equals_exact`] && <sup>*</sup>}</button></td>;
               })}</tr>)))}</tbody>
         </table>
       </div>

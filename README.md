@@ -45,7 +45,7 @@ The dashboard has nine pages:
 | Human approval | Sign-in, approval queue, work tracker, decision history |
 | Location data | Location CSV files, 15-minute capture files, scenario files |
 | Network planning | Routing, tower placement and spectrum tools (use cases 2-4) |
-| Quantum experiments | 216 Aer runs on every workbook sheet, live runs, comparison with AI and exact answers |
+| Quantum experiments | 216 Aer and 216 IBM hardware runs, live runs, comparison with AI and exact answers |
 | Quantum security | Signed audit trail, approval group, encrypted link, 5G risk check, keys |
 | Attack lab | Nine attacks and how each is stopped |
 | Key concepts | Five help topics |
@@ -229,8 +229,10 @@ python -m scripts.run_pqc_benchmarks              # cryptography times and every
 ```
 
 These problems are small enough for an ordinary computer to check every answer, so the results show that
-the method works, not that quantum is faster. No IBM hardware run has been made yet. To make them, set
-`IBM_QUANTUM_TOKEN`, then run the steps `ibm-plan`, `ibm-submit --confirm`, `ibm-collect` and `summary`.
+the method works, not that quantum is faster. The same 216 circuits also ran on
+a real IBM quantum computer (`ibm_fez`, 52 seconds of quantum time): it found 136 best plans, where random
+guessing with the same shots would find about 96, and Aer finds 214. To repeat this, set `IBM_QUANTUM_TOKEN`
+and run the steps `ibm-plan`, `ibm-submit --confirm`, `ibm-collect` and `summary`.
 Chapter 13 of [the manual](./docs/Signal_Warriors_End_to_End_Use_Case_Manual_v1.1.md) explains everything.
 
 ## Quantum-safe security

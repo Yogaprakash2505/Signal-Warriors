@@ -6,10 +6,13 @@ Every number is read from saved files. Missing results stay missing.
 import csv
 import json
 import statistics
+from functools import lru_cache
+
+import numpy as np
 
 from experiments import store
 from experiments.problems import GOAL_INFO, SIZES
-from experiments.quantum import SHOTS, now, total_variation
+from experiments.quantum import SHOTS, TOLERANCE_PCT, now, total_variation
 
 KEY_METRIC = {  # the main full-model number per goal: (name, higher is better)
     "kpi": ("bad_kpis_repaired", True), "routing": ("average_delay_ms", False),
@@ -35,8 +38,30 @@ def latest(root=store.ROOT) -> dict:
     return found
 
 
-def rows(root=store.ROOT) -> list[dict]:
-    table, newest = [], latest(root)
+@lru_cache(maxsize=256)
+def _gaps(problem: str) -> np.ndarray:
+    """Gap of every possible answer to the best one, smallest first."""
+    n, linear, quadratic = json.loads(problem)
+    bits = ((np.arange(2 ** n)[:, None] >> np.arange(n)) & 1).astype(float)
+    energy = bits @ np.array(linear) + ((bits @ np.array(quadratic)) * bits).sum(axis=1)
+    return np.sort(100 * (energy - energy.min()) / (energy.max() - energy.min()))
+
+
+def guessing(ref: dict, shots: int) -> dict:
+    """What pure random guessing gives with the same number of shots, worked out exactly.
+
+    With many shots and few answers, luck alone finds good plans. A quantum
+    result means something only when it is better than this.
+    """
+    n = ref["qubits"]
+    gaps = _gaps(json.dumps([n, ref["linear"], ref["quadratic"]]))
+    at_least = (1 - np.arange(2 ** n) / 2 ** n) ** shots  # chance that the best guess has rank k or worse
+    return {"guess_finds_best": round(1 - (1 - float((gaps <= TOLERANCE_PCT).mean())) ** shots, 4),
+            "guess_gap_pct": round(float((np.diff(gaps, prepend=0) * at_least).sum()), 3)}
+
+
+def rows(root=store.ROOT, newest=None) -> list[dict]:
+    table, newest = [], newest or latest(root)
     for ref in references(root):
         metric = KEY_METRIC[ref["goal"]][0]
         for shots in SHOTS:
@@ -44,7 +69,7 @@ def rows(root=store.ROOT) -> list[dict]:
             row = {"goal": key[0], "dataset": key[1], "qubits": key[2], "shots": shots, "metric": metric,
                    "exact_objective": ref["exact"]["objective"], "exact_metric": ref["exact"]["outcome"][metric], "exact_feasible": ref["exact"]["feasible"],
                    "exact_decisions": ref["exact"]["bits"].count("1"),
-                   "nothing_metric": ref["nothing"]["outcome"][metric], "problem_hash": ref["problem_hash"]}
+                   "nothing_metric": ref["nothing"]["outcome"][metric], "problem_hash": ref["problem_hash"], **guessing(ref, shots)}
             for name in ("greedy", "ai"):
                 plan = ref[name]
                 row |= {f"{name}_objective": plan and plan["objective"], f"{name}_gap_pct": plan and plan["gap_pct"], f"{name}_feasible": plan and plan["feasible"],
@@ -80,12 +105,20 @@ def _group(items: list[dict], name: str) -> dict | None:
         result |= {"average_success_probability": round(statistics.fmean(r[f"{name}_success_probability"] for r in have), 4),
                    "average_random_success_probability": round(statistics.fmean(r["random_success_probability"] for r in have), 6),
                    "average_random_chance_to_find_best": round(statistics.fmean(r["random_chance_to_find_best"] for r in have), 4),
+                   "guess_would_find": round(sum(r["guess_finds_best"] for r in have), 1), "guess_gap_pct": round(statistics.fmean(r["guess_gap_pct"] for r in have), 3),
                    "most_common_is_best": sum(r[f"{name}_most_common_is_best"] for r in have)}
     return result
 
 
-def summarise(root=store.ROOT) -> dict:
-    table = rows(root)
+def _duel(items: list[dict], a: str, b: str) -> dict:
+    """Goal score of a against b; equal means within 0.1% of the range."""
+    pairs = [(r[f"{a}_gap_pct"], r[f"{b}_gap_pct"]) for r in items if r[f"{a}_gap_pct"] is not None and r[f"{b}_gap_pct"] is not None]
+    return {"problems": len(pairs), "better": sum(x < y - TOLERANCE_PCT for x, y in pairs), "equal": sum(abs(x - y) <= TOLERANCE_PCT for x, y in pairs),
+            "worse": sum(x > y + TOLERANCE_PCT for x, y in pairs)}
+
+
+def summarise(root=store.ROOT, table=None) -> dict:
+    table = table or rows(root)
     problems = [r for r in table if r["shots"] == SHOTS[0]]  # AI and greedy do not depend on shots
     pick = lambda items, **want: [r for r in items if all(r[k] == v for k, v in want.items())]  # noqa: E731
     block = lambda **want: {"aer": _group(pick(table, **want), "aer"), "ibm": _group(pick(table, **want), "ibm"),  # noqa: E731
@@ -105,12 +138,16 @@ def summarise(root=store.ROOT) -> dict:
                          "equal": sum(r["ai_objective"] is not None and r["aer_objective"] is not None and abs(r["aer_gap_pct"] - r["ai_gap_pct"]) <= 0.1 for r in pick(table, shots=1024)),
                          "ai_better_than_aer": sum(r["ai_objective"] is not None and r["aer_objective"] is not None and r["ai_gap_pct"] < r["aer_gap_pct"] - 0.1 for r in pick(table, shots=1024)),
                          "note": "Aer with 1024 shots against the AI plan, on objective score; equal means within 0.1% of the range."},
+        "duels_1024_shots": {f"{a}_{b}": _duel(pick(table, shots=1024), a, b) for a, b in (("ibm", "aer"), ("ibm", "ai"), ("ibm", "greedy"), ("ibm", "guess"), ("aer", "ai"))},
+        "same_objective_aer_ibm": sum(bool(r["same_objective"]) for r in table),
+        "distribution_distance": {str(q): round(statistics.fmean(d), 3) for q in SIZES if (d := [r["distribution_distance"] for r in table if r["qubits"] == q and r["distribution_distance"] is not None])},
         "ibm_missing_cases": sum(r["ibm_run"] is None for r in table),
     }
 
 
 def write_summary(root=store.ROOT) -> str:
-    table, summary = rows(root), summarise(root)
+    table = rows(root)
+    summary = summarise(root, table)
     store.write_json(root / "summary.json", summary)
     with (root / "summary.csv").open("w", newline="", encoding="utf-8") as file:
         columns = list(dict.fromkeys(k for r in table for k in r))

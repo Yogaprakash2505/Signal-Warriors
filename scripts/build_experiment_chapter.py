@@ -69,7 +69,7 @@ def chapter(w: Writer) -> None:
     w.text(
         "This chapter is new in version 1.1. It describes the page **Quantum experiments** (`#/experiments`), the experiments behind it and their results.",
         f"**In short:** Qiskit Aer found the best plan in {everything['aer']['best_found']} of {total} runs. “Best” means equal to the exact answer within {protocol['equal_answer_tolerance_pct_of_range']}% of the score range; {strict} runs hit it exactly. This is **not** a quantum advantage: the problems are small, Aer is a simulator, and an ordinary computer finds the same answers at once. "
-        + ("No IBM hardware run has been made, because no IBM key is set." if not summary["ibm_done"] else f"{summary['ibm_done']} of {total} runs were also made on IBM hardware."),
+        + ("No IBM hardware run has been made, because no IBM key is set." if not summary["ibm_done"] else f"The same {summary['ibm_done']} circuits also ran on a real IBM quantum computer. It found {everything['ibm']['best_found']} best plans, where pure guessing would find about {everything['ibm']['guess_would_find']:.0f}. Noise makes it much weaker than Aer."),
         "**What changed since version 1.0.** The menu has nine pages instead of eight. The API has 53 addresses instead of 47. Chapters 1 to 12 describe everything else and still apply.",
     )
     w.shot("xp-top.jpg", "Quantum experiments: progress and the four goals")
@@ -109,11 +109,11 @@ def chapter(w: Writer) -> None:
 
     w.head("13.4 Results on Qiskit Aer", "sec-xp-aer")
     w.text(f"All {summary['aer_done']} of {total} runs are complete. Aer simulates a perfect, noise-free quantum computer on an ordinary computer.")
-    w.rows("Aer results by goal and qubits (all shots and sheets)", ["Goal", "Qubits", "Best plan found", "Worst gap", "Best answer per shot", "One random guess", "Random guessing with the same shots"],
-           [[title[g], q, f"{a['best_found']} of {a['cases']}", f"{a['worst_gap_pct']}%", pct(a["average_success_probability"]), pct(a["average_random_success_probability"], 2), pct(a["average_random_chance_to_find_best"])]
+    w.rows("Aer results by goal and qubits (all shots and sheets)", ["Goal", "Qubits", "Best plan found", "Worst gap", "Best answer per shot", "One random guess", "Random guessing with the same shots would find"],
+           [[title[g], q, f"{a['best_found']} of {a['cases']}", f"{a['worst_gap_pct']}%", pct(a["average_success_probability"]), pct(a["average_random_success_probability"], 2), f"about {a['guess_would_find']:.0f} of {a['cases']}"]
             for g in GOAL_INFO for q in SIZES for a in [summary["by_goal_and_qubits"][f"{g}_{q}"]["aer"]]])
-    w.rows("Aer results by shot count", ["Shots", "Best plan found", "Best answer per shot", "Random guessing with the same shots", "Median time"],
-           [[s, f"{a['best_found']} of {a['cases']}", pct(a["average_success_probability"], 1), pct(a["average_random_chance_to_find_best"]), f"{a['median_runtime_ms']:.0f} ms"] for s, b in summary["by_shots"].items() for a in [b["aer"]]])
+    w.rows("Aer results by shot count", ["Shots", "Best plan found", "Best answer per shot", "Random guessing would find", "Median time"],
+           [[s, f"{a['best_found']} of {a['cases']}", pct(a["average_success_probability"], 1), f"about {a['guess_would_find']:.0f} of {a['cases']}", f"{a['median_runtime_ms']:.0f} ms"] for s, b in summary["by_shots"].items() for a in [b["aer"]]])
     w.text("**How to read this.** More shots did not make the answers better, because 256 shots were already enough. The column on random guessing matters: with 512 possible answers and 1,024 shots, pure luck finds the best one most of the time. The stronger sign is the chance per shot, which is hundreds of times higher than for a guess.",
            f"In {summary['simple_answers']} of {problems} problems the best plan is simply “all” or “nothing”. These cases are easy.")
     names = {"kpi": "bad KPIs repaired", "routing": "average delay (ms)", "placement": "coverage (%)", "spectrum": "fairness score"}
@@ -136,16 +136,29 @@ def chapter(w: Writer) -> None:
         jobs = [read(p) for p in sorted((ROOT / "ibm_jobs").glob("*.json"))]
         w.rows("IBM jobs", ["Job", "Chip", "Shots", "Circuits", "Status", "Queue (s)", "Quantum time (s)"], [[f"`{j['job_id']}`", j["backend_name"], j["shots"], len(j["cases"]), j["status"], j.get("queue_seconds"), j.get("quantum_seconds")] for j in jobs])
         done = [r for _, r in runs(backend="ibm")]
-        w.rows("IBM results by goal and qubits", ["Goal", "Qubits", "Exact best found", "Best answer per shot"], [[title[g], q, f"{b['best_found']} of {b['cases']}", pct(b["average_success_probability"], 1)] for g in GOAL_INFO for q in SIZES if (b := summary["by_goal_and_qubits"][f"{g}_{q}"]["ibm"])])
-        w.text(f"{total - len(done)} runs are still pending.")
+        cal, blocks = jobs[0]["calibration"], summary["by_goal_and_qubits"]
+        w.text(f"All {len(done)} runs together used {sum(j['quantum_seconds'] or 0 for j in jobs):.0f} seconds of quantum time. The chip's error values were measured at {cal['calibrated_at'][:16]}: median T1 {cal['median_t1_us']} µs, median T2 {cal['median_t2_us']} µs, median readout error {pct(cal['median_readout_error'], 2)} for the qubits used."
+               + (f" {total - len(done)} runs are still pending." if len(done) < total else " No run is pending."))
+        w.rows("IBM hardware results by goal and qubits (all shots and sheets)", ["Goal", "Qubits", "Best plan found", "Guessing would find", "Average gap", "Gap when guessing", "Best answer per shot: IBM", "Aer", "One guess"],
+               [[title[g], q, f"{b['best_found']} of {b['cases']}", f"about {b['guess_would_find']:.0f}", f"{b['average_gap_pct']}%", f"{b['guess_gap_pct']}%", pct(b["average_success_probability"], 2), pct(blocks[f"{g}_{q}"]["aer"]["average_success_probability"]), pct(b["average_random_success_probability"], 2)]
+                for g in GOAL_INFO for q in SIZES if (b := blocks[f"{g}_{q}"]["ibm"])])
+        w.rows("IBM hardware results by shot count", ["Shots", "Best plan found", "Guessing would find", "Average gap", "Gap when guessing"],
+               [[n, f"{b['best_found']} of {b['cases']}", f"about {b['guess_would_find']:.0f}", f"{b['average_gap_pct']}%", f"{b['guess_gap_pct']}%"] for n, v in summary["by_shots"].items() if (b := v["ibm"])])
+        distance = summary["distribution_distance"]
+        w.text(f"**Do Aer and IBM agree?** Their best measured plans have the same score in {summary['same_objective_aer_ibm']} of {total} runs. Their full lists of answers are very different: the distance is {distance['9']} with 9 qubits and {distance['12']} with 12 (0 = the same, 1 = nothing in common). We did not change or hide any count.",
+               "**Why do they differ?** Aer is perfect. On a real chip every gate makes a small error, and the qubits lose their state after about a tenth of a millisecond. Not all qubits are neighbours, so the compiler adds extra gates to connect them. A dense 12-qubit circuit then has more than 2,000 two-qubit gates, and little of the signal is left. The KPI problems have fewer links between decisions, so they survive best.",
+               "**What does that mean?** With 9 qubits the chip clearly beats guessing for KPI repair and spectrum. With 12 qubits only a small part of that is left: KPI repair, placement and spectrum are a little better than guessing, and routing is not. Finding a good plan among hundreds of shots is partly luck.")
+        w.shot("xp-ibm.jpg", "IBM hardware next to Aer for one 9-qubit case")
+        w.text("**To repeat it,** run these commands from the project folder. Finished runs are not sent again.")
     w.lines += ["```", "python -m scripts.run_quantum_benchmarks ibm-plan", "python -m scripts.run_quantum_benchmarks ibm-submit --confirm", "python -m scripts.run_quantum_benchmarks ibm-collect", "python -m scripts.run_quantum_benchmarks summary", "```", ""]
     w.text("The first command sends nothing: it checks the key, the chip and the time. The second uses your IBM minutes. The third collects finished jobs and can be repeated. Jobs are stopped by IBM when the time limit is reached; missing cases stay in the pending list.")
     if rehearsal:
-        w.text("**What to expect.** We repeated some cases with the published noise values of one IBM chip, simulated by Aer. **This is a simulation, not a hardware result.**")
-        w.rows("Rehearsal with simulated chip noise (Tokyo sheet, 1,024 shots)", ["Goal", "Qubits", "Two-qubit gates on the chip", "Best answer per shot, no noise", "With simulated noise", "Best answer still found"],
-               [[title[r["goal"]], r["qubits"], r["circuit"]["native_two_qubit_gates"], pct(r["ideal_success_probability"], 1), pct(r["result"]["success_probability"], 1), "yes" if r["result"]["equals_exact"] else "no"]
+        w.text("**Was the noise predicted?** Before the hardware runs, we repeated some cases with published noise values of an IBM chip, simulated by Aer. **The column “simulated noise” is a simulation, not a hardware result.**")
+        real = {(r["goal"], r["qubits"]): r["result"]["success_probability"] for _, r in runs(backend="ibm") if r["shots"] == 1024 and r["dataset"] == "tokyo__tokyo"}
+        w.rows("Rehearsal with simulated chip noise (Tokyo sheet, 1,024 shots)", ["Goal", "Qubits", "Two-qubit gates on the chip", "Best answer per shot, no noise", "With simulated noise", "On the real IBM chip"],
+               [[title[r["goal"]], r["qubits"], r["circuit"]["native_two_qubit_gates"], pct(r["ideal_success_probability"], 1), pct(r["result"]["success_probability"], 1), pct(real[r["goal"], r["qubits"]], 1) if (r["goal"], r["qubits"]) in real else "pending"]
                 for r in sorted(rehearsal, key=lambda r: (r["qubits"], list(GOAL_INFO).index(r["goal"])))])
-        w.text("Noise grows with the number of two-qubit gates. Real answers will therefore spread out more than on Aer, most of all with 12 qubits. When “best answer still found” is yes at a very low share, luck plays a large part.")
+        w.text("Noise grows with the number of two-qubit gates. The simulation showed the right direction, but the real chip lost more of the signal than predicted.")
 
     w.head("13.6 When is quantum better than AI?", "sec-xp-compare")
     ai, duel = everything["ai"], summary["head_to_head"]
@@ -153,13 +166,15 @@ def chapter(w: Writer) -> None:
     w.text(f"“Better” means a higher goal score on the same problem. The AI answered {summary['ai_done']} of {problems} problems. Model: {', '.join(f'`{m}`' for m in models)}, with one quick try per problem.")
     if models == ["openai/gpt-oss-20b"]:
         w.text("> **Important:** this is the smaller sister of the model that the dashboard normally uses (`openai/gpt-oss-120b`). The free daily limit of the larger model was used up. A stronger model, more thinking time or a second try can change this result.")
-    w.rows("Best plans found, by method", ["Goal", "Aer runs", "IBM runs", "AI plans", "Simple rule"],
-           [[title.get(g, "All"), *(f"{b[n]['best_found']} of {b[n]['cases']}" if b[n] else "pending" for n in ("aer", "ibm", "ai", "greedy"))] for g, b in [*summary["by_goal"].items(), ("all", everything)]])
-    w.rows("Average distance from the best score", ["Goal", "Aer", "IBM", "AI plan", "Simple rule"], [[title.get(g, "All"), *(f"{b[n]['average_gap_pct']}%" if b[n] else "pending" for n in ("aer", "ibm", "ai", "greedy"))] for g, b in [*summary["by_goal"].items(), ("all", everything)]])
+    w.rows("Best plans found, by method", ["Goal", "Aer runs", "IBM runs", "Guessing, same shots", "AI plans", "Simple rule"],
+           [[title.get(g, "All"), *("about %.0f of %d" % (b["aer"]["guess_would_find"], b["aer"]["cases"]) if n == "guess" else f"{b[n]['best_found']} of {b[n]['cases']}" if b[n] else "pending" for n in ("aer", "ibm", "guess", "ai", "greedy"))] for g, b in [*summary["by_goal"].items(), ("all", everything)]])
+    w.rows("Average distance from the best score", ["Goal", "Aer", "IBM", "Guessing, same shots", "AI plan", "Simple rule"], [[title.get(g, "All"), *(f"{b['aer']['guess_gap_pct']}%" if n == "guess" else f"{b[n]['average_gap_pct']}%" if b[n] else "pending" for n in ("aer", "ibm", "guess", "ai", "greedy"))] for g, b in [*summary["by_goal"].items(), ("all", everything)]])
     w.lines += [f"- **Score:** Aer with 1,024 shots was better than the AI plan {duel['aer_better_than_ai']} times, equal {duel['equal']} times and worse {duel['ai_better_than_aer']} times, in {duel['problems']} problems.",
+                *([f"- **IBM hardware** with 1,024 shots: against the AI plan better {d['ibm_ai']['better']}, equal {d['ibm_ai']['equal']}, worse {d['ibm_ai']['worse']}. Against the simple rule better {d['ibm_greedy']['better']}, equal {d['ibm_greedy']['equal']}, worse {d['ibm_greedy']['worse']}."] if everything["ibm"] and (d := summary["duels_1024_shots"]) else []),
+                "- **Many tries against one:** quantum may keep the best of 256 to 1,024 answers, while the AI gave one. That alone is a large help, as the column on guessing shows.",
                 f"- **Simple rule:** a short classical rule without quantum or AI found {everything['greedy']['best_found']} of {problems} best plans in a few milliseconds.",
                 "- **Exact check:** testing all 512 or 4,096 answers takes an ordinary computer only milliseconds.",
-                "- **Conclusion:** this quantum method searches these small yes/no problems more reliably than the AI model that was tested. It is not better than ordinary computing here. A real advantage could only appear in much larger problems, and this project does not show that.",
+                "- **Conclusion:** on a perfect simulator, this quantum method solves these small yes/no problems more reliably than the AI model that was tested. On today's real chip most of that strength is lost. In both cases ordinary computing is better: it is exact, faster and free. A real advantage could only appear in much larger problems, and this project does not show that.",
                 "- **Use of the AI:** the AI explains causes, writes steps and reports. This test measures none of that.", ""]
     w.shot("xp-verdict.jpg", "The comparison on the page")
 
@@ -242,7 +257,7 @@ def main() -> None:
         ("Draws the eight sections.", "Draws the nine sections."), ("**Section list.** Eight links.", "**Section list.** Eight links in this picture; version 1.1 adds *Quantum experiments*."),
         ("| Quantum security | `#/security` | none | Quantum security |", "| Quantum experiments | `#/experiments` | none, see [Chapter 13](#sec-xp) | Quantum experiments |\n| Quantum security | `#/security` | none | Quantum security |"),
         ("**Sections.** The same eight sections.", "**Sections.** The same sections as on a large screen."),
-        ("- Runs on real IBM hardware were not made.", "- Runs on real IBM hardware were not made ([Section 13.5](#sec-xp-ibm))."),
+        ("- Runs on real IBM hardware were not made.", "- Runs on real IBM hardware were not made for version 1.0. Version 1.1 has them ([Section 13.5](#sec-xp-ibm))."),
     ]:
         if text.count(old) != 1:
             raise SystemExit(f"Version 1.0 changed: {old[:60]!r} found {text.count(old)} times.")

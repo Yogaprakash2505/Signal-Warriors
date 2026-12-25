@@ -4498,7 +4498,7 @@ This manual follows the source code. These differences were found and checked.
 
 - The workbooks do not say how *Signal strength* was measured. The manual does not claim that it is RSRP.
 - The workbooks' origin, and why half of the measurements show a dropped connection, are not documented.
-- Runs on real IBM hardware were not made ([Section 13.5](#sec-xp-ibm)). The older notes about them are reported, not confirmed.
+- Runs on real IBM hardware were not made for version 1.0. Version 1.1 has them ([Section 13.5](#sec-xp-ibm)). The older notes about them are reported, not confirmed.
 - A *predicted* incident was not seen live. Its behaviour is described from the code.
 - Node.js versions other than the installed one were not tested.
 
@@ -4510,7 +4510,7 @@ This manual follows the source code. These differences were found and checked.
 
 This chapter is new in version 1.1. It describes the page **Quantum experiments** (`#/experiments`), the experiments behind it and their results.
 
-**In short:** Qiskit Aer found the best plan in 214 of 216 runs. “Best” means equal to the exact answer within 0.1% of the score range; 213 runs hit it exactly. This is **not** a quantum advantage: the problems are small, Aer is a simulator, and an ordinary computer finds the same answers at once. No IBM hardware run has been made, because no IBM key is set.
+**In short:** Qiskit Aer found the best plan in 214 of 216 runs. “Best” means equal to the exact answer within 0.1% of the score range; 213 runs hit it exactly. This is **not** a quantum advantage: the problems are small, Aer is a simulator, and an ordinary computer finds the same answers at once. The same 216 circuits also ran on a real IBM quantum computer. It found 136 best plans, where pure guessing would find about 96. Noise makes it much weaker than Aer.
 
 **What changed since version 1.0.** The menu has nine pages instead of eight. The API has 53 addresses instead of 47. Chapters 1 to 12 describe everything else and still apply.
 
@@ -4662,25 +4662,25 @@ All 216 of 216 runs are complete. Aer simulates a perfect, noise-free quantum co
 <a id="tab-79"></a>
 **Table 79. Aer results by goal and qubits (all shots and sheets)**
 
-| Goal | Qubits | Best plan found | Worst gap | Best answer per shot | One random guess | Random guessing with the same shots |
+| Goal | Qubits | Best plan found | Worst gap | Best answer per shot | One random guess | Random guessing with the same shots would find |
 |---|---|---|---|---|---|---|
-| KPI optimisation | 9 | 27 of 27 | 0.0% | 67% | 0.20% | 63% |
-| KPI optimisation | 12 | 27 of 27 | 0.0% | 54% | 0.02% | 13% |
-| Traffic routing | 9 | 27 of 27 | 0.0% | 77% | 0.20% | 63% |
-| Traffic routing | 12 | 27 of 27 | 0.0% | 62% | 0.02% | 13% |
-| Tower placement | 9 | 25 of 27 | 0.16% | 39% | 0.20% | 63% |
-| Tower placement | 12 | 27 of 27 | 0.05% | 25% | 0.02% | 13% |
-| Spectrum allocation | 9 | 27 of 27 | 0.0% | 90% | 0.20% | 63% |
-| Spectrum allocation | 12 | 27 of 27 | 0.0% | 63% | 0.02% | 13% |
+| KPI optimisation | 9 | 27 of 27 | 0.0% | 67% | 0.20% | about 17 of 27 |
+| KPI optimisation | 12 | 27 of 27 | 0.0% | 54% | 0.02% | about 4 of 27 |
+| Traffic routing | 9 | 27 of 27 | 0.0% | 77% | 0.20% | about 18 of 27 |
+| Traffic routing | 12 | 27 of 27 | 0.0% | 62% | 0.02% | about 6 of 27 |
+| Tower placement | 9 | 25 of 27 | 0.16% | 39% | 0.20% | about 20 of 27 |
+| Tower placement | 12 | 27 of 27 | 0.05% | 25% | 0.02% | about 11 of 27 |
+| Spectrum allocation | 9 | 27 of 27 | 0.0% | 90% | 0.20% | about 17 of 27 |
+| Spectrum allocation | 12 | 27 of 27 | 0.0% | 63% | 0.02% | about 4 of 27 |
 
 <a id="tab-80"></a>
 **Table 80. Aer results by shot count**
 
-| Shots | Best plan found | Best answer per shot | Random guessing with the same shots | Median time |
+| Shots | Best plan found | Best answer per shot | Random guessing would find | Median time |
 |---|---|---|---|---|
-| 256 | 72 of 72 | 59.2% | 23% | 112 ms |
-| 512 | 71 of 72 | 59.9% | 38% | 121 ms |
-| 1024 | 71 of 72 | 59.8% | 54% | 127 ms |
+| 256 | 72 of 72 | 59.2% | about 21 of 72 | 112 ms |
+| 512 | 71 of 72 | 59.9% | about 32 of 72 | 121 ms |
+| 1024 | 71 of 72 | 59.8% | about 44 of 72 | 127 ms |
 
 **How to read this.** More shots did not make the answers better, because 256 shots were already enough. The column on random guessing matters: with 512 possible answers and 1,024 shots, pure luck finds the best one most of the time. The stronger sign is the chance per shot, which is hundreds of times higher than for a guess.
 
@@ -4721,11 +4721,51 @@ Coverage starts at 0% because the monitored site has failed in this goal. Values
 
 ## 13.5 IBM quantum computer
 
-> **Status: 0 of 216 runs. No IBM result exists.** The project has no IBM key, so no job was sent and there is no job number.
+<a id="tab-82"></a>
+**Table 82. IBM jobs**
 
-Everything is prepared. The 216 circuits need about 77 seconds of quantum time by IBM's own rule of thumb (2 seconds per job plus 0.35 ms per shot), with a 50% margin added. That fits the 10-minute window. Waiting time in the queue is extra. The path was tested offline with IBM's simulated test chip, including compiling, sending, collecting and saving.
+| Job | Chip | Shots | Circuits | Status | Queue (s) | Quantum time (s) |
+|---|---|---|---|---|---|---|
+| `dcn9oeu3bgfs73dukf0g` | ibm_fez | 1024 | 72 | completed | 1.0 | 28.0 |
+| `dcn9ojcs3rfc73bgeif0` | ibm_fez | 512 | 72 | completed | 0.9 | 15.0 |
+| `dcn9oo63bgfs73dukfk0` | ibm_fez | 256 | 72 | completed | 1.19 | 9.0 |
 
-**To run it:** create a free key at IBM Quantum Platform, put it into `.env` as `IBM_QUANTUM_TOKEN` yourself, and run these commands from the project folder.
+All 216 runs together used 52 seconds of quantum time. The chip's error values were measured at 2026-12-25 21:44: median T1 143.9 µs, median T2 104.0 µs, median readout error 0.78% for the qubits used. No run is pending.
+
+<a id="tab-83"></a>
+**Table 83. IBM hardware results by goal and qubits (all shots and sheets)**
+
+| Goal | Qubits | Best plan found | Guessing would find | Average gap | Gap when guessing | Best answer per shot: IBM | Aer | One guess |
+|---|---|---|---|---|---|---|---|---|
+| KPI optimisation | 9 | 26 of 27 | about 17 | 0.123% | 1.332% | 4.62% | 67% | 0.20% |
+| KPI optimisation | 12 | 6 of 27 | about 4 | 2.653% | 4.061% | 0.09% | 54% | 0.02% |
+| Traffic routing | 9 | 21 of 27 | about 18 | 1.492% | 2.33% | 0.33% | 77% | 0.20% |
+| Traffic routing | 12 | 5 of 27 | about 6 | 4.333% | 4.235% | 0.01% | 62% | 0.02% |
+| Tower placement | 9 | 23 of 27 | about 20 | 0.062% | 0.083% | 0.38% | 39% | 0.20% |
+| Tower placement | 12 | 20 of 27 | about 11 | 0.096% | 0.162% | 0.03% | 25% | 0.02% |
+| Spectrum allocation | 9 | 26 of 27 | about 17 | 0.173% | 3.372% | 1.81% | 90% | 0.20% |
+| Spectrum allocation | 12 | 9 of 27 | about 4 | 4.692% | 7.391% | 0.08% | 63% | 0.02% |
+
+<a id="tab-84"></a>
+**Table 84. IBM hardware results by shot count**
+
+| Shots | Best plan found | Guessing would find | Average gap | Gap when guessing |
+|---|---|---|---|---|
+| 256 | 37 of 72 | about 21 | 2.382% | 4.266% |
+| 512 | 46 of 72 | about 32 | 1.692% | 2.771% |
+| 1024 | 53 of 72 | about 44 | 1.035% | 1.575% |
+
+**Do Aer and IBM agree?** Their best measured plans have the same score in 136 of 216 runs. Their full lists of answers are very different: the distance is 0.889 with 9 qubits and 0.977 with 12 (0 = the same, 1 = nothing in common). We did not change or hide any count.
+
+**Why do they differ?** Aer is perfect. On a real chip every gate makes a small error, and the qubits lose their state after about a tenth of a millisecond. Not all qubits are neighbours, so the compiler adds extra gates to connect them. A dense 12-qubit circuit then has more than 2,000 two-qubit gates, and little of the signal is left. The KPI problems have fewer links between decisions, so they survive best.
+
+**What does that mean?** With 9 qubits the chip clearly beats guessing for KPI repair and spectrum. With 12 qubits only a small part of that is left: KPI repair, placement and spectrum are a little better than guessing, and routing is not. Finding a good plan among hundreds of shots is partly luck.
+
+<a id="fig-xp-ibm"></a>
+
+![Figure 115. IBM hardware next to Aer for one 9-qubit case](manual-images/xp-ibm.jpg)
+
+**To repeat it,** run these commands from the project folder. Finished runs are not sent again.
 
 ```
 python -m scripts.run_quantum_benchmarks ibm-plan
@@ -4736,23 +4776,23 @@ python -m scripts.run_quantum_benchmarks summary
 
 The first command sends nothing: it checks the key, the chip and the time. The second uses your IBM minutes. The third collects finished jobs and can be repeated. Jobs are stopped by IBM when the time limit is reached; missing cases stay in the pending list.
 
-**What to expect.** We repeated some cases with the published noise values of one IBM chip, simulated by Aer. **This is a simulation, not a hardware result.**
+**Was the noise predicted?** Before the hardware runs, we repeated some cases with published noise values of an IBM chip, simulated by Aer. **The column “simulated noise” is a simulation, not a hardware result.**
 
-<a id="tab-82"></a>
-**Table 82. Rehearsal with simulated chip noise (Tokyo sheet, 1,024 shots)**
+<a id="tab-85"></a>
+**Table 85. Rehearsal with simulated chip noise (Tokyo sheet, 1,024 shots)**
 
-| Goal | Qubits | Two-qubit gates on the chip | Best answer per shot, no noise | With simulated noise | Best answer still found |
+| Goal | Qubits | Two-qubit gates on the chip | Best answer per shot, no noise | With simulated noise | On the real IBM chip |
 |---|---|---|---|---|---|
-| KPI optimisation | 9 | 261 | 65.4% | 28.1% | yes |
-| Traffic routing | 9 | 1071 | 92.8% | 5.3% | yes |
-| Tower placement | 9 | 1071 | 42.9% | 2.4% | yes |
-| Spectrum allocation | 9 | 1097 | 90.5% | 4.6% | yes |
-| KPI optimisation | 12 | 733 | 55.6% | 5.9% | yes |
-| Traffic routing | 12 | 2278 | 86.9% | 0.3% | yes |
-| Tower placement | 12 | 2278 | 28.7% | 0.3% | yes |
-| Spectrum allocation | 12 | 2113 | 60.9% | 0.6% | yes |
+| KPI optimisation | 9 | 261 | 65.4% | 28.1% | 9.4% |
+| Traffic routing | 9 | 1071 | 92.8% | 5.3% | 0.9% |
+| Tower placement | 9 | 1071 | 42.9% | 2.4% | 0.4% |
+| Spectrum allocation | 9 | 1097 | 90.5% | 4.6% | 1.5% |
+| KPI optimisation | 12 | 733 | 55.6% | 5.9% | 0.4% |
+| Traffic routing | 12 | 2278 | 86.9% | 0.3% | 0.1% |
+| Tower placement | 12 | 2278 | 28.7% | 0.3% | 0.1% |
+| Spectrum allocation | 12 | 2113 | 60.9% | 0.6% | 0.0% |
 
-Noise grows with the number of two-qubit gates. Real answers will therefore spread out more than on Aer, most of all with 12 qubits. When “best answer still found” is yes at a very low share, luck plays a large part.
+Noise grows with the number of two-qubit gates. The simulation showed the right direction, but the real chip lost more of the signal than predicted.
 
 <a id="sec-xp-compare"></a>
 
@@ -4762,37 +4802,39 @@ Noise grows with the number of two-qubit gates. Real answers will therefore spre
 
 > **Important:** this is the smaller sister of the model that the dashboard normally uses (`openai/gpt-oss-120b`). The free daily limit of the larger model was used up. A stronger model, more thinking time or a second try can change this result.
 
-<a id="tab-83"></a>
-**Table 83. Best plans found, by method**
+<a id="tab-86"></a>
+**Table 86. Best plans found, by method**
 
-| Goal | Aer runs | IBM runs | AI plans | Simple rule |
-|---|---|---|---|---|
-| KPI optimisation | 54 of 54 | pending | 0 of 18 | 17 of 18 |
-| Traffic routing | 54 of 54 | pending | 8 of 18 | 16 of 18 |
-| Tower placement | 52 of 54 | pending | 4 of 18 | 17 of 18 |
-| Spectrum allocation | 54 of 54 | pending | 14 of 18 | 9 of 18 |
-| All | 214 of 216 | pending | 26 of 72 | 59 of 72 |
+| Goal | Aer runs | IBM runs | Guessing, same shots | AI plans | Simple rule |
+|---|---|---|---|---|---|
+| KPI optimisation | 54 of 54 | 32 of 54 | about 21 of 54 | 0 of 18 | 17 of 18 |
+| Traffic routing | 54 of 54 | 26 of 54 | about 24 of 54 | 8 of 18 | 16 of 18 |
+| Tower placement | 52 of 54 | 43 of 54 | about 30 of 54 | 4 of 18 | 17 of 18 |
+| Spectrum allocation | 54 of 54 | 35 of 54 | about 21 of 54 | 14 of 18 | 9 of 18 |
+| All | 214 of 216 | 136 of 216 | about 96 of 216 | 26 of 72 | 59 of 72 |
 
-<a id="tab-84"></a>
-**Table 84. Average distance from the best score**
+<a id="tab-87"></a>
+**Table 87. Average distance from the best score**
 
-| Goal | Aer | IBM | AI plan | Simple rule |
-|---|---|---|---|---|
-| KPI optimisation | 0.0% | pending | 32.719% | 0.103% |
-| Traffic routing | 0.0% | pending | 39.064% | 0.044% |
-| Tower placement | 0.007% | pending | 3.084% | 0.023% |
-| Spectrum allocation | 0.0% | pending | 5.839% | 7.959% |
-| All | 0.002% | pending | 20.177% | 2.033% |
+| Goal | Aer | IBM | Guessing, same shots | AI plan | Simple rule |
+|---|---|---|---|---|---|
+| KPI optimisation | 0.0% | 1.388% | 2.697% | 32.719% | 0.103% |
+| Traffic routing | 0.0% | 2.913% | 3.282% | 39.064% | 0.044% |
+| Tower placement | 0.007% | 0.079% | 0.122% | 3.084% | 0.023% |
+| Spectrum allocation | 0.0% | 2.433% | 5.382% | 5.839% | 7.959% |
+| All | 0.002% | 1.703% | 2.871% | 20.177% | 2.033% |
 
 - **Score:** Aer with 1,024 shots was better than the AI plan 46 times, equal 26 times and worse 0 times, in 72 problems.
+- **IBM hardware** with 1,024 shots: against the AI plan better 42, equal 23, worse 7. Against the simple rule better 13, equal 45, worse 14.
+- **Many tries against one:** quantum may keep the best of 256 to 1,024 answers, while the AI gave one. That alone is a large help, as the column on guessing shows.
 - **Simple rule:** a short classical rule without quantum or AI found 59 of 72 best plans in a few milliseconds.
 - **Exact check:** testing all 512 or 4,096 answers takes an ordinary computer only milliseconds.
-- **Conclusion:** this quantum method searches these small yes/no problems more reliably than the AI model that was tested. It is not better than ordinary computing here. A real advantage could only appear in much larger problems, and this project does not show that.
+- **Conclusion:** on a perfect simulator, this quantum method solves these small yes/no problems more reliably than the AI model that was tested. On today's real chip most of that strength is lost. In both cases ordinary computing is better: it is exact, faster and free. A real advantage could only appear in much larger problems, and this project does not show that.
 - **Use of the AI:** the AI explains causes, writes steps and reports. This test measures none of that.
 
 <a id="fig-xp-verdict"></a>
 
-![Figure 115. The comparison on the page](manual-images/xp-verdict.jpg)
+![Figure 116. The comparison on the page](manual-images/xp-verdict.jpg)
 
 <a id="sec-xp-forecast"></a>
 
@@ -4800,8 +4842,8 @@ Noise grows with the number of two-qubit gates. Real answers will therefore spre
 
 The forecast is a classical method. No quantum method predicts KPIs in this project, so quantum does not improve prediction. The test predicts the next window for the last 60 windows of a sheet, using only earlier windows. “Always the average” is the simple rule to beat.
 
-<a id="tab-85"></a>
-**Table 85. Forecast error on the all-locations sheet**
+<a id="tab-88"></a>
+**Table 88. Forecast error on the all-locations sheet**
 
 | KPI | MAE | RMSE | Always the average: MAE | Always the average: RMSE |
 |---|---|---|---|---|
@@ -4816,8 +4858,8 @@ The forecast is a classical method. No quantum method predicts KPIs in this proj
 | handovers (count) | 0.298 | 0.358 | 0.298 | 0.357 |
 | video quality (of 5) | 0.301 | 0.386 | 0.298 | 0.382 |
 
-<a id="tab-86"></a>
-**Table 86. Early warnings, one window ahead**
+<a id="tab-89"></a>
+**Table 89. Early warnings, one window ahead**
 
 | Sheet | Correct | False | Missed problems | Correctly quiet | Precision | Recall |
 |---|---|---|---|---|---|---|
@@ -4839,8 +4881,8 @@ Over all sheets and KPIs, the forecast is more than 1% better than the average i
 
 Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0.1, Windows-11-10.0.26300-SP0. Other programs were running, so the median is the fair number.
 
-<a id="tab-87"></a>
-**Table 87. Which algorithm does what in the code**
+<a id="tab-90"></a>
+**Table 90. Which algorithm does what in the code**
 
 | Algorithm | Job in this project | Where |
 |---|---|---|
@@ -4853,8 +4895,8 @@ Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0
 | SHA3-256 | Links audit records and fingerprints plans | `agents/audit_trail.py` |
 | scrypt | Stores approver codes as slow hashes | `agents/pq_crypto.py` |
 
-<a id="tab-88"></a>
-**Table 88. Times**
+<a id="tab-91"></a>
+**Table 91. Times**
 
 | Operation | Algorithm | Samples | Median (ms) | 95% are below (ms) |
 |---|---|---|---|---|
@@ -4870,8 +4912,8 @@ Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0
 | Check all 8 tower signatures | ML-DSA-65 + SHA3-256 | 100 | 0.8697 | 1.2661 |
 | Check one approver code | scrypt | 10 | 48.7504 | 51.6748 |
 
-<a id="tab-89"></a>
-**Table 89. Sizes in bytes**
+<a id="tab-92"></a>
+**Table 92. Sizes in bytes**
 
 | Item | Bytes |
 |---|---|
@@ -4883,8 +4925,8 @@ Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0
 | ML-DSA-65 public key / signature | 1,952 / 3,309 |
 | AES-GCM tag | 16 |
 
-<a id="tab-90"></a>
-**Table 90. Integrity tests**
+<a id="tab-93"></a>
+**Table 93. Integrity tests**
 
 | Test | Expected | Result |
 |---|---|---|
@@ -4897,7 +4939,7 @@ Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0
 
 <a id="fig-xp-pqc"></a>
 
-![Figure 116. Cryptography times and sizes on the page](manual-images/xp-pqc.jpg)
+![Figure 117. Cryptography times and sizes on the page](manual-images/xp-pqc.jpg)
 
 **Why this matters for 5G and 6G**
 
@@ -4913,8 +4955,8 @@ Measured on 2026-12-25 with throw-away keys: Python 3.13.15, `cryptography` 51.0
 
 All eight requested attacks were run, and the ninth attack of the lab as an extra. They ran on copies with throw-away keys. No network or real system was attacked.
 
-<a id="tab-91"></a>
-**Table 91. Attack results**
+<a id="tab-94"></a>
+**Table 94. Attack results**
 
 | Attack | Setup | Stopped | What happened | Defence | Limit |
 |---|---|---|---|---|---|
@@ -4936,7 +4978,7 @@ The page works on a phone. **Recording view** hides everything except the experi
 
 <a id="fig-mob-xp"></a>
 
-![Figure 117. The recording view on a phone](manual-images/mob-xp.jpg)
+![Figure 118. The recording view on a phone](manual-images/mob-xp.jpg)
 
 **Checklist for the video:**
 
@@ -4967,8 +5009,8 @@ Finished runs are skipped, and files are never overwritten: a repeated run gets 
 
 Aer is pinned to version 0.17.2, because Windows Smart App Control blocks 0.18 on this computer.
 
-<a id="tab-92"></a>
-**Table 92. Code and result files**
+<a id="tab-95"></a>
+**Table 95. Code and result files**
 
 | File | Content |
 |---|---|
@@ -4987,8 +5029,8 @@ Aer is pinned to version 0.17.2, because Windows Smart App Control blocks 0.18 o
 | `results/quantum_benchmarks/summary.csv` | All runs in one table |
 | `results/pqc` | Cryptography and full attack output |
 
-<a id="tab-93"></a>
-**Table 93. New API addresses**
+<a id="tab-96"></a>
+**Table 96. New API addresses**
 
 | Method and path | What it gives | Sign-in |
 |---|---|---|
@@ -5003,19 +5045,18 @@ Aer is pinned to version 0.17.2, because Windows Smart App Control blocks 0.18 o
 
 ## 13.12 Requirements and open work
 
-<a id="tab-94"></a>
-**Table 94. Requirements matrix**
+<a id="tab-97"></a>
+**Table 97. Requirements matrix**
 
 | Requirement | KPI optimisation | Traffic routing | Tower placement | Spectrum allocation |
 |---|---|---|---|---|
 | Defined as a 9- and 12-qubit problem | done | done | done | done |
 | Aer, 54 runs each | done | done | done | done |
 | AI plan, 18 problems each | 18 of 18 | 18 of 18 | 18 of 18 | 18 of 18 |
-| IBM hardware, 54 runs each | 0 of 54 | 0 of 54 | 0 of 54 | 0 of 54 |
+| IBM hardware, 54 runs each | 54 of 54 | 54 of 54 | 54 of 54 | 54 of 54 |
 | Exact and simple reference | done | done | done | done |
 | Shown on the page | done | done | done | done |
 
-- **IBM hardware:** 216 runs are pending. You need to add an IBM key to `.env` (Section 13.5).
 - **Phone video:** not recorded. This needs you and your phone.
 - **AI model:** repeat the test with the dashboard's usual larger model when its daily limit allows it.
 - **Assumed data:** links, capacities, districts, neighbour sites and small cells are not in the workbooks. Results for routing, placement and spectrum show how the method works; they are not a plan for a real network.

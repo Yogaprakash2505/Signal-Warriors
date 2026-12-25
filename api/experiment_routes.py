@@ -43,7 +43,9 @@ def _stamp() -> tuple:
 
 @lru_cache(maxsize=1)
 def _table(stamp: tuple) -> tuple[list[dict], dict, dict]:
-    return rows(), summarise(), latest()
+    newest = latest()
+    table = rows(newest=newest)
+    return table, summarise(table=table), newest
 
 
 def _pqc() -> dict | None:
@@ -66,6 +68,8 @@ def overview():
         "inventory": inventory, "summary": _table(_stamp())[1], "protocol": {k: protocol.get(k) for k in ("written_at", "meaning_of_256_512_1024", "ibm_rule", "equal_answer_tolerance_pct_of_range", "method")},
         "ibm": {**{k: status.get(k) for k in ("checked_at", "key_present", "circuits_waiting", "estimated_quantum_seconds", "window_seconds", "fits_window", "backend", "problem")},
                 "pending": len(status.get("pending_cases", []))},
+        "jobs": [{k: job.get(k) for k in ("job_id", "backend_name", "shots", "status", "submitted_at", "queue_seconds", "execution_seconds", "quantum_seconds")} | {"circuits": len(job["cases"])}
+                 for job in sorted(map(_json, (store.ROOT / "ibm_jobs").glob("*.json")), key=lambda j: j["submitted_at"])],
         "forecast": _json(store.ROOT / "forecast.json"), "pqc": _pqc(), "versions": versions(),
     }
 

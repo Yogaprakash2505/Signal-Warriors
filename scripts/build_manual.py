@@ -11,6 +11,7 @@ import html
 import re
 import struct
 import sys
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -193,12 +194,14 @@ def main() -> None:
     footer = ('<div style="width:100%;padding:0 16mm;font:7.5pt Segoe UI,Arial;color:#6b7890;display:flex;justify-content:space-between">'
               f'<span>{TITLE} · {version}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>')
     pages: dict[str, int] = {}
-    with sync_playwright() as p:
+    with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
+        document = Path(folder) / "manual.html"
         browser = p.chromium.launch()
         for attempt in range(4):
             page = browser.new_page()
-            page.set_content(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title><style>{CSS}</style></head>'
-                             f"<body>{convert(markdown, pages)}</body></html>", wait_until="load", timeout=120000)
+            document.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title><style>{CSS}</style></head>'
+                             f"<body>{convert(markdown, pages)}</body></html>", encoding="utf-8")
+            page.goto(document.as_uri(), wait_until="load", timeout=90000)  # a file loads more reliably than 30 MB of text
             pdf = page.pdf(prefer_css_page_size=True, print_background=True, outline=True, tagged=True, display_header_footer=True,
                            header_template="<span></span>", footer_template=footer)
             page.close()

@@ -6,6 +6,7 @@ const LABELS = {
   demo: { icon: Database, className: "label-demo", text: "Demo CSV data · 8 locations" },
   window: { icon: Info, className: "label-demo", text: "1 file = 15-minute window" },
   quantum: { icon: Atom, className: "label-quantum", text: "Quantum is simulated on a normal computer" },
+  experiments: { icon: Atom, className: "label-quantum", text: "Aer is a simulator · IBM is real hardware" },
   advisory: { icon: Lightbulb, className: "label-advisory", text: "Advisory only · no real equipment changed" },
   local: { icon: ShieldCheck, className: "label-safe", text: "Tower link simulated locally" },
   copy: { icon: ShieldCheck, className: "label-safe", text: "Runs on a copy · live data untouched" },

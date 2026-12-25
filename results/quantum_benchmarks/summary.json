@@ -1,9 +1,9 @@
 {
- "written_at": "2026-12-25T14:59:22+00:00",
+ "written_at": "2026-12-25T16:43:32+00:00",
  "planned_quantum_runs": 216,
  "problems": 72,
  "aer_done": 216,
- "ibm_done": 0,
+ "ibm_done": 216,
  "ai_done": 72,
  "all": {
   "aer": {
@@ -16,9 +16,24 @@
    "average_success_probability": 0.5963,
    "average_random_success_probability": 0.001099,
    "average_random_chance_to_find_best": 0.3817,
+   "guess_would_find": 96.2,
+   "guess_gap_pct": 2.871,
    "most_common_is_best": 209
   },
-  "ibm": null,
+  "ibm": {
+   "cases": 216,
+   "best_found": 136,
+   "feasible": 174,
+   "average_gap_pct": 1.703,
+   "worst_gap_pct": 17.78,
+   "median_runtime_ms": 32110.0,
+   "average_success_probability": 0.0092,
+   "average_random_success_probability": 0.001099,
+   "average_random_chance_to_find_best": 0.3817,
+   "guess_would_find": 96.2,
+   "guess_gap_pct": 2.871,
+   "most_common_is_best": 31
+  },
   "ai": {
    "cases": 72,
    "best_found": 26,
@@ -48,9 +63,24 @@
     "average_success_probability": 0.6079,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 20.9,
+    "guess_gap_pct": 2.697,
     "most_common_is_best": 54
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 54,
+    "best_found": 32,
+    "feasible": 54,
+    "average_gap_pct": 1.388,
+    "worst_gap_pct": 8.3,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0235,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 20.9,
+    "guess_gap_pct": 2.697,
+    "most_common_is_best": 14
+   },
    "ai": {
     "cases": 18,
     "best_found": 0,
@@ -79,9 +109,24 @@
     "average_success_probability": 0.6949,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 24.3,
+    "guess_gap_pct": 3.282,
     "most_common_is_best": 54
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 54,
+    "best_found": 26,
+    "feasible": 12,
+    "average_gap_pct": 2.913,
+    "worst_gap_pct": 17.78,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0017,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 24.3,
+    "guess_gap_pct": 3.282,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 18,
     "best_found": 8,
@@ -110,9 +155,24 @@
     "average_success_probability": 0.32,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 30.3,
+    "guess_gap_pct": 0.122,
     "most_common_is_best": 47
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 54,
+    "best_found": 43,
+    "feasible": 54,
+    "average_gap_pct": 0.079,
+    "worst_gap_pct": 0.79,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.002,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 30.3,
+    "guess_gap_pct": 0.122,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 18,
     "best_found": 4,
@@ -141,9 +201,24 @@
     "average_success_probability": 0.7625,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 20.6,
+    "guess_gap_pct": 5.382,
     "most_common_is_best": 54
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 54,
+    "best_found": 35,
+    "feasible": 54,
+    "average_gap_pct": 2.433,
+    "worst_gap_pct": 14.04,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0095,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "guess_would_find": 20.6,
+    "guess_gap_pct": 5.382,
+    "most_common_is_best": 17
+   },
    "ai": {
     "cases": 18,
     "best_found": 14,
@@ -174,9 +249,24 @@
     "average_success_probability": 0.5924,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.2272,
+    "guess_would_find": 20.7,
+    "guess_gap_pct": 4.266,
     "most_common_is_best": 69
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 72,
+    "best_found": 37,
+    "feasible": 58,
+    "average_gap_pct": 2.382,
+    "worst_gap_pct": 14.04,
+    "median_runtime_ms": 19620.0,
+    "average_success_probability": 0.0084,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.2272,
+    "guess_would_find": 20.7,
+    "guess_gap_pct": 4.266,
+    "most_common_is_best": 8
+   },
    "ai": {
     "cases": 72,
     "best_found": 26,
@@ -205,9 +295,24 @@
     "average_success_probability": 0.5988,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.375,
+    "guess_would_find": 31.7,
+    "guess_gap_pct": 2.771,
     "most_common_is_best": 70
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 72,
+    "best_found": 46,
+    "feasible": 58,
+    "average_gap_pct": 1.692,
+    "worst_gap_pct": 17.78,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0091,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.375,
+    "guess_would_find": 31.7,
+    "guess_gap_pct": 2.771,
+    "most_common_is_best": 10
+   },
    "ai": {
     "cases": 72,
     "best_found": 26,
@@ -236,9 +341,24 @@
     "average_success_probability": 0.5977,
     "average_random_success_probability": 0.001099,
     "average_random_chance_to_find_best": 0.5431,
+    "guess_would_find": 43.8,
+    "guess_gap_pct": 1.575,
     "most_common_is_best": 70
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 72,
+    "best_found": 53,
+    "feasible": 58,
+    "average_gap_pct": 1.035,
+    "worst_gap_pct": 9.74,
+    "median_runtime_ms": 37000.0,
+    "average_success_probability": 0.0101,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.5431,
+    "guess_would_find": 43.8,
+    "guess_gap_pct": 1.575,
+    "most_common_is_best": 13
+   },
    "ai": {
     "cases": 72,
     "best_found": 26,
@@ -269,9 +389,24 @@
     "average_success_probability": 0.6843,
     "average_random_success_probability": 0.001953,
     "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 71.7,
+    "guess_gap_pct": 1.779,
     "most_common_is_best": 106
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 108,
+    "best_found": 96,
+    "feasible": 87,
+    "average_gap_pct": 0.462,
+    "worst_gap_pct": 8.49,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0178,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 71.7,
+    "guess_gap_pct": 1.779,
+    "most_common_is_best": 29
+   },
    "ai": {
     "cases": 36,
     "best_found": 16,
@@ -300,9 +435,24 @@
     "average_success_probability": 0.5083,
     "average_random_success_probability": 0.000244,
     "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 24.5,
+    "guess_gap_pct": 3.962,
     "most_common_is_best": 103
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 108,
+    "best_found": 40,
+    "feasible": 87,
+    "average_gap_pct": 2.944,
+    "worst_gap_pct": 17.78,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0005,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 24.5,
+    "guess_gap_pct": 3.962,
+    "most_common_is_best": 2
+   },
    "ai": {
     "cases": 36,
     "best_found": 10,
@@ -333,9 +483,24 @@
     "average_success_probability": 0.6739,
     "average_random_success_probability": 0.001953,
     "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 17.0,
+    "guess_gap_pct": 1.332,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 26,
+    "feasible": 27,
+    "average_gap_pct": 0.123,
+    "worst_gap_pct": 3.31,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0462,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 17.0,
+    "guess_gap_pct": 1.332,
+    "most_common_is_best": 12
+   },
    "ai": {
     "cases": 9,
     "best_found": 0,
@@ -364,9 +529,24 @@
     "average_success_probability": 0.542,
     "average_random_success_probability": 0.000244,
     "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 3.9,
+    "guess_gap_pct": 4.061,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 6,
+    "feasible": 27,
+    "average_gap_pct": 2.653,
+    "worst_gap_pct": 8.3,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0009,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 3.9,
+    "guess_gap_pct": 4.061,
+    "most_common_is_best": 2
+   },
    "ai": {
     "cases": 9,
     "best_found": 0,
@@ -395,9 +575,24 @@
     "average_success_probability": 0.7712,
     "average_random_success_probability": 0.001953,
     "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 18.1,
+    "guess_gap_pct": 2.33,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 21,
+    "feasible": 6,
+    "average_gap_pct": 1.492,
+    "worst_gap_pct": 8.49,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0033,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 18.1,
+    "guess_gap_pct": 2.33,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 9,
     "best_found": 4,
@@ -426,9 +621,24 @@
     "average_success_probability": 0.6186,
     "average_random_success_probability": 0.000244,
     "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 6.2,
+    "guess_gap_pct": 4.235,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 5,
+    "feasible": 6,
+    "average_gap_pct": 4.333,
+    "worst_gap_pct": 17.78,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0001,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 6.2,
+    "guess_gap_pct": 4.235,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 9,
     "best_found": 4,
@@ -457,9 +667,24 @@
     "average_success_probability": 0.3932,
     "average_random_success_probability": 0.001953,
     "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 19.5,
+    "guess_gap_pct": 0.083,
     "most_common_is_best": 25
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 23,
+    "feasible": 27,
+    "average_gap_pct": 0.062,
+    "worst_gap_pct": 0.79,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0038,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 19.5,
+    "guess_gap_pct": 0.083,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 9,
     "best_found": 3,
@@ -488,9 +713,24 @@
     "average_success_probability": 0.2468,
     "average_random_success_probability": 0.000244,
     "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 10.8,
+    "guess_gap_pct": 0.162,
     "most_common_is_best": 22
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 20,
+    "feasible": 27,
+    "average_gap_pct": 0.096,
+    "worst_gap_pct": 0.57,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0003,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 10.8,
+    "guess_gap_pct": 0.162,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 9,
     "best_found": 1,
@@ -519,9 +759,24 @@
     "average_success_probability": 0.8991,
     "average_random_success_probability": 0.001953,
     "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 17.0,
+    "guess_gap_pct": 3.372,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 26,
+    "feasible": 27,
+    "average_gap_pct": 0.173,
+    "worst_gap_pct": 4.67,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0181,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "guess_would_find": 17.0,
+    "guess_gap_pct": 3.372,
+    "most_common_is_best": 17
+   },
    "ai": {
     "cases": 9,
     "best_found": 9,
@@ -550,9 +805,24 @@
     "average_success_probability": 0.6259,
     "average_random_success_probability": 0.000244,
     "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 3.6,
+    "guess_gap_pct": 7.391,
     "most_common_is_best": 27
    },
-   "ibm": null,
+   "ibm": {
+    "cases": 27,
+    "best_found": 9,
+    "feasible": 27,
+    "average_gap_pct": 4.692,
+    "worst_gap_pct": 14.04,
+    "median_runtime_ms": 32110.0,
+    "average_success_probability": 0.0008,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "guess_would_find": 3.6,
+    "guess_gap_pct": 7.391,
+    "most_common_is_best": 0
+   },
    "ai": {
     "cases": 9,
     "best_found": 5,
@@ -579,5 +849,42 @@
   "ai_better_than_aer": 0,
   "note": "Aer with 1024 shots against the AI plan, on objective score; equal means within 0.1% of the range."
  },
- "ibm_missing_cases": 216
+ "duels_1024_shots": {
+  "ibm_aer": {
+   "problems": 72,
+   "better": 1,
+   "equal": 52,
+   "worse": 19
+  },
+  "ibm_ai": {
+   "problems": 72,
+   "better": 42,
+   "equal": 23,
+   "worse": 7
+  },
+  "ibm_greedy": {
+   "problems": 72,
+   "better": 13,
+   "equal": 45,
+   "worse": 14
+  },
+  "ibm_guess": {
+   "problems": 72,
+   "better": 39,
+   "equal": 21,
+   "worse": 12
+  },
+  "aer_ai": {
+   "problems": 72,
+   "better": 46,
+   "equal": 26,
+   "worse": 0
+  }
+ },
+ "same_objective_aer_ibm": 136,
+ "distribution_distance": {
+  "9": 0.889,
+  "12": 0.977
+ },
+ "ibm_missing_cases": 0
 }

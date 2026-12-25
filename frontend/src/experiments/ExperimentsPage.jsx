@@ -137,7 +137,7 @@ function Answer({ ok, text }) {
 
 function Comparison({ data, aer, live, metric }) {
   const { reference: ref, runs } = data;
-  const quantum = (run) => run && { ...run.result, ms: (run.timing?.learning_ms || 0) + (run.timing?.execution_ms || 0), queue: run.timing?.queue_ms };
+  const quantum = (run) => run && { ...run.result, ms: (run.timing?.learning_ms || 0) + (run.timing?.execution_ms || 0), queue: run.timing?.queue_ms, wholeJob: Boolean(run.ibm) };
   const columns = [
     ["Qiskit Aer", live ? "live run, no noise" : "recorded, no noise", quantum(aer), "No Aer run yet"],
     ["IBM hardware", runs.ibm ? `recorded, job ${runs.ibm.ibm?.job_id}` : "not run", quantum(runs.ibm), "Pending"],
@@ -159,7 +159,7 @@ function Comparison({ data, aer, live, metric }) {
           {line("Rules kept", (p) => <Answer ok={p.feasible} text={p.feasible ? "Yes" : p.violations.slice(0, 2).join("; ")} />, ref.exact.feasible ? "" : "Even the best plan breaks a rule here")}
           {line(name, (p) => `${p.outcome[metric]}${unit}`, "From the full network model")}
           {line("Best answer per shot", (p) => (p.success_probability == null ? "—" : pct(p.success_probability)), `Random guess: ${pct(1 * ref.optimal_answers / ref.answers, 3)}`)}
-          {line("Time", (p, title) => (title === "Exact answer" ? "—" : <>{time(p.ms)}{p.queue > 0 && <small>+ {time(p.queue)} in the queue</small>}</>))}
+          {line("Time", (p, title) => (title === "Exact answer" ? "—" : <>{time(p.ms)}{p.wholeJob && <small>for the whole job with many circuits</small>}{p.queue > 0 && <small>+ {time(p.queue)} in the queue</small>}</>))}
         </tbody>
       </table>
     </TableScroll>
@@ -217,15 +217,17 @@ function Verdict({ summary, forecast }) {
       <SectionTitle eyebrow="Evidence" title="When is quantum better than AI?" />
       <TableScroll label="Best answers by goal and method">
         <table className="table">
-          <thead><tr><th>Goal</th><th>Qiskit Aer<small>runs with the best answer</small></th><th>IBM hardware</th><th>AI plan<small>problems with the best answer</small></th><th>Simple rule<small>problems with the best answer</small></th></tr></thead>
+          <thead><tr><th>Goal</th><th>Qiskit Aer<small>runs with the best answer</small></th><th>IBM hardware<small>runs with the best answer</small></th><th>Random guessing<small>expected, same shots</small></th><th>AI plan<small>problems with the best answer</small></th><th>Simple rule<small>problems with the best answer</small></th></tr></thead>
           <tbody>{Object.entries(goals).map(([id, row]) => (
-            <tr key={id}><td><b>{summary.titles[id]}</b></td>{["aer", "ibm", "ai", "greedy"].map((name) => <td key={name}>{row[name] ? <>{row[name].best_found} of {row[name].cases}<small>average {row[name].average_gap_pct}% short</small></> : <span className="muted">Pending</span>}</td>)}</tr>))}</tbody>
+            <tr key={id}><td><b>{summary.titles[id]}</b></td>{["aer", "ibm", "guess", "ai", "greedy"].map((name) => <td key={name}>{name === "guess" ? <>about {Math.round(row.aer.guess_would_find)} of {row.aer.cases}<small>average {row.aer.guess_gap_pct}% short</small></> : row[name] ? <>{row[name].best_found} of {row[name].cases}<small>average {row[name].average_gap_pct}% short</small></> : <span className="muted">Pending</span>}</td>)}</tr>))}</tbody>
         </table>
       </TableScroll>
       <ul className="xp-findings">
         <li><b>Score:</b> {aiReady ? `on ${problems} equal problems, simulated quantum (1,024 shots) was better than the AI plan ${duel.aer_better_than_ai} times, equal ${duel.equal} times and worse ${duel.ai_better_than_aer} times.` : `the AI has answered ${summary.ai_done} of ${problems} problems so far, so this comparison is not complete.`}</li>
         <li><b>Not a quantum advantage:</b> with 9 or 12 decisions an ordinary computer checks every answer in milliseconds, and the simple rule already finds {all.greedy.best_found} of {all.greedy.cases}. Aer itself is an ordinary computer.</li>
-        <li><b>Luck is part of it:</b> with this many shots, pure random guessing would find the best answer in about {pct(all.aer.average_random_chance_to_find_best, 0)} of the runs. The better sign is that one Aer shot is right {pct(all.aer.average_success_probability, 0)} of the time, against {pct(all.aer.average_random_success_probability, 2)} for a guess.</li>
+        <li><b>Luck is part of it:</b> with this many shots, pure random guessing would find the best answer in about {pct(all.aer.guess_would_find / all.aer.cases, 0)} of the runs. The better sign is that one Aer shot is right {pct(all.aer.average_success_probability, 0)} of the time, against {pct(all.aer.average_random_success_probability, 2)} for a guess.</li>
+        {all.ibm && <li><b>Real hardware:</b> IBM found the best answer in {all.ibm.best_found} of {all.ibm.cases} runs. Pure guessing would find about {Math.round(all.ibm.guess_would_find)}, so the chip helps a little, mostly with 9 qubits. One IBM shot is right {pct(all.ibm.average_success_probability, 1)} of the time, against {pct(all.aer.average_success_probability, 0)} on Aer. Noise in the chip causes this difference.</li>}
+        {all.ibm && <li><b>IBM against the AI plan</b> (1,024 shots): better {summary.duels_1024_shots.ibm_ai.better}, equal {summary.duels_1024_shots.ibm_ai.equal}, worse {summary.duels_1024_shots.ibm_ai.worse}. Many shots give quantum many tries, but the AI had only one.</li>}
         <li><b>Easy cases:</b> in {summary.simple_answers} of {problems} problems the best plan is simply “all” or “nothing”.</li>
         {forecast && <li><b>Prediction:</b> quantum is not used to predict KPIs here, so it does not improve the forecast.</li>}
       </ul>
@@ -255,7 +257,7 @@ function ExperimentsPage() {
   const sheet = sheets.find((s) => s.id === choice.dataset) || sheets[0];
   return (
     <div className={`page xp-page ${recording ? "xp-recording" : ""}`}>
-      <PageHeader eyebrow="Measured, not claimed" title="Quantum experiments" labels={["quantum", "advisory"]}>
+      <PageHeader eyebrow="Measured, not claimed" title="Quantum experiments" labels={["experiments", "advisory"]}>
         Four telecom goals, every workbook sheet, 9 and 12 qubits, and 256, 512 and 1,024 shots. Each answer is compared with an AI plan, a simple rule and the exact best answer.
       </PageHeader>
       <section className="xp-strip" aria-label="Progress of the experiment matrix">
@@ -288,7 +290,13 @@ function ExperimentsPage() {
       <section className="panel">
         <SectionTitle eyebrow="Hardware" title="IBM quantum computer" />
         {summary.ibm_done === 0 && <div className="info-box"><Cpu size={16} /><div><b>No hardware run has been made.</b> {info.ibm.problem} The {info.ibm.pending} prepared circuits need about {Math.round(info.ibm.estimated_quantum_seconds)} seconds of quantum time, which fits the {info.ibm.window_seconds / 60}-minute window. Nothing on this page is a made-up IBM result.</div></div>}
-        {summary.ibm_done > 0 && <p>{summary.ibm_done} of {summary.planned_quantum_runs} hardware runs are stored. Choose a case above to compare them.</p>}
+        {summary.ibm_done > 0 && <>
+          <p>{summary.ibm_done} of {summary.planned_quantum_runs} hardware runs are stored. Choose a case above to compare them.</p>
+          <TableScroll label="IBM jobs">
+            <table className="table"><thead><tr><th>Job</th><th>Chip</th><th>Shots</th><th>Circuits</th><th>Status</th><th>In the queue</th><th>Quantum time</th><th>Sent</th></tr></thead>
+              <tbody>{info.jobs.map((j) => <tr key={j.job_id}><td><code>{j.job_id}</code></td><td>{j.backend_name}</td><td>{j.shots.toLocaleString()}</td><td>{j.circuits}</td><td>{j.status}</td><td>{j.queue_seconds ?? "—"} s</td><td>{j.quantum_seconds ?? "—"} s</td><td>{new Date(j.submitted_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td></tr>)}</tbody></table>
+          </TableScroll>
+        </>}
         <p className="small muted">IBM measures the same final circuit as Aer. The learning rounds stay on Aer. Real chips are noisy, so their answers spread out more; the page shows that difference and does not correct it.</p>
       </section>
       {info.forecast && <Forecast data={info.forecast} sheets={sheets} dataset={choice.dataset} />}

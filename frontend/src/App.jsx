@@ -99,7 +99,7 @@ function Sidebar({ route, pending, status, error, open, onClose }) {
         <div className="who">
           {approver ? <><span>Signed in as</span><b>{approver.name}</b></> : <><span>Not signed in</span><a href="#/approvals" onClick={onClose}>Sign in to approve</a></>}
         </div>
-        <p className="demo-note">KPI data from 8 locations, replayed. Live feed and quantum results are simulated. Plans are advisory.</p>
+        <p className="demo-note">KPI data from 8 locations, replayed. The live feed is simulated. Quantum results are simulated, except the recorded IBM runs. Plans are advisory.</p>
       </div>
     </aside>
   );

@@ -1,0 +1,2401 @@
+{
+ "job_id": "dcn9oeu3bgfs73dukf0g",
+ "backend_name": "ibm_fez",
+ "backend_qubits": 156,
+ "shots": 1024,
+ "submitted_at": "2026-12-25T16:39:24+00:00",
+ "status": "completed",
+ "max_execution_seconds": 600,
+ "estimated_seconds": 41.7,
+ "cases": [
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "aer_run": "kpi_all-locations__5g-network-data_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 820,
+    "gates": {
+     "sx": 701,
+     "rz": 497,
+     "cz": 341,
+     "x": 44,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 341,
+    "physical_qubits": [
+     109,
+     107,
+     118,
+     108,
+     130,
+     129,
+     112,
+     110,
+     111
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "aer_run": "kpi_all-locations__5g-network-data_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1587,
+    "gates": {
+     "sx": 1579,
+     "rz": 963,
+     "cz": 809,
+     "x": 63,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 809,
+    "physical_qubits": [
+     129,
+     108,
+     127,
+     118,
+     109,
+     111,
+     110,
+     128,
+     133,
+     132,
+     130,
+     131
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "aer_run": "kpi_berlin__berlin_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 795,
+    "gates": {
+     "sx": 683,
+     "rz": 504,
+     "cz": 354,
+     "x": 51,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 354,
+    "physical_qubits": [
+     129,
+     108,
+     112,
+     111,
+     98,
+     91,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "aer_run": "kpi_berlin__berlin_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1565,
+    "gates": {
+     "sx": 1672,
+     "rz": 940,
+     "cz": 855,
+     "x": 60,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 855,
+    "physical_qubits": [
+     106,
+     130,
+     107,
+     129,
+     98,
+     111,
+     112,
+     91,
+     110,
+     108,
+     118,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "aer_run": "kpi_chennai__chennai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 679,
+    "gates": {
+     "sx": 682,
+     "rz": 510,
+     "cz": 334,
+     "x": 49,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 334,
+    "physical_qubits": [
+     118,
+     108,
+     129,
+     98,
+     91,
+     109,
+     112,
+     110,
+     111
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "aer_run": "kpi_chennai__chennai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1893,
+    "gates": {
+     "sx": 1808,
+     "rz": 1030,
+     "cz": 928,
+     "x": 70,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 928,
+    "physical_qubits": [
+     91,
+     98,
+     92,
+     130,
+     128,
+     108,
+     112,
+     129,
+     111,
+     110,
+     118,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "aer_run": "kpi_delhi__delhi_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 654,
+    "gates": {
+     "sx": 618,
+     "rz": 469,
+     "cz": 300,
+     "x": 33,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 300,
+    "physical_qubits": [
+     118,
+     130,
+     129,
+     109,
+     110,
+     91,
+     112,
+     98,
+     111
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "aer_run": "kpi_delhi__delhi_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1551,
+    "gates": {
+     "sx": 1516,
+     "rz": 951,
+     "cz": 764,
+     "x": 62,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 764,
+    "physical_qubits": [
+     131,
+     138,
+     132,
+     128,
+     130,
+     129,
+     112,
+     111,
+     110,
+     118,
+     108,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "aer_run": "kpi_kolkata__kolkata_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 451,
+    "gates": {
+     "sx": 537,
+     "rz": 431,
+     "cz": 270,
+     "x": 40,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 270,
+    "physical_qubits": [
+     130,
+     129,
+     118,
+     91,
+     98,
+     92,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "aer_run": "kpi_kolkata__kolkata_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1744,
+    "gates": {
+     "sx": 1762,
+     "rz": 1032,
+     "cz": 909,
+     "x": 59,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 909,
+    "physical_qubits": [
+     138,
+     132,
+     111,
+     131,
+     108,
+     109,
+     112,
+     110,
+     130,
+     118,
+     128,
+     129
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "aer_run": "kpi_mumbai__mumbai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 410,
+    "gates": {
+     "sx": 507,
+     "rz": 415,
+     "cz": 245,
+     "x": 43,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 245,
+    "physical_qubits": [
+     108,
+     107,
+     106,
+     103,
+     105,
+     104,
+     129,
+     109,
+     118
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "aer_run": "kpi_mumbai__mumbai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1378,
+    "gates": {
+     "sx": 1462,
+     "rz": 889,
+     "cz": 740,
+     "x": 67,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 740,
+    "physical_qubits": [
+     92,
+     91,
+     98,
+     112,
+     110,
+     113,
+     111,
+     114,
+     93,
+     99,
+     95,
+     94
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "aer_run": "kpi_new-york__new-york_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 562,
+    "gates": {
+     "sx": 584,
+     "rz": 455,
+     "cz": 294,
+     "x": 54,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 294,
+    "physical_qubits": [
+     91,
+     112,
+     98,
+     129,
+     118,
+     130,
+     109,
+     111,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "aer_run": "kpi_new-york__new-york_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 946,
+    "gates": {
+     "sx": 1220,
+     "rz": 809,
+     "cz": 625,
+     "x": 62,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 625,
+    "physical_qubits": [
+     132,
+     138,
+     131,
+     130,
+     98,
+     112,
+     91,
+     111,
+     110,
+     129,
+     109,
+     118
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "aer_run": "kpi_san-francisco__san-francisco_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 984,
+    "gates": {
+     "sx": 795,
+     "rz": 522,
+     "cz": 396,
+     "x": 33,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 396,
+    "physical_qubits": [
+     107,
+     98,
+     129,
+     118,
+     108,
+     109,
+     112,
+     110,
+     111
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "aer_run": "kpi_san-francisco__san-francisco_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1606,
+    "gates": {
+     "sx": 1693,
+     "rz": 947,
+     "cz": 883,
+     "x": 58,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 883,
+    "physical_qubits": [
+     112,
+     111,
+     98,
+     97,
+     130,
+     129,
+     118,
+     106,
+     107,
+     110,
+     108,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "aer_run": "kpi_tokyo__tokyo_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 485,
+    "gates": {
+     "sx": 527,
+     "rz": 411,
+     "cz": 261,
+     "x": 42,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 261,
+    "physical_qubits": [
+     109,
+     91,
+     110,
+     112,
+     98,
+     111,
+     8,
+     10,
+     9
+    ]
+   }
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "aer_run": "kpi_tokyo__tokyo_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1383,
+    "gates": {
+     "sx": 1441,
+     "rz": 919,
+     "cz": 733,
+     "x": 56,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 733,
+    "physical_qubits": [
+     128,
+     130,
+     129,
+     112,
+     118,
+     108,
+     109,
+     110,
+     92,
+     91,
+     111,
+     98
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "aer_run": "routing_all-locations__5g-network-data_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1467,
+    "gates": {
+     "sx": 1364,
+     "rz": 798,
+     "cz": 720,
+     "x": 41,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 720,
+    "physical_qubits": [
+     108,
+     112,
+     111,
+     110,
+     129,
+     109,
+     91,
+     98,
+     118
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "aer_run": "routing_all-locations__5g-network-data_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2129,
+    "gates": {
+     "sx": 2534,
+     "cz": 1349,
+     "rz": 1328,
+     "x": 60,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1349,
+    "physical_qubits": [
+     131,
+     107,
+     108,
+     109,
+     118,
+     130,
+     112,
+     110,
+     128,
+     98,
+     129,
+     111
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "aer_run": "routing_berlin__berlin_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2148,
+    "gates": {
+     "sx": 1987,
+     "rz": 1091,
+     "cz": 1071,
+     "x": 48,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "aer_run": "routing_berlin__berlin_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3614,
+    "gates": {
+     "sx": 4323,
+     "cz": 2278,
+     "rz": 2132,
+     "x": 70,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "aer_run": "routing_chennai__chennai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2158,
+    "gates": {
+     "sx": 1993,
+     "rz": 1099,
+     "cz": 1071,
+     "x": 50,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "aer_run": "routing_chennai__chennai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3631,
+    "gates": {
+     "sx": 4327,
+     "cz": 2278,
+     "rz": 2140,
+     "x": 71,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "aer_run": "routing_delhi__delhi_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2155,
+    "gates": {
+     "sx": 1991,
+     "rz": 1096,
+     "cz": 1071,
+     "x": 50,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "aer_run": "routing_delhi__delhi_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3625,
+    "gates": {
+     "sx": 4323,
+     "cz": 2278,
+     "rz": 2118,
+     "x": 77,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "aer_run": "routing_kolkata__kolkata_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2151,
+    "gates": {
+     "sx": 1987,
+     "rz": 1098,
+     "cz": 1071,
+     "x": 51,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "aer_run": "routing_kolkata__kolkata_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3617,
+    "gates": {
+     "sx": 4317,
+     "cz": 2278,
+     "rz": 2117,
+     "x": 80,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "aer_run": "routing_mumbai__mumbai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2161,
+    "gates": {
+     "sx": 1993,
+     "rz": 1098,
+     "cz": 1071,
+     "x": 52,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "aer_run": "routing_mumbai__mumbai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3626,
+    "gates": {
+     "sx": 4333,
+     "cz": 2278,
+     "rz": 2132,
+     "x": 73,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "aer_run": "routing_new-york__new-york_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2160,
+    "gates": {
+     "sx": 1989,
+     "rz": 1099,
+     "cz": 1071,
+     "x": 51,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "aer_run": "routing_new-york__new-york_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3624,
+    "gates": {
+     "sx": 4327,
+     "cz": 2278,
+     "rz": 2140,
+     "x": 75,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "aer_run": "routing_san-francisco__san-francisco_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2157,
+    "gates": {
+     "sx": 1985,
+     "rz": 1088,
+     "cz": 1071,
+     "x": 54,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "aer_run": "routing_san-francisco__san-francisco_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3615,
+    "gates": {
+     "sx": 4319,
+     "cz": 2278,
+     "rz": 2124,
+     "x": 82,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "aer_run": "routing_tokyo__tokyo_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2153,
+    "gates": {
+     "sx": 1988,
+     "rz": 1095,
+     "cz": 1071,
+     "x": 53,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "aer_run": "routing_tokyo__tokyo_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3622,
+    "gates": {
+     "sx": 4337,
+     "cz": 2278,
+     "rz": 2135,
+     "x": 80,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "aer_run": "placement_all-locations__5g-network-data_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2149,
+    "gates": {
+     "sx": 1986,
+     "rz": 1088,
+     "cz": 1071,
+     "x": 55,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "aer_run": "placement_all-locations__5g-network-data_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3615,
+    "gates": {
+     "sx": 4318,
+     "cz": 2278,
+     "rz": 2110,
+     "x": 76,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "aer_run": "placement_berlin__berlin_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2148,
+    "gates": {
+     "sx": 1986,
+     "rz": 1090,
+     "cz": 1071,
+     "x": 51,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "aer_run": "placement_berlin__berlin_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3608,
+    "gates": {
+     "sx": 4319,
+     "cz": 2278,
+     "rz": 2109,
+     "x": 83,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "aer_run": "placement_chennai__chennai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2156,
+    "gates": {
+     "sx": 1986,
+     "rz": 1093,
+     "cz": 1071,
+     "x": 46,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "aer_run": "placement_chennai__chennai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3610,
+    "gates": {
+     "sx": 4321,
+     "cz": 2278,
+     "rz": 2113,
+     "x": 76,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "aer_run": "placement_delhi__delhi_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2149,
+    "gates": {
+     "sx": 1986,
+     "rz": 1091,
+     "cz": 1071,
+     "x": 47,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "aer_run": "placement_delhi__delhi_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3618,
+    "gates": {
+     "sx": 4319,
+     "cz": 2278,
+     "rz": 2135,
+     "x": 77,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "aer_run": "placement_kolkata__kolkata_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2149,
+    "gates": {
+     "sx": 1985,
+     "rz": 1090,
+     "cz": 1071,
+     "x": 52,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "aer_run": "placement_kolkata__kolkata_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3616,
+    "gates": {
+     "sx": 4317,
+     "cz": 2278,
+     "rz": 2113,
+     "x": 82,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "aer_run": "placement_mumbai__mumbai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2151,
+    "gates": {
+     "sx": 1986,
+     "rz": 1094,
+     "cz": 1071,
+     "x": 48,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "aer_run": "placement_mumbai__mumbai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3607,
+    "gates": {
+     "sx": 4319,
+     "cz": 2278,
+     "rz": 2112,
+     "x": 73,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "aer_run": "placement_new-york__new-york_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2147,
+    "gates": {
+     "sx": 1986,
+     "rz": 1088,
+     "cz": 1071,
+     "x": 47,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "aer_run": "placement_new-york__new-york_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3612,
+    "gates": {
+     "sx": 4317,
+     "cz": 2278,
+     "rz": 2108,
+     "x": 74,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "aer_run": "placement_san-francisco__san-francisco_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2159,
+    "gates": {
+     "sx": 1986,
+     "rz": 1090,
+     "cz": 1071,
+     "x": 53,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "aer_run": "placement_san-francisco__san-francisco_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3619,
+    "gates": {
+     "sx": 4316,
+     "cz": 2278,
+     "rz": 2129,
+     "x": 81,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "aer_run": "placement_tokyo__tokyo_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2151,
+    "gates": {
+     "sx": 1985,
+     "rz": 1089,
+     "cz": 1071,
+     "x": 56,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1071,
+    "physical_qubits": [
+     91,
+     98,
+     108,
+     129,
+     118,
+     112,
+     111,
+     109,
+     110
+    ]
+   }
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "aer_run": "placement_tokyo__tokyo_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3620,
+    "gates": {
+     "sx": 4318,
+     "cz": 2278,
+     "rz": 2135,
+     "x": 78,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2278,
+    "physical_qubits": [
+     127,
+     132,
+     131,
+     128,
+     130,
+     129,
+     111,
+     107,
+     108,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "aer_run": "spectrum_all-locations__5g-network-data_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1847,
+    "gates": {
+     "sx": 1925,
+     "rz": 1040,
+     "cz": 1033,
+     "x": 45,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1033,
+    "physical_qubits": [
+     98,
+     112,
+     111,
+     107,
+     129,
+     118,
+     110,
+     108,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "aer_run": "spectrum_all-locations__5g-network-data_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3578,
+    "gates": {
+     "sx": 4120,
+     "cz": 2214,
+     "rz": 1820,
+     "x": 62,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2214,
+    "physical_qubits": [
+     110,
+     107,
+     91,
+     98,
+     112,
+     108,
+     111,
+     128,
+     130,
+     109,
+     129,
+     118
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "aer_run": "spectrum_berlin__berlin_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2053,
+    "gates": {
+     "sx": 2030,
+     "cz": 1097,
+     "rz": 1010,
+     "x": 56,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "aer_run": "spectrum_berlin__berlin_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3374,
+    "gates": {
+     "sx": 3973,
+     "cz": 2113,
+     "rz": 1775,
+     "x": 54,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2113,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "aer_run": "spectrum_chennai__chennai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2050,
+    "gates": {
+     "sx": 2036,
+     "cz": 1097,
+     "rz": 1010,
+     "x": 51,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "aer_run": "spectrum_chennai__chennai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3365,
+    "gates": {
+     "sx": 3970,
+     "cz": 2113,
+     "rz": 1791,
+     "x": 55,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2113,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "aer_run": "spectrum_delhi__delhi_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2046,
+    "gates": {
+     "sx": 2035,
+     "cz": 1097,
+     "rz": 1004,
+     "x": 49,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "aer_run": "spectrum_delhi__delhi_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3370,
+    "gates": {
+     "sx": 3972,
+     "cz": 2113,
+     "rz": 1793,
+     "x": 58,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2113,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "aer_run": "spectrum_kolkata__kolkata_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1861,
+    "gates": {
+     "sx": 1917,
+     "rz": 1046,
+     "cz": 1031,
+     "x": 46,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1031,
+    "physical_qubits": [
+     98,
+     112,
+     111,
+     107,
+     129,
+     118,
+     110,
+     108,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "aer_run": "spectrum_kolkata__kolkata_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3469,
+    "gates": {
+     "sx": 4095,
+     "cz": 2186,
+     "rz": 1737,
+     "x": 51,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2186,
+    "physical_qubits": [
+     128,
+     130,
+     129,
+     107,
+     112,
+     91,
+     98,
+     111,
+     108,
+     110,
+     118,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "aer_run": "spectrum_mumbai__mumbai_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 1847,
+    "gates": {
+     "sx": 1925,
+     "rz": 1040,
+     "cz": 1033,
+     "x": 45,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1033,
+    "physical_qubits": [
+     98,
+     112,
+     111,
+     107,
+     129,
+     118,
+     110,
+     108,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "aer_run": "spectrum_mumbai__mumbai_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3578,
+    "gates": {
+     "sx": 4120,
+     "cz": 2214,
+     "rz": 1820,
+     "x": 62,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2214,
+    "physical_qubits": [
+     110,
+     107,
+     91,
+     98,
+     112,
+     108,
+     111,
+     128,
+     130,
+     109,
+     129,
+     118
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "aer_run": "spectrum_new-york__new-york_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2063,
+    "gates": {
+     "sx": 2036,
+     "cz": 1097,
+     "rz": 1011,
+     "x": 54,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "aer_run": "spectrum_new-york__new-york_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3384,
+    "gates": {
+     "sx": 3979,
+     "cz": 2113,
+     "rz": 1803,
+     "x": 54,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2113,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "aer_run": "spectrum_san-francisco__san-francisco_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2069,
+    "gates": {
+     "sx": 2039,
+     "cz": 1097,
+     "rz": 1014,
+     "x": 54,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "aer_run": "spectrum_san-francisco__san-francisco_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3408,
+    "gates": {
+     "sx": 3990,
+     "cz": 2122,
+     "rz": 1802,
+     "x": 59,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2122,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "aer_run": "spectrum_tokyo__tokyo_q09_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 2059,
+    "gates": {
+     "sx": 2033,
+     "cz": 1097,
+     "rz": 1014,
+     "x": 52,
+     "measure": 9,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 1097,
+    "physical_qubits": [
+     107,
+     129,
+     98,
+     112,
+     108,
+     111,
+     118,
+     110,
+     109
+    ]
+   }
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "aer_run": "spectrum_tokyo__tokyo_q12_s1024_aer",
+   "transpiled": {
+    "optimization_level": 3,
+    "seed_transpiler": 2026,
+    "native_depth": 3370,
+    "gates": {
+     "sx": 3972,
+     "cz": 2113,
+     "rz": 1790,
+     "x": 57,
+     "measure": 12,
+     "barrier": 3
+    },
+    "native_two_qubit_gates": 2113,
+    "physical_qubits": [
+     138,
+     132,
+     131,
+     137,
+     129,
+     108,
+     110,
+     109,
+     130,
+     118,
+     127,
+     128
+    ]
+   }
+  }
+ ],
+ "calibration": {
+  "calibrated_at": "2026-12-25 21:44:11+05:30",
+  "qubits": [
+   8,
+   9,
+   10,
+   91,
+   92,
+   93,
+   94,
+   95,
+   97,
+   98,
+   99,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   118,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   137,
+   138
+  ],
+  "median_readout_error": 0.0078125,
+  "median_t1_us": 143.9,
+  "median_t2_us": 104.0
+ },
+ "timestamps": {
+  "created": "2026-12-25T16:39:23.609043Z",
+  "finished": "2026-12-25T16:40:01.601778Z",
+  "running": "2026-12-25T16:39:24.605474Z"
+ },
+ "queue_seconds": 1.0,
+ "execution_seconds": 37.0,
+ "quantum_seconds": 28.0
+}
