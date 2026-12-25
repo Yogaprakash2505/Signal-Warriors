@@ -1,0 +1,288 @@
+{
+ "goal": "kpi",
+ "dataset": "mumbai__mumbai",
+ "qubits": 9,
+ "problem_hash": "c67f0e3094985d97",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Load-balance to neighbours · Mumbai window 27",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · Mumbai window 27",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Apply QoS traffic shaping · Mumbai window 27",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Reroute backhaul traffic · Mumbai window 89",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Move to a cleaner sub-band · Mumbai window 89",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Apply QoS traffic shaping · Mumbai window 89",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 6,
+   "label": "Load-balance to neighbours · Mumbai window 314",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Activate an extra carrier · Mumbai window 314",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Activate standby small cell · Mumbai window 314",
+   "detail": "smallcell, effort 4.0, risk high"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "Mumbai window 27",
+    "bad_kpis": {
+     "download speed": 0.56,
+     "latency": 0.71,
+     "jitter": 0.56,
+     "handovers": 1.0
+    }
+   },
+   {
+    "name": "Mumbai window 89",
+    "bad_kpis": {
+     "upload speed": 0.54,
+     "latency": 0.66,
+     "internet ping": 1.0
+    }
+   },
+   {
+    "name": "Mumbai window 314",
+    "bad_kpis": {
+     "signal strength": 0.53,
+     "download speed": 0.78,
+     "latency": 0.58,
+     "congestion level": 0.69,
+     "handovers": 0.7
+    }
+   }
+  ],
+  "windows_checked": 416
+ },
+ "unit": "points",
+ "linear": [
+  -6.618,
+  -6.2219999999999995,
+  -4.098,
+  -10.106000000000002,
+  -1.245,
+  -1.174,
+  -9.228999999999997,
+  -7.375999999999998,
+  -7.068999999999999
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.6589999999999998,
+   1.6589999999999998,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   3.049,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   1.587,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.6639999999999997,
+   2.32
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   4.272499999999999
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 12,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110110101",
+  "decision": [
+   "Load-balance to neighbours · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 89",
+   "Move to a cleaner sub-band · Mumbai window 89",
+   "Load-balance to neighbours · Mumbai window 314",
+   "Activate standby small cell · Mumbai window 314"
+  ],
+  "objective": 34.71,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 10,
+   "bad_kpis": 12,
+   "actions": 6,
+   "effort": 12.5
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 0.932,
+  "bits": "110110101",
+  "decision": [
+   "Load-balance to neighbours · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 89",
+   "Move to a cleaner sub-band · Mumbai window 89",
+   "Load-balance to neighbours · Mumbai window 314",
+   "Activate standby small cell · Mumbai window 314"
+  ],
+  "objective": 34.71,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 10,
+   "bad_kpis": 12,
+   "actions": 6,
+   "effort": 12.5
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:20:01+00:00",
+  "runtime_ms": 421.3,
+  "raw_answer": "{\"chosen\":[3,6,8],\"reason\":\"Best total after accounting for penalties.\"}",
+  "bits": "000100101",
+  "decision": [
+   "Reroute backhaul traffic · Mumbai window 89",
+   "Load-balance to neighbours · Mumbai window 314",
+   "Activate standby small cell · Mumbai window 314"
+  ],
+  "objective": 24.084,
+  "gap_pct": 30.61,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 6,
+   "bad_kpis": 12,
+   "actions": 3,
+   "effort": 7.0
+  }
+ }
+}

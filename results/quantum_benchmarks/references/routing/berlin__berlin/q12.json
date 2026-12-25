@@ -1,0 +1,443 @@
+{
+ "goal": "routing",
+ "dataset": "berlin__berlin",
+ "qubits": 12,
+ "problem_hash": "c6471ee19b388449",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Berlin · AT&T · n260 · 5G NSA",
+   "detail": "41 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Berlin · T-Mobile · n260 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Berlin · T-Mobile · n41 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Berlin · AT&T · n41 · 4G",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Berlin · T-Mobile · n78 · 5G SA",
+   "detail": "38 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Berlin · Verizon · n41 · 4G",
+   "detail": "38 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Berlin · Verizon · n78 · 5G NSA",
+   "detail": "37 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Berlin · AT&T · n78 · 5G SA",
+   "detail": "37 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Berlin · Verizon · n260 · 4G",
+   "detail": "37 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 9,
+   "label": "Berlin · AT&T · n41 · 5G SA",
+   "detail": "37 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 10,
+   "label": "Berlin · Verizon · n78 · 5G SA",
+   "detail": "36 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 11,
+   "label": "Berlin · Verizon · n260 · 5G SA",
+   "detail": "36 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  }
+ ],
+ "context": {
+  "traffic_scale": 1.6,
+  "shortest_path_plan": {
+   "congested_links": 4,
+   "busiest_link_pct": 181.6,
+   "average_link_pct": 62.9,
+   "load_spread_pct": 60.9,
+   "average_delay_ms": 528.44
+  },
+  "paths": {
+   "Berlin": {
+    "main": "Berlin → Mumbai → Core",
+    "second": "Berlin → Mumbai → Chennai → Core"
+   }
+  }
+ },
+ "unit": "ms (negative cost)",
+ "linear": [
+  -0.2952658044878534,
+  -0.27889925471022936,
+  -0.2787973273442908,
+  -0.2772235425662729,
+  -0.27113853493726464,
+  -0.26923296749970715,
+  -0.2682044066592799,
+  -0.2675289857259463,
+  -0.26696702808439443,
+  -0.2661336558094575,
+  -0.2616966702744727,
+  -0.2613165074357394
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.01933617910583624,
+   0.019328873810389405,
+   0.019216101825512626,
+   0.018780488448657172,
+   0.018644208739063865,
+   0.018570676457798245,
+   0.01852240055641688,
+   0.018482240663707305,
+   0.018422694664975998,
+   0.01810587148722935,
+   0.01807874218226699
+  ],
+  [
+   0.0,
+   0.0,
+   0.018221207471268933,
+   0.018114898032160168,
+   0.017704248048368725,
+   0.017575778025387394,
+   0.017506459607464032,
+   0.017460950219614458,
+   0.01742309174196784,
+   0.01736695810440516,
+   0.01706829089233379,
+   0.01704271626759778
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0181080541421967,
+   0.017697559303816376,
+   0.017569137817387632,
+   0.017499845588274377,
+   0.01745435339407625,
+   0.017416509219532784,
+   0.017360396789510884,
+   0.01706184241525574,
+   0.017036277452727996
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01759430502683449,
+   0.017466632800091926,
+   0.017397744848138854,
+   0.017352518072665402,
+   0.017314894695397615,
+   0.017259109646586432,
+   0.01696229715184836,
+   0.016936881345013588
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.017070678461098963,
+   0.017003352142907383,
+   0.016959150621596676,
+   0.01692238013564728,
+   0.016867859688455684,
+   0.01657777569121933,
+   0.01655293604002431
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.016879968137295226,
+   0.0168360873621943,
+   0.016799583699504614,
+   0.016745458877311294,
+   0.01645747986062479,
+   0.016432820457161903
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01676968626528234,
+   0.016733326572102417,
+   0.016679415216820176,
+   0.01639257198199226,
+   0.01636800983458441
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.016689827003025716,
+   0.01663605579445686,
+   0.01634995823067372,
+   0.016325459934456686
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.016599985836149845,
+   0.01631450858329406,
+   0.01629006340378534
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.016261946573899257,
+   0.016237580151758458
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.015958335348750557
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 85.221551386713,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -85.221551,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 182%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 181.6,
+   "average_link_pct": 62.9,
+   "load_spread_pct": 60.9,
+   "average_delay_ms": 528.44,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 181.6,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 125.1,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "111111111111",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "Berlin · T-Mobile · n78 · 5G SA",
+   "Berlin · Verizon · n41 · 4G",
+   "Berlin · Verizon · n78 · 5G NSA",
+   "Berlin · AT&T · n78 · 5G SA",
+   "Berlin · Verizon · n260 · 4G",
+   "Berlin · AT&T · n41 · 5G SA",
+   "Berlin · Verizon · n78 · 5G SA",
+   "Berlin · Verizon · n260 · 5G SA"
+  ],
+  "objective": -83.10032,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 151%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 151.3,
+   "average_link_pct": 65.8,
+   "load_spread_pct": 54.1,
+   "average_delay_ms": 406.6,
+   "groups_moved": 12,
+   "links": {
+    "Chennai – Core": 70.6,
+    "Core – Mumbai": 151.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 45.5,
+    "Berlin – Mumbai": 125.1,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 26.529,
+  "bits": "111111111111",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "Berlin · T-Mobile · n78 · 5G SA",
+   "Berlin · Verizon · n41 · 4G",
+   "Berlin · Verizon · n78 · 5G NSA",
+   "Berlin · AT&T · n78 · 5G SA",
+   "Berlin · Verizon · n260 · 4G",
+   "Berlin · AT&T · n41 · 5G SA",
+   "Berlin · Verizon · n78 · 5G SA",
+   "Berlin · Verizon · n260 · 5G SA"
+  ],
+  "objective": -83.10032,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 151%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 151.3,
+   "average_link_pct": 65.8,
+   "load_spread_pct": 54.1,
+   "average_delay_ms": 406.6,
+   "groups_moved": 12,
+   "links": {
+    "Chennai – Core": 70.6,
+    "Core – Mumbai": 151.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 45.5,
+    "Berlin – Mumbai": 125.1,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:27:00+00:00",
+  "runtime_ms": 553.2,
+  "raw_answer": "{\"chosen\":[],\"reason\":\"No decisions yield a positive total score.\"}",
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -85.221551,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 182%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 181.6,
+   "average_link_pct": 62.9,
+   "load_spread_pct": 60.9,
+   "average_delay_ms": 528.44,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 181.6,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 125.1,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ }
+}

@@ -1,0 +1,377 @@
+{
+ "goal": "routing",
+ "dataset": "all-locations__5g-network-data",
+ "qubits": 9,
+ "problem_hash": "b13e731eed34ba0e",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Berlin · AT&T · n260 · 5G NSA",
+   "detail": "41 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "New York · T-Mobile · n78 · 4G",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "New York · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Berlin · T-Mobile · n260 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Berlin · T-Mobile · n41 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Berlin · AT&T · n41 · 4G",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "San Francisco · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Tokyo · Verizon · n260 · 4G",
+   "detail": "38 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Berlin · T-Mobile · n78 · 5G SA",
+   "detail": "38 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  }
+ ],
+ "context": {
+  "traffic_scale": 1.6,
+  "shortest_path_plan": {
+   "congested_links": 4,
+   "busiest_link_pct": 181.4,
+   "average_link_pct": 62.9,
+   "load_spread_pct": 60.8,
+   "average_delay_ms": 527.07
+  },
+  "paths": {
+   "Berlin": {
+    "main": "Berlin → Mumbai → Core",
+    "second": "Berlin → Mumbai → Chennai → Core"
+   },
+   "Tokyo": {
+    "main": "Tokyo → Core",
+    "second": "Tokyo → San Francisco → Core"
+   },
+   "San Francisco": {
+    "main": "San Francisco → Core",
+    "second": "San Francisco → Tokyo → Core"
+   },
+   "New York": {
+    "main": "New York → Berlin → Mumbai → Core",
+    "second": "New York → San Francisco → Tokyo → Core"
+   }
+  }
+ },
+ "unit": "ms (negative cost)",
+ "linear": [
+  -0.29540200063547906,
+  -0.7602078385206466,
+  -0.7512062265412757,
+  -0.27902684914921466,
+  -0.2789248686272821,
+  -0.27735026375389976,
+  -0.053829939452218444,
+  0.6431136259276868,
+  -0.2712620966515499
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.006031155113035024,
+   0.0059576382044190706,
+   0.01930837027554868,
+   0.019301075486403016,
+   0.019188465687497495,
+   0.0,
+   0.0,
+   0.018753478799381187
+  ],
+  [
+   0.0,
+   0.0,
+   0.04347332086719678,
+   0.005685531898239531,
+   0.005683383878712936,
+   0.005650224860391102,
+   0.01266625605389929,
+   0.004191354430770926,
+   0.005522138864918295
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.00561622797201608,
+   0.005614106135824567,
+   0.005581351310144782,
+   0.012511860424642762,
+   0.0041402638163050365,
+   0.005454826621958503
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.018195002166517177,
+   0.01808884561910092,
+   0.0,
+   0.0,
+   0.01767878622229382
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.018082011571856297,
+   0.0,
+   0.0,
+   0.017672107097333897
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.017569001318183425
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002725332734087167,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 85.17598187896363,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -85.175982,
+  "gap_pct": 80.52,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 181%",
+   "Berlin – Mumbai at 125%",
+   "Berlin – New York at 114%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 181.4,
+   "average_link_pct": 62.9,
+   "load_spread_pct": 60.8,
+   "average_delay_ms": 527.07,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.5,
+    "Core – Mumbai": 181.4,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 45.3,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 125.1,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "111111101",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "New York · T-Mobile · n78 · 4G",
+   "New York · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "San Francisco · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n78 · 5G SA"
+  ],
+  "objective": -82.518057,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 163%",
+   "Berlin – Mumbai at 120%",
+   "Berlin – New York at 104%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 163.2,
+   "average_link_pct": 64.3,
+   "load_spread_pct": 53.9,
+   "average_delay_ms": 425.29,
+   "groups_moved": 8,
+   "links": {
+    "Chennai – Core": 57.3,
+    "Core – Mumbai": 163.2,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 51.1,
+    "Core – San Francisco": 71.8,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 19.6,
+    "Berlin – Mumbai": 119.9,
+    "Berlin – New York": 104.2,
+    "New York – San Francisco": 7.9,
+    "San Francisco – Tokyo": 11.7
+   }
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 12.363,
+  "bits": "111111101",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "New York · T-Mobile · n78 · 4G",
+   "New York · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "San Francisco · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n78 · 5G SA"
+  ],
+  "objective": -82.518057,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 163%",
+   "Berlin – Mumbai at 120%",
+   "Berlin – New York at 104%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 163.2,
+   "average_link_pct": 64.3,
+   "load_spread_pct": 53.9,
+   "average_delay_ms": 425.29,
+   "groups_moved": 8,
+   "links": {
+    "Chennai – Core": 57.3,
+    "Core – Mumbai": 163.2,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 51.1,
+    "Core – San Francisco": 71.8,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 19.6,
+    "Berlin – Mumbai": 119.9,
+    "Berlin – New York": 104.2,
+    "New York – San Francisco": 7.9,
+    "San Francisco – Tokyo": 11.7
+   }
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:25:27+00:00",
+  "runtime_ms": 1700.7,
+  "raw_answer": "{\"chosen\":[0,1,2,3,4,5,6,8],\"reason\":\"All positive-alone decisions outweigh negative pair penalties.\"}",
+  "bits": "111111101",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "New York · T-Mobile · n78 · 4G",
+   "New York · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "San Francisco · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n78 · 5G SA"
+  ],
+  "objective": -82.518057,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 163%",
+   "Berlin – Mumbai at 120%",
+   "Berlin – New York at 104%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 163.2,
+   "average_link_pct": 64.3,
+   "load_spread_pct": 53.9,
+   "average_delay_ms": 425.29,
+   "groups_moved": 8,
+   "links": {
+    "Chennai – Core": 57.3,
+    "Core – Mumbai": 163.2,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 51.1,
+    "Core – San Francisco": 71.8,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 19.6,
+    "Berlin – Mumbai": 119.9,
+    "Berlin – New York": 104.2,
+    "New York – San Francisco": 7.9,
+    "San Francisco – Tokyo": 11.7
+   }
+  }
+ }
+}

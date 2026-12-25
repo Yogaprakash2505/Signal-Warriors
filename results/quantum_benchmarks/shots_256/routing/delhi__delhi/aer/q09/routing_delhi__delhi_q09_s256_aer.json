@@ -1,0 +1,204 @@
+{
+ "run_id": "routing_delhi__delhi_q09_s256_aer",
+ "config_hash": "624dc4f3b9a2cc9d",
+ "goal": "routing",
+ "dataset": "delhi__delhi",
+ "qubits": 9,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "a035ea46fc010c80",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi · Jio · n28 · 4G",
+   "detail": "29 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi · Jio · n258 · 5G SA",
+   "detail": "27 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi · Vi · n28 · 4G",
+   "detail": "27 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Delhi · BSNL · n78 · 5G NSA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Delhi · Jio · n258 · 4G",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Delhi · Airtel · n78 · 5G SA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Delhi · Vi · n258 · 5G NSA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Delhi · Vi · n78 · 5G NSA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Delhi · Airtel · n78 · 5G NSA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:38+00:00",
+ "seed": 123835114,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.0625
+  },
+  {
+   "round": 2,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.625
+  },
+  {
+   "round": 3,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.7305
+  },
+  {
+   "round": 4,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.832
+  },
+  {
+   "round": 5,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.7617
+  },
+  {
+   "round": 6,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.7617
+  },
+  {
+   "round": 7,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.7695
+  },
+  {
+   "round": 8,
+   "best_objective": -82.970414,
+   "best_answer_share": 0.7383
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 77.8,
+  "execution_ms": 6.2,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111111",
+  "decision": [
+   "Delhi · Jio · n28 · 4G",
+   "Delhi · Jio · n258 · 5G SA",
+   "Delhi · Vi · n28 · 4G",
+   "Delhi · BSNL · n78 · 5G NSA",
+   "Delhi · Jio · n258 · 4G",
+   "Delhi · Airtel · n78 · 5G SA",
+   "Delhi · Vi · n258 · 5G NSA",
+   "Delhi · Vi · n78 · 5G NSA",
+   "Delhi · Airtel · n78 · 5G NSA"
+  ],
+  "objective": -82.970414,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 124%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 63.6,
+   "load_spread_pct": 54.5,
+   "average_delay_ms": 459.98,
+   "groups_moved": 9,
+   "links": {
+    "Chennai – Core": 59.8,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 124.3,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 23.7,
+    "Delhi – Kolkata": 61.9,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 23.7,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "111111111",
+  "exact_objective": -82.970414,
+  "success_probability": 0.777344,
+  "optimal_shots": 199,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.3938,
+  "average_objective": -82.994121,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111111",
+  "most_common_is_best": true,
+  "distinct_answers": 12
+ },
+ "counts": {
+  "111111111": 199,
+  "111111110": 12,
+  "111111101": 10,
+  "111101111": 8,
+  "110111111": 6,
+  "101111111": 6,
+  "111111011": 4,
+  "111011111": 4,
+  "011111111": 3,
+  "111110111": 2,
+  "111110110": 1,
+  "111011110": 1
+ }
+}

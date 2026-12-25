@@ -1,0 +1,189 @@
+{
+ "run_id": "kpi_berlin__berlin_q09_s256_aer",
+ "config_hash": "f36903a621e05e00",
+ "goal": "kpi",
+ "dataset": "berlin__berlin",
+ "qubits": 9,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "7c5b54119d515f0b",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reroute backhaul traffic · Berlin window 352",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Berlin window 352",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Activate an extra carrier · Berlin window 352",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · Berlin window 252",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · Berlin window 252",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate standby small cell · Berlin window 252",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 6,
+   "label": "Apply QoS traffic shaping · Berlin window 156",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Reroute backhaul traffic · Berlin window 156",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Load-balance to neighbours · Berlin window 156",
+   "detail": "loadbalance, effort 1.5, risk low"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:28+00:00",
+ "seed": 45523814,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 28.172,
+   "best_answer_share": 0.0469
+  },
+  {
+   "round": 2,
+   "best_objective": 28.172,
+   "best_answer_share": 0.3789
+  },
+  {
+   "round": 3,
+   "best_objective": 28.172,
+   "best_answer_share": 0.707
+  },
+  {
+   "round": 4,
+   "best_objective": 28.172,
+   "best_answer_share": 0.7305
+  },
+  {
+   "round": 5,
+   "best_objective": 28.172,
+   "best_answer_share": 0.6836
+  },
+  {
+   "round": 6,
+   "best_objective": 28.172,
+   "best_answer_share": 0.6992
+  },
+  {
+   "round": 7,
+   "best_objective": 28.172,
+   "best_answer_share": 0.6875
+  },
+  {
+   "round": 8,
+   "best_objective": 28.172,
+   "best_answer_share": 0.6992
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 105,
+  "two_qubit_gates": 96,
+  "native_depth": 524,
+  "native_two_qubit_gates": 192
+ },
+ "timing": {
+  "learning_ms": 56.7,
+  "execution_ms": 5.8,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110110101",
+  "decision": [
+   "Reroute backhaul traffic · Berlin window 352",
+   "Apply QoS traffic shaping · Berlin window 352",
+   "Activate an extra carrier · Berlin window 252",
+   "Load-balance to neighbours · Berlin window 252",
+   "Apply QoS traffic shaping · Berlin window 156",
+   "Load-balance to neighbours · Berlin window 156"
+  ],
+  "objective": 28.172,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 7,
+   "bad_kpis": 8,
+   "actions": 6,
+   "effort": 9.1
+  },
+  "exact_bits": "110110101",
+  "exact_objective": 28.172,
+  "success_probability": 0.699219,
+  "optimal_shots": 179,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.3938,
+  "average_objective": 27.424498,
+  "feasible_share": 1.0,
+  "most_common_bits": "110110101",
+  "most_common_is_best": true,
+  "distinct_answers": 19
+ },
+ "counts": {
+  "110110101": 179,
+  "110110111": 18,
+  "110110100": 14,
+  "110100101": 13,
+  "110111101": 9,
+  "110011101": 5,
+  "111110101": 3,
+  "110110110": 2,
+  "110110001": 2,
+  "111100101": 2,
+  "110100100": 1,
+  "100110100": 1,
+  "110011100": 1,
+  "110000101": 1,
+  "100110101": 1,
+  "010110101": 1,
+  "101110101": 1,
+  "110110011": 1,
+  "110111111": 1
+ }
+}

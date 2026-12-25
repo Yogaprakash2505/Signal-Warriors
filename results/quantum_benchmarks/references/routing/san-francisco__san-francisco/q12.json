@@ -1,0 +1,421 @@
+{
+ "goal": "routing",
+ "dataset": "san-francisco__san-francisco",
+ "qubits": 12,
+ "problem_hash": "f64474e2d435ef09",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "San Francisco · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "San Francisco · T-Mobile · n260 · 5G NSA",
+   "detail": "38 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "San Francisco · T-Mobile · n78 · 5G SA",
+   "detail": "37 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "San Francisco · T-Mobile · n41 · 4G",
+   "detail": "35 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "San Francisco · AT&T · n260 · 4G",
+   "detail": "35 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "San Francisco · Verizon · n78 · 4G",
+   "detail": "35 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "San Francisco · Verizon · n41 · 4G",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "San Francisco · Verizon · n260 · 5G NSA",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "San Francisco · Verizon · n78 · 5G SA",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 9,
+   "label": "San Francisco · AT&T · n41 · 5G SA",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 10,
+   "label": "San Francisco · T-Mobile · n78 · 4G",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 11,
+   "label": "San Francisco · AT&T · n78 · 4G",
+   "detail": "34 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  }
+ ],
+ "context": {
+  "traffic_scale": 1.6,
+  "shortest_path_plan": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.0
+  },
+  "paths": {
+   "San Francisco": {
+    "main": "San Francisco → Core",
+    "second": "San Francisco → Tokyo → Core"
+   }
+  }
+ },
+ "unit": "ms (negative cost)",
+ "linear": [
+  -0.056498310295122804,
+  -0.05542378893863406,
+  -0.05424587116449177,
+  -0.052464715981728874,
+  -0.052461380534086756,
+  -0.05182396296798133,
+  -0.0514603613908051,
+  -0.05101433636121749,
+  -0.050725451456154494,
+  -0.05071902805611266,
+  -0.050414313601371864,
+  -0.05026533292278274
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.01893559736016301,
+   0.01845496910775089,
+   0.017737255451555745,
+   0.017735921411302594,
+   0.017481651613999994,
+   0.017337201505381886,
+   0.017160587801263772,
+   0.017046535984879638,
+   0.017044003033450703,
+   0.016923994037315426,
+   0.016865425645080652
+  ],
+  [
+   0.0,
+   0.0,
+   0.018033322441392347,
+   0.017332006621940673,
+   0.017330703060937973,
+   0.01708224264818445,
+   0.016941092838060386,
+   0.01676851428453721,
+   0.016657068247002648,
+   0.01665459316673675,
+   0.016537326055069447,
+   0.016480095793892795
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.016892081126322355,
+   0.016890810652643744,
+   0.016648656726646567,
+   0.01651108961767937,
+   0.016342891497844445,
+   0.01623427421259267,
+   0.016231861955457203,
+   0.016117571348088867,
+   0.016061793720272086
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01623392711093587,
+   0.01600119054990824,
+   0.01586897342511997,
+   0.015707316529323247,
+   0.015602923369751059,
+   0.015600604925283512,
+   0.01549075907906347,
+   0.0154371506429132
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.015999987081178245,
+   0.015867779900598483,
+   0.015706135163210757,
+   0.015601749855173286,
+   0.015599431585078727,
+   0.015489594000496508,
+   0.01543598959630101
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0156402925834526,
+   0.015480965254541004,
+   0.015378076459174096,
+   0.015375791424796666,
+   0.015267528519066494,
+   0.01521469261066398
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01535304672819646,
+   0.01525100809836279,
+   0.015248741945122641,
+   0.015141373610960265,
+   0.015088974283315463
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.015095646402246437,
+   0.015093403334261294,
+   0.014987128759042397,
+   0.01493526322223724
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.014993090333003603,
+   0.014887522074402734,
+   0.014836001243661778
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01488530993169262,
+   0.014833796756451995
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.014729350104211746
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 84.5115731027305,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -84.511573,
+  "gap_pct": 20.57,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.0,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "000000001111",
+  "decision": [
+   "San Francisco · Verizon · n78 · 5G SA",
+   "San Francisco · AT&T · n41 · 5G SA",
+   "San Francisco · T-Mobile · n78 · 4G",
+   "San Francisco · AT&T · n78 · 4G"
+  ],
+  "objective": -84.398614,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 63.1,
+   "load_spread_pct": 58.9,
+   "average_delay_ms": 507.73,
+   "groups_moved": 4,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 51.0,
+    "Core – San Francisco": 63.7,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 13.5
+   }
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 8.432,
+  "bits": "111000000001",
+  "decision": [
+   "San Francisco · T-Mobile · n41 · 5G NSA",
+   "San Francisco · T-Mobile · n260 · 5G NSA",
+   "San Francisco · T-Mobile · n78 · 5G SA",
+   "San Francisco · AT&T · n78 · 4G"
+  ],
+  "objective": -84.399971,
+  "gap_pct": 0.25,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 63.1,
+   "load_spread_pct": 58.8,
+   "average_delay_ms": 507.72,
+   "groups_moved": 4,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 51.6,
+    "Core – San Francisco": 62.8,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 14.6
+   }
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:33:11+00:00",
+  "runtime_ms": 505.5,
+  "raw_answer": "{\"chosen\":[0],\"reason\":\"Choosing the highest-alone decision alone gives the maximum score.\"}",
+  "bits": "100000000000",
+  "decision": [
+   "San Francisco · T-Mobile · n41 · 5G NSA"
+  ],
+  "objective": -84.455075,
+  "gap_pct": 10.28,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.6,
+   "load_spread_pct": 59.7,
+   "average_delay_ms": 507.88,
+   "groups_moved": 1,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 46.2,
+    "Core – San Francisco": 71.8,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 3.9
+   }
+  }
+ }
+}

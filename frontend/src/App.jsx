@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, Database, LayoutDashboard, Menu, RadioTower, Share2, ShieldCheck, Sparkles, Swords, UserCheck, X } from "lucide-react";
+import { BookOpen, Database, FlaskConical, LayoutDashboard, Menu, RadioTower, Share2, ShieldCheck, Sparkles, Swords, UserCheck, X } from "lucide-react";
 import { AssistantLauncher, ProjectAssistant } from "./ProjectAssistant.jsx";
 import { NetworkPlanning } from "./network/NetworkPlanning.jsx";
 import { OperationsDashboard } from "./ops/OperationsDashboard.jsx";
@@ -9,15 +9,16 @@ import { TowerDataPage } from "./data/TowerDataPage.jsx";
 import { PlanningIntro } from "./network/PlanningIntro.jsx";
 import { SecurityPage } from "./security/SecurityPage.jsx";
 import { AttackLab } from "./security/AttackLab.jsx";
+import { ExperimentsPage } from "./experiments/ExperimentsPage.jsx";
 import { useApprover, usePolling } from "./api.js";
 import { Home } from "./home/Home.jsx";
 import { useLearnedKpis } from "./kpi.js";
 import { ThemeSwitch } from "./theme.jsx";
 
-// Hash routes: #/home (default), #/ops[/INC-0001], #/approvals[/INC-0001], #/data, #/planning, #/security, #/lab[/attack], #/help[/topic]
+// Hash routes: #/home (default), #/ops[/INC-0001], #/approvals[/INC-0001], #/data, #/planning, #/experiments, #/security, #/lab[/attack], #/help[/topic]
 function parseHash() {
   const [, page = "home", id = null] = window.location.hash.replace(/^#/, "").split("/");
-  return { page: ["home", "ops", "approvals", "data", "planning", "security", "lab", "help"].includes(page) ? page : "home", id };
+  return { page: ["home", "ops", "approvals", "data", "planning", "experiments", "security", "lab", "help"].includes(page) ? page : "home", id };
 }
 
 function useRoute() {
@@ -42,6 +43,7 @@ const SECTIONS = [
   { id: "approvals", label: "Human approval", icon: UserCheck },
   { id: "data", label: "Location data", icon: Database },
   { id: "planning", label: "Network planning", icon: Share2 },
+  { id: "experiments", label: "Quantum experiments", icon: FlaskConical },
   { id: "security", label: "Quantum security", icon: ShieldCheck },
   { id: "lab", label: "Attack lab", icon: Swords },
   { id: "help", label: "Key concepts", icon: BookOpen },
@@ -138,6 +140,7 @@ function App() {
         {route.page === "approvals" && <ApprovalsPage incidentId={route.id} onChange={reload} />}
         {route.page === "data" && <TowerDataPage />}
         {route.page === "planning" && <div className="page"><PlanningIntro /><NetworkPlanning /></div>}
+        {route.page === "experiments" && <ExperimentsPage />}
         {route.page === "security" && <SecurityPage />}
         {route.page === "lab" && <AttackLab attackId={route.id} />}
         {route.page === "help" && <HelpPage topicId={route.id} />}

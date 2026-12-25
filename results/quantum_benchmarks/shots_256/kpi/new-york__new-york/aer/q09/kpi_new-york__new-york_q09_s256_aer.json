@@ -1,0 +1,195 @@
+{
+ "run_id": "kpi_new-york__new-york_q09_s256_aer",
+ "config_hash": "c16fb1174b169e53",
+ "goal": "kpi",
+ "dataset": "new-york__new-york",
+ "qubits": 9,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "305d5e8406783f91",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Move to a cleaner sub-band · New York window 58",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · New York window 58",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Reduce neighbour transmit power · New York window 58",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · New York window 69",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · New York window 69",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate standby small cell · New York window 69",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 6,
+   "label": "Reroute backhaul traffic · New York window 293",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Load-balance to neighbours · New York window 293",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 8,
+   "label": "Reduce neighbour transmit power · New York window 293",
+   "detail": "power, effort 1.5, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:32+00:00",
+ "seed": 611071318,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 32.478,
+   "best_answer_share": 0.0352
+  },
+  {
+   "round": 2,
+   "best_objective": 32.478,
+   "best_answer_share": 0.5391
+  },
+  {
+   "round": 3,
+   "best_objective": 32.478,
+   "best_answer_share": 0.6953
+  },
+  {
+   "round": 4,
+   "best_objective": 32.478,
+   "best_answer_share": 0.6953
+  },
+  {
+   "round": 5,
+   "best_objective": 32.478,
+   "best_answer_share": 0.6797
+  },
+  {
+   "round": 6,
+   "best_objective": 32.478,
+   "best_answer_share": 0.7656
+  },
+  {
+   "round": 7,
+   "best_objective": 32.478,
+   "best_answer_share": 0.6836
+  },
+  {
+   "round": 8,
+   "best_objective": 32.478,
+   "best_answer_share": 0.6445
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 77,
+  "two_qubit_gates": 84,
+  "native_depth": 352,
+  "native_two_qubit_gates": 168
+ },
+ "timing": {
+  "learning_ms": 43.0,
+  "execution_ms": 4.0,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110110111",
+  "decision": [
+   "Move to a cleaner sub-band · New York window 58",
+   "Reroute backhaul traffic · New York window 58",
+   "Activate an extra carrier · New York window 69",
+   "Load-balance to neighbours · New York window 69",
+   "Reroute backhaul traffic · New York window 293",
+   "Load-balance to neighbours · New York window 293",
+   "Reduce neighbour transmit power · New York window 293"
+  ],
+  "objective": 32.478,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 13.0
+  },
+  "exact_bits": "110110111",
+  "exact_objective": 32.478,
+  "success_probability": 0.667969,
+  "optimal_shots": 171,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.3938,
+  "average_objective": 31.620418,
+  "feasible_share": 1.0,
+  "most_common_bits": "110110111",
+  "most_common_is_best": true,
+  "distinct_answers": 24
+ },
+ "counts": {
+  "110110111": 171,
+  "110110110": 22,
+  "111110111": 15,
+  "110110101": 12,
+  "100110111": 5,
+  "110100111": 4,
+  "110111111": 4,
+  "111110110": 2,
+  "111110101": 2,
+  "110110011": 2,
+  "111100111": 2,
+  "011110111": 2,
+  "110101111": 2,
+  "110110100": 1,
+  "110011110": 1,
+  "110111110": 1,
+  "110000101": 1,
+  "111110011": 1,
+  "110000111": 1,
+  "110010111": 1,
+  "010110111": 1,
+  "101110111": 1,
+  "110011111": 1,
+  "111011111": 1
+ }
+}

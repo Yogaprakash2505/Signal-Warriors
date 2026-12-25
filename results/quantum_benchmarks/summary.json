@@ -1,0 +1,583 @@
+{
+ "written_at": "2026-12-25T14:59:22+00:00",
+ "planned_quantum_runs": 216,
+ "problems": 72,
+ "aer_done": 216,
+ "ibm_done": 0,
+ "ai_done": 72,
+ "all": {
+  "aer": {
+   "cases": 216,
+   "best_found": 214,
+   "feasible": 174,
+   "average_gap_pct": 0.002,
+   "worst_gap_pct": 0.16,
+   "median_runtime_ms": 120.6,
+   "average_success_probability": 0.5963,
+   "average_random_success_probability": 0.001099,
+   "average_random_chance_to_find_best": 0.3817,
+   "most_common_is_best": 209
+  },
+  "ibm": null,
+  "ai": {
+   "cases": 72,
+   "best_found": 26,
+   "feasible": 46,
+   "average_gap_pct": 20.177,
+   "worst_gap_pct": 100.0,
+   "median_runtime_ms": 653.95
+  },
+  "greedy": {
+   "cases": 72,
+   "best_found": 59,
+   "feasible": 58,
+   "average_gap_pct": 2.033,
+   "worst_gap_pct": 20.26,
+   "median_runtime_ms": 7.02
+  }
+ },
+ "by_goal": {
+  "kpi": {
+   "aer": {
+    "cases": 54,
+    "best_found": 54,
+    "feasible": 54,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 109.35,
+    "average_success_probability": 0.6079,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "most_common_is_best": 54
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 18,
+    "best_found": 0,
+    "feasible": 17,
+    "average_gap_pct": 32.719,
+    "worst_gap_pct": 74.96,
+    "median_runtime_ms": 690.15
+   },
+   "greedy": {
+    "cases": 18,
+    "best_found": 17,
+    "feasible": 18,
+    "average_gap_pct": 0.103,
+    "worst_gap_pct": 1.84,
+    "median_runtime_ms": 5.99
+   }
+  },
+  "routing": {
+   "aer": {
+    "cases": 54,
+    "best_found": 54,
+    "feasible": 12,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 136.95,
+    "average_success_probability": 0.6949,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "most_common_is_best": 54
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 18,
+    "best_found": 8,
+    "feasible": 4,
+    "average_gap_pct": 39.064,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 569.25
+   },
+   "greedy": {
+    "cases": 18,
+    "best_found": 16,
+    "feasible": 4,
+    "average_gap_pct": 0.044,
+    "worst_gap_pct": 0.55,
+    "median_runtime_ms": 10.89
+   }
+  },
+  "placement": {
+   "aer": {
+    "cases": 54,
+    "best_found": 52,
+    "feasible": 54,
+    "average_gap_pct": 0.007,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 141.45,
+    "average_success_probability": 0.32,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "most_common_is_best": 47
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 18,
+    "best_found": 4,
+    "feasible": 7,
+    "average_gap_pct": 3.084,
+    "worst_gap_pct": 20.78,
+    "median_runtime_ms": 634.5
+   },
+   "greedy": {
+    "cases": 18,
+    "best_found": 17,
+    "feasible": 18,
+    "average_gap_pct": 0.023,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 7.91
+   }
+  },
+  "spectrum": {
+   "aer": {
+    "cases": 54,
+    "best_found": 54,
+    "feasible": 54,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 187.15,
+    "average_success_probability": 0.7625,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.3817,
+    "most_common_is_best": 54
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 18,
+    "best_found": 14,
+    "feasible": 18,
+    "average_gap_pct": 5.839,
+    "worst_gap_pct": 78.26,
+    "median_runtime_ms": 700.15
+   },
+   "greedy": {
+    "cases": 18,
+    "best_found": 9,
+    "feasible": 18,
+    "average_gap_pct": 7.959,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 1.12
+   }
+  }
+ },
+ "by_shots": {
+  "256": {
+   "aer": {
+    "cases": 72,
+    "best_found": 72,
+    "feasible": 58,
+    "average_gap_pct": 0.001,
+    "worst_gap_pct": 0.05,
+    "median_runtime_ms": 111.7,
+    "average_success_probability": 0.5924,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.2272,
+    "most_common_is_best": 69
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 72,
+    "best_found": 26,
+    "feasible": 46,
+    "average_gap_pct": 20.177,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 653.95
+   },
+   "greedy": {
+    "cases": 72,
+    "best_found": 59,
+    "feasible": 58,
+    "average_gap_pct": 2.033,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 7.02
+   }
+  },
+  "512": {
+   "aer": {
+    "cases": 72,
+    "best_found": 71,
+    "feasible": 58,
+    "average_gap_pct": 0.002,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 120.8,
+    "average_success_probability": 0.5988,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.375,
+    "most_common_is_best": 70
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 72,
+    "best_found": 26,
+    "feasible": 46,
+    "average_gap_pct": 20.177,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 653.95
+   },
+   "greedy": {
+    "cases": 72,
+    "best_found": 59,
+    "feasible": 58,
+    "average_gap_pct": 2.033,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 7.02
+   }
+  },
+  "1024": {
+   "aer": {
+    "cases": 72,
+    "best_found": 71,
+    "feasible": 58,
+    "average_gap_pct": 0.002,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 127.1,
+    "average_success_probability": 0.5977,
+    "average_random_success_probability": 0.001099,
+    "average_random_chance_to_find_best": 0.5431,
+    "most_common_is_best": 70
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 72,
+    "best_found": 26,
+    "feasible": 46,
+    "average_gap_pct": 20.177,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 653.95
+   },
+   "greedy": {
+    "cases": 72,
+    "best_found": 59,
+    "feasible": 58,
+    "average_gap_pct": 2.033,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 7.02
+   }
+  }
+ },
+ "by_qubits": {
+  "9": {
+   "aer": {
+    "cases": 108,
+    "best_found": 106,
+    "feasible": 87,
+    "average_gap_pct": 0.003,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 85.05,
+    "average_success_probability": 0.6843,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "most_common_is_best": 106
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 36,
+    "best_found": 16,
+    "feasible": 24,
+    "average_gap_pct": 18.975,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 629.6
+   },
+   "greedy": {
+    "cases": 36,
+    "best_found": 34,
+    "feasible": 29,
+    "average_gap_pct": 0.02,
+    "worst_gap_pct": 0.55,
+    "median_runtime_ms": 3.94
+   }
+  },
+  "12": {
+   "aer": {
+    "cases": 108,
+    "best_found": 108,
+    "feasible": 87,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.05,
+    "median_runtime_ms": 194.85,
+    "average_success_probability": 0.5083,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "most_common_is_best": 103
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 36,
+    "best_found": 10,
+    "feasible": 22,
+    "average_gap_pct": 21.378,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 667.6
+   },
+   "greedy": {
+    "cases": 36,
+    "best_found": 25,
+    "feasible": 29,
+    "average_gap_pct": 4.045,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 9.85
+   }
+  }
+ },
+ "by_goal_and_qubits": {
+  "kpi_9": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 27,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 62.6,
+    "average_success_probability": 0.6739,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 0,
+    "feasible": 8,
+    "average_gap_pct": 28.26,
+    "worst_gap_pct": 73.47,
+    "median_runtime_ms": 699.6
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 9,
+    "feasible": 9,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 1.99
+   }
+  },
+  "kpi_12": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 27,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 126.2,
+    "average_success_probability": 0.542,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 0,
+    "feasible": 9,
+    "average_gap_pct": 37.178,
+    "worst_gap_pct": 74.96,
+    "median_runtime_ms": 680.7
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 8,
+    "feasible": 9,
+    "average_gap_pct": 0.207,
+    "worst_gap_pct": 1.84,
+    "median_runtime_ms": 12.72
+   }
+  },
+  "routing_9": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 6,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 87.0,
+    "average_success_probability": 0.7712,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 4,
+    "feasible": 2,
+    "average_gap_pct": 44.472,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 565.0
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 8,
+    "feasible": 2,
+    "average_gap_pct": 0.061,
+    "worst_gap_pct": 0.55,
+    "median_runtime_ms": 8.37
+   }
+  },
+  "routing_12": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 6,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 194.8,
+    "average_success_probability": 0.6186,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 4,
+    "feasible": 2,
+    "average_gap_pct": 33.656,
+    "worst_gap_pct": 100.0,
+    "median_runtime_ms": 584.2
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 8,
+    "feasible": 2,
+    "average_gap_pct": 0.028,
+    "worst_gap_pct": 0.25,
+    "median_runtime_ms": 12.54
+   }
+  },
+  "placement_9": {
+   "aer": {
+    "cases": 27,
+    "best_found": 25,
+    "feasible": 27,
+    "average_gap_pct": 0.012,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 85.0,
+    "average_success_probability": 0.3932,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "most_common_is_best": 25
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 3,
+    "feasible": 5,
+    "average_gap_pct": 3.169,
+    "worst_gap_pct": 20.78,
+    "median_runtime_ms": 653.8
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 8,
+    "feasible": 9,
+    "average_gap_pct": 0.02,
+    "worst_gap_pct": 0.16,
+    "median_runtime_ms": 8.19
+   }
+  },
+  "placement_12": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 27,
+    "average_gap_pct": 0.002,
+    "worst_gap_pct": 0.05,
+    "median_runtime_ms": 200.0,
+    "average_success_probability": 0.2468,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "most_common_is_best": 22
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 1,
+    "feasible": 2,
+    "average_gap_pct": 3.0,
+    "worst_gap_pct": 9.55,
+    "median_runtime_ms": 606.8
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 9,
+    "feasible": 9,
+    "average_gap_pct": 0.027,
+    "worst_gap_pct": 0.1,
+    "median_runtime_ms": 7.62
+   }
+  },
+  "spectrum_9": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 27,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 91.5,
+    "average_success_probability": 0.8991,
+    "average_random_success_probability": 0.001953,
+    "average_random_chance_to_find_best": 0.6304,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 9,
+    "feasible": 9,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 630.7
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 9,
+    "feasible": 9,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 0.71
+   }
+  },
+  "spectrum_12": {
+   "aer": {
+    "cases": 27,
+    "best_found": 27,
+    "feasible": 27,
+    "average_gap_pct": 0.0,
+    "worst_gap_pct": 0.0,
+    "median_runtime_ms": 207.4,
+    "average_success_probability": 0.6259,
+    "average_random_success_probability": 0.000244,
+    "average_random_chance_to_find_best": 0.1331,
+    "most_common_is_best": 27
+   },
+   "ibm": null,
+   "ai": {
+    "cases": 9,
+    "best_found": 5,
+    "feasible": 9,
+    "average_gap_pct": 11.678,
+    "worst_gap_pct": 78.26,
+    "median_runtime_ms": 705.9
+   },
+   "greedy": {
+    "cases": 9,
+    "best_found": 0,
+    "feasible": 9,
+    "average_gap_pct": 15.918,
+    "worst_gap_pct": 20.26,
+    "median_runtime_ms": 1.66
+   }
+  }
+ },
+ "simple_answers": 23,
+ "head_to_head": {
+  "problems": 72,
+  "aer_better_than_ai": 46,
+  "equal": 26,
+  "ai_better_than_aer": 0,
+  "note": "Aer with 1024 shots against the AI plan, on objective score; equal means within 0.1% of the range."
+ },
+ "ibm_missing_cases": 216
+}

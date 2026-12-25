@@ -1,0 +1,284 @@
+{
+ "goal": "kpi",
+ "dataset": "berlin__berlin",
+ "qubits": 9,
+ "problem_hash": "7c5b54119d515f0b",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reroute backhaul traffic · Berlin window 352",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Berlin window 352",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Activate an extra carrier · Berlin window 352",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · Berlin window 252",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · Berlin window 252",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate standby small cell · Berlin window 252",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 6,
+   "label": "Apply QoS traffic shaping · Berlin window 156",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Reroute backhaul traffic · Berlin window 156",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Load-balance to neighbours · Berlin window 156",
+   "detail": "loadbalance, effort 1.5, risk low"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "Berlin window 352",
+    "bad_kpis": {
+     "internet ping": 1.0,
+     "video quality": 0.98
+    }
+   },
+   {
+    "name": "Berlin window 252",
+    "bad_kpis": {
+     "download speed": 0.78,
+     "latency": 0.62,
+     "congestion level": 0.79
+    }
+   },
+   {
+    "name": "Berlin window 156",
+    "bad_kpis": {
+     "jitter": 0.78,
+     "handovers": 0.64,
+     "video quality": 0.71
+    }
+   }
+  ],
+  "windows_checked": 423
+ },
+ "unit": "points",
+ "linear": [
+  -5.5,
+  -5.11,
+  -0.9400000000000004,
+  -7.922000000000001,
+  -5.8839999999999995,
+  -3.8100000000000005,
+  -7.358999999999999,
+  -2.4050000000000002,
+  -2.3579999999999997
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   2.5700000000000003,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.9610000000000003,
+   4.505,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.5675,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.5525,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 8,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110110101",
+  "decision": [
+   "Reroute backhaul traffic · Berlin window 352",
+   "Apply QoS traffic shaping · Berlin window 352",
+   "Activate an extra carrier · Berlin window 252",
+   "Load-balance to neighbours · Berlin window 252",
+   "Apply QoS traffic shaping · Berlin window 156",
+   "Load-balance to neighbours · Berlin window 156"
+  ],
+  "objective": 28.172,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 7,
+   "bad_kpis": 8,
+   "actions": 6,
+   "effort": 9.1
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 1.006,
+  "bits": "110110101",
+  "decision": [
+   "Reroute backhaul traffic · Berlin window 352",
+   "Apply QoS traffic shaping · Berlin window 352",
+   "Activate an extra carrier · Berlin window 252",
+   "Load-balance to neighbours · Berlin window 252",
+   "Apply QoS traffic shaping · Berlin window 156",
+   "Load-balance to neighbours · Berlin window 156"
+  ],
+  "objective": 28.172,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 7,
+   "bad_kpis": 8,
+   "actions": 6,
+   "effort": 9.1
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:15:52+00:00",
+  "runtime_ms": 529.0,
+  "raw_answer": "{\"chosen\":[0,3,6],\"reason\":\"Highest total with no penalties\"}",
+  "bits": "100100100",
+  "decision": [
+   "Reroute backhaul traffic · Berlin window 352",
+   "Activate an extra carrier · Berlin window 252",
+   "Apply QoS traffic shaping · Berlin window 156"
+  ],
+  "objective": 20.781,
+  "gap_pct": 26.24,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 5,
+   "bad_kpis": 8,
+   "actions": 3,
+   "effort": 5.3
+  }
+ }
+}

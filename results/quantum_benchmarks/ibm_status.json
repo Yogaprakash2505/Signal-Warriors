@@ -1,0 +1,1312 @@
+{
+ "checked_at": "2026-12-25T14:12:38+00:00",
+ "key_present": false,
+ "circuits_waiting": {
+  "1024": 72,
+  "512": 72,
+  "256": 72
+ },
+ "estimated_quantum_seconds": 76.8,
+ "window_seconds": 600,
+ "fits_window": true,
+ "backend": null,
+ "problem": "No IBM key is set. Add IBM_QUANTUM_TOKEN to .env yourself, then run the command again.",
+ "pending_cases": [
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 1024
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 1024
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 512
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 512
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "kpi",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "routing",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "placement",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "all-locations__5g-network-data",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "berlin__berlin",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "chennai__chennai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "delhi__delhi",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "kolkata__kolkata",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "mumbai__mumbai",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "new-york__new-york",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "san-francisco__san-francisco",
+   "qubits": 12,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 9,
+   "shots": 256
+  },
+  {
+   "goal": "spectrum",
+   "dataset": "tokyo__tokyo",
+   "qubits": 12,
+   "shots": 256
+  }
+ ]
+}

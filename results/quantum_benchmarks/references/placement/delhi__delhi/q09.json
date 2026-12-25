@@ -1,0 +1,268 @@
+{
+ "goal": "placement",
+ "dataset": "delhi__delhi",
+ "qubits": 9,
+ "problem_hash": "6835b39413293416",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi · 1.5 km west, 1.5 km south",
+   "detail": "covers 53.6% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi · 1.5 km north, 1.5 km east",
+   "detail": "covers 45.1% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi · 4.5 km west, 1.5 km south",
+   "detail": "covers 29.5% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Delhi · 4.5 km north, 1.5 km west",
+   "detail": "covers 15.9% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Delhi · 4.5 km east, 1.5 km south",
+   "detail": "covers 16.1% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Delhi · 4.5 km south, 1.5 km west",
+   "detail": "covers 26.5% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Delhi · 4.5 km north, 4.5 km east",
+   "detail": "covers 8.3% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Delhi · 4.5 km west, 1.5 km north",
+   "detail": "covers 20.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Delhi · 4.5 km west, 4.5 km south",
+   "detail": "covers 18.8% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Delhi"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 68.5,
+  "penalty": 0.5897
+ },
+ "unit": "share of demand",
+ "linear": [
+  -2.3052651076937156,
+  -2.219809587443888,
+  -2.0645742288343545,
+  -1.9284529611290528,
+  -1.930382346343282,
+  -2.033778933663501,
+  -1.8525159004901088,
+  -1.969619054268039,
+  -1.9572048253699619
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.3855817912033577,
+   1.396141767489979,
+   1.2318663766903803,
+   1.2187191946727909,
+   1.375714541506394,
+   1.1794379620758546,
+   1.3124475506665485,
+   1.2889183354390568
+  ],
+  [
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.2801112875265268,
+   1.2903998943521953,
+   1.1794379620758546,
+   1.2421906896287318,
+   1.232784695950644,
+   1.1794379620758546
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.1794379620758546,
+   1.3205013050277035,
+   1.1794379620758546,
+   1.2836222934675512,
+   1.3197605389067393
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.1794379620758546,
+   1.1872743756788593,
+   1.2488488855135558,
+   1.1794379620758546
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.2102479898654708,
+   1.1794379620758546,
+   1.1794379620758546
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.1794379620758546,
+   1.3158053433909473
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1794379620758546,
+   1.1794379620758546
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.2007921230579726
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 2.358875924151709,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -2.358876,
+  "gap_pct": 10.73,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 68.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110000000",
+  "decision": [
+   "Delhi · 1.5 km west, 1.5 km south",
+   "Delhi · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.780617,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 68.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 8.19,
+  "bits": "110000000",
+  "decision": [
+   "Delhi · 1.5 km west, 1.5 km south",
+   "Delhi · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.780617,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 68.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:37:49+00:00",
+  "runtime_ms": 606.0,
+  "raw_answer": "{\"chosen\":[0,1,2],\"reason\":\"Three highest-alone cells suffice to restore coverage.\"}",
+  "bits": "111000000",
+  "decision": [
+   "Delhi · 1.5 km west, 1.5 km south",
+   "Delhi · 1.5 km north, 1.5 km east",
+   "Delhi · 4.5 km west, 1.5 km south"
+  ],
+  "objective": 0.269611,
+  "gap_pct": 1.75,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "3 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 68.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 85.9,
+   "coverage_restored": true,
+   "cells_used": 3,
+   "uncovered_hotspots": 0
+  }
+ }
+}

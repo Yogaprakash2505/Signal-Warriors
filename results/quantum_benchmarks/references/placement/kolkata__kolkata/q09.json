@@ -1,0 +1,265 @@
+{
+ "goal": "placement",
+ "dataset": "kolkata__kolkata",
+ "qubits": 9,
+ "problem_hash": "5a81b3010bba3bbf",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Kolkata · 1.5 km north, 1.5 km east",
+   "detail": "covers 67.3% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Kolkata · 1.5 km west, 1.5 km south",
+   "detail": "covers 53.4% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Kolkata · 4.5 km north, 4.5 km east",
+   "detail": "covers 22.3% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Kolkata · 4.5 km west, 1.5 km north",
+   "detail": "covers 25.6% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Kolkata · 4.5 km east, 1.5 km south",
+   "detail": "covers 17.8% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Kolkata · 4.5 km north, 1.5 km west",
+   "detail": "covers 25.2% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Kolkata · 4.5 km south, 1.5 km west",
+   "detail": "covers 14.1% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Kolkata · 4.5 km west, 4.5 km south",
+   "detail": "covers 6.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Kolkata · 1.5 km west, 1.5 km north",
+   "detail": "covers 61.3% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Kolkata"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 72.9,
+  "penalty": 0.7403
+ },
+ "unit": "share of demand",
+ "linear": [
+  -2.893729529582049,
+  -2.755118425709107,
+  -2.443741298453888,
+  -2.476679561962988,
+  -2.399113864838518,
+  -2.4729057092277333,
+  -2.3615069622216716,
+  -2.280274421114937,
+  -2.834122243580847
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.8100630798128226,
+   1.6541300958477865,
+   1.568346337244269,
+   1.6303599697426476,
+   1.6768085561964714,
+   1.5173055518100496,
+   1.4805127825768623,
+   1.9333903520462496
+  ],
+  [
+   0.0,
+   0.0,
+   1.4805127825768623,
+   1.6675375549722757,
+   1.5503642885181985,
+   1.5754143011937822,
+   1.6195394012926907,
+   1.5344991298764319,
+   1.9237560906846498
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.4805127825768623,
+   1.5141272582063603,
+   1.5159784175842013,
+   1.4805127825768623,
+   1.4805127825768623,
+   1.5080479649683138
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.4805127825768623,
+   1.569321968254805,
+   1.4991414417502171,
+   1.5110303660801532,
+   1.711108519576896
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.4805127825768623,
+   1.4913748058996494,
+   1.4805127825768623,
+   1.525178401184042
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.4805127825768623,
+   1.4805127825768623,
+   1.7198121919596763
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.5268077117614782,
+   1.550448739682988
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.4991414417502171
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 2.9610255651537245,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -2.961026,
+  "gap_pct": 10.23,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 72.9,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110000000",
+  "decision": [
+   "Kolkata · 1.5 km north, 1.5 km east",
+   "Kolkata · 1.5 km west, 1.5 km south"
+  ],
+  "objective": 0.877759,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.9,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 87.8,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 18.376,
+  "bits": "110000000",
+  "decision": [
+   "Kolkata · 1.5 km north, 1.5 km east",
+   "Kolkata · 1.5 km west, 1.5 km south"
+  ],
+  "objective": 0.877759,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.9,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 87.8,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:38:50+00:00",
+  "runtime_ms": 385.4,
+  "raw_answer": "{\"chosen\":[0,8],\"reason\":\"Two highest-scoring cells suffice for full coverage\"}",
+  "bits": "100000001",
+  "decision": [
+   "Kolkata · 1.5 km north, 1.5 km east",
+   "Kolkata · 1.5 km west, 1.5 km north"
+  ],
+  "objective": 0.833436,
+  "gap_pct": 0.12,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.9,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 83.3,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ }
+}

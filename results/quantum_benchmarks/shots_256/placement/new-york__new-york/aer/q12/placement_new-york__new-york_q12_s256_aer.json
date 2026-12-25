@@ -1,0 +1,254 @@
+{
+ "run_id": "placement_new-york__new-york_q12_s256_aer",
+ "config_hash": "689eadbfe34c4fce",
+ "goal": "placement",
+ "dataset": "new-york__new-york",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "4b93e7b0a8eec1da",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "New York · 1.5 km north, 1.5 km east",
+   "detail": "covers 51.8% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "New York · 1.5 km west, 1.5 km south",
+   "detail": "covers 42.7% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "New York · 4.5 km east, 1.5 km south",
+   "detail": "covers 26.1% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "New York · 4.5 km north, 1.5 km west",
+   "detail": "covers 24.7% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "New York · 4.5 km west, 1.5 km north",
+   "detail": "covers 19.9% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "New York · 4.5 km north, 4.5 km east",
+   "detail": "covers 8.9% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "New York · 4.5 km south, 1.5 km east",
+   "detail": "covers 13.6% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "New York · 4.5 km west, 4.5 km south",
+   "detail": "covers 3.5% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "New York · 1.5 km west, 1.5 km north",
+   "detail": "covers 51.5% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "New York · 1.5 km south, 1.5 km east",
+   "detail": "covers 47.2% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "New York · 4.5 km north, 1.5 km east",
+   "detail": "covers 24.0% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "New York · 4.5 km east, 1.5 km north",
+   "detail": "covers 22.8% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:52+00:00",
+ "seed": 1545596173,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.623627,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 2,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.0195
+  },
+  {
+   "round": 3,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.0625
+  },
+  {
+   "round": 4,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.2031
+  },
+  {
+   "round": 5,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.3164
+  },
+  {
+   "round": 6,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.3398
+  },
+  {
+   "round": 7,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.3086
+  },
+  {
+   "round": 8,
+   "best_objective": 0.77896,
+   "best_answer_share": 0.3125
+  }
+ ],
+ "bias_fields": [
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 167.5,
+  "execution_ms": 16.5,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "000000001100",
+  "decision": [
+   "New York · 1.5 km west, 1.5 km north",
+   "New York · 1.5 km south, 1.5 km east"
+  ],
+  "objective": 0.77896,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 71.0,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 77.9,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  },
+  "exact_bits": "000000001100",
+  "exact_objective": 0.77896,
+  "success_probability": 0.277344,
+  "optimal_shots": 71,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 0.221386,
+  "feasible_share": 0.3789,
+  "most_common_bits": "000000001100",
+  "most_common_is_best": true,
+  "distinct_answers": 68
+ },
+ "counts": {
+  "000000001100": 71,
+  "100000001100": 12,
+  "000001001100": 12,
+  "000000101100": 12,
+  "000000001110": 12,
+  "000000011100": 11,
+  "010000001100": 10,
+  "000010001100": 10,
+  "000000001101": 9,
+  "000100001100": 8,
+  "001000001100": 6,
+  "000000001000": 5,
+  "000001001000": 4,
+  "001000101100": 4,
+  "000100001000": 3,
+  "000000000100": 3,
+  "010000001000": 2,
+  "000000011000": 2,
+  "010000000100": 2,
+  "001000100100": 2,
+  "000000010100": 2,
+  "101000001100": 2,
+  "010010001100": 2,
+  "010001001100": 2,
+  "010000101100": 2,
+  "000000001010": 2,
+  "010000000110": 2,
+  "001000001110": 2,
+  "100000000000": 1,
+  "010000000000": 1,
+  "101000001000": 1,
+  "000010001000": 1,
+  "010010001000": 1,
+  "001010001000": 1,
+  "000110001000": 1,
+  "001001001000": 1,
+  "000000101000": 1,
+  "100000011000": 1,
+  "000001111000": 1,
+  "101000000100": 1,
+  "000100000100": 1,
+  "000010000100": 1,
+  "000001000100": 1,
+  "100001000100": 1,
+  "000101000100": 1,
+  "000100100100": 1,
+  "100000010100": 1,
+  "000001010100": 1,
+  "100001001100": 1,
+  "100000101100": 1,
+  "100000011100": 1,
+  "000001011100": 1,
+  "001000001010": 1,
+  "000010001010": 1,
+  "000001001010": 1,
+  "000000101010": 1,
+  "000000000110": 1,
+  "000010100110": 1,
+  "000000010110": 1,
+  "100000001110": 1,
+  "010000001110": 1,
+  "000010001110": 1,
+  "100000000001": 1,
+  "000000001001": 1,
+  "000000000101": 1,
+  "001000001101": 1,
+  "000001001101": 1,
+  "000000101101": 1
+ }
+}

@@ -1,0 +1,226 @@
+{
+ "run_id": "placement_delhi__delhi_q09_s512_aer",
+ "config_hash": "3eabf7fc3a8b0fc1",
+ "goal": "placement",
+ "dataset": "delhi__delhi",
+ "qubits": 9,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "6835b39413293416",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi · 1.5 km west, 1.5 km south",
+   "detail": "covers 53.6% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi · 1.5 km north, 1.5 km east",
+   "detail": "covers 45.1% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi · 4.5 km west, 1.5 km south",
+   "detail": "covers 29.5% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Delhi · 4.5 km north, 1.5 km west",
+   "detail": "covers 15.9% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Delhi · 4.5 km east, 1.5 km south",
+   "detail": "covers 16.1% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Delhi · 4.5 km south, 1.5 km west",
+   "detail": "covers 26.5% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Delhi · 4.5 km north, 4.5 km east",
+   "detail": "covers 8.3% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Delhi · 4.5 km west, 1.5 km north",
+   "detail": "covers 20.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Delhi · 4.5 km west, 4.5 km south",
+   "detail": "covers 18.8% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:48+00:00",
+ "seed": 105772499,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.0059
+  },
+  {
+   "round": 2,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.0293
+  },
+  {
+   "round": 3,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.1719
+  },
+  {
+   "round": 4,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.4082
+  },
+  {
+   "round": 5,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.4336
+  },
+  {
+   "round": 6,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.3906
+  },
+  {
+   "round": 7,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.4434
+  },
+  {
+   "round": 8,
+   "best_objective": 0.780617,
+   "best_answer_share": 0.4648
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 74.6,
+  "execution_ms": 6.1,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110000000",
+  "decision": [
+   "Delhi · 1.5 km west, 1.5 km south",
+   "Delhi · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.780617,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 68.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  },
+  "exact_bits": "110000000",
+  "exact_objective": 0.780617,
+  "success_probability": 0.423828,
+  "optimal_shots": 217,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.6325,
+  "average_objective": 0.434065,
+  "feasible_share": 0.5605,
+  "most_common_bits": "110000000",
+  "most_common_is_best": true,
+  "distinct_answers": 58
+ },
+ "counts": {
+  "110000000": 217,
+  "111000000": 29,
+  "110000100": 26,
+  "110001000": 24,
+  "110100000": 23,
+  "110000001": 21,
+  "100000000": 20,
+  "110000010": 19,
+  "010000000": 12,
+  "110010000": 11,
+  "100000010": 10,
+  "100010000": 7,
+  "011000000": 6,
+  "101000000": 5,
+  "010100000": 5,
+  "010010000": 5,
+  "010001000": 5,
+  "100000100": 5,
+  "010000010": 5,
+  "100000001": 5,
+  "100001000": 3,
+  "010101000": 3,
+  "110100100": 3,
+  "100100000": 2,
+  "100110000": 2,
+  "010011000": 2,
+  "010000100": 2,
+  "010000001": 2,
+  "110100001": 2,
+  "010000101": 2,
+  "110000101": 2,
+  "101100000": 1,
+  "011100000": 1,
+  "111010000": 1,
+  "110110000": 1,
+  "100101000": 1,
+  "000011000": 1,
+  "111000100": 1,
+  "100100100": 1,
+  "010100100": 1,
+  "100010100": 1,
+  "110010100": 1,
+  "000001100": 1,
+  "110001100": 1,
+  "011000010": 1,
+  "110100010": 1,
+  "010010010": 1,
+  "000001010": 1,
+  "010001010": 1,
+  "110000110": 1,
+  "101000001": 1,
+  "011000001": 1,
+  "100100001": 1,
+  "010100001": 1,
+  "110010001": 1,
+  "110001001": 1,
+  "010000011": 1,
+  "110000011": 1
+ }
+}

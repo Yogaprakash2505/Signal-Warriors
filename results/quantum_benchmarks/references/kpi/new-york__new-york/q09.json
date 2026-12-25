@@ -1,0 +1,287 @@
+{
+ "goal": "kpi",
+ "dataset": "new-york__new-york",
+ "qubits": 9,
+ "problem_hash": "305d5e8406783f91",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Move to a cleaner sub-band · New York window 58",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · New York window 58",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Reduce neighbour transmit power · New York window 58",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · New York window 69",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · New York window 69",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate standby small cell · New York window 69",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 6,
+   "label": "Reroute backhaul traffic · New York window 293",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Load-balance to neighbours · New York window 293",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 8,
+   "label": "Reduce neighbour transmit power · New York window 293",
+   "detail": "power, effort 1.5, risk medium"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "New York window 58",
+    "bad_kpis": {
+     "signal strength": 0.87,
+     "upload speed": 0.93,
+     "jitter": 0.54,
+     "internet ping": 0.61
+    }
+   },
+   {
+    "name": "New York window 69",
+    "bad_kpis": {
+     "download speed": 0.79,
+     "latency": 0.74,
+     "congestion level": 0.88
+    }
+   },
+   {
+    "name": "New York window 293",
+    "bad_kpis": {
+     "latency": 0.53,
+     "internet ping": 0.74,
+     "congestion level": 0.69,
+     "dropped connections": 0.78
+    }
+   }
+  ],
+  "windows_checked": 414
+ },
+ "unit": "points",
+ "linear": [
+  -5.619,
+  -5.475,
+  -3.835000000000001,
+  -8.617999999999999,
+  -6.916,
+  -4.365,
+  -7.3969999999999985,
+  -4.902999999999999,
+  -3.2039999999999997
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.4115,
+   3.2675000000000005,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   1.4115,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.2489999999999997,
+   4.7825,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.8075,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.3935,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 11,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110110111",
+  "decision": [
+   "Move to a cleaner sub-band · New York window 58",
+   "Reroute backhaul traffic · New York window 58",
+   "Activate an extra carrier · New York window 69",
+   "Load-balance to neighbours · New York window 69",
+   "Reroute backhaul traffic · New York window 293",
+   "Load-balance to neighbours · New York window 293",
+   "Reduce neighbour transmit power · New York window 293"
+  ],
+  "objective": 32.478,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 13.0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 20.486,
+  "bits": "110110111",
+  "decision": [
+   "Move to a cleaner sub-band · New York window 58",
+   "Reroute backhaul traffic · New York window 58",
+   "Activate an extra carrier · New York window 69",
+   "Load-balance to neighbours · New York window 69",
+   "Reroute backhaul traffic · New York window 293",
+   "Load-balance to neighbours · New York window 293",
+   "Reduce neighbour transmit power · New York window 293"
+  ],
+  "objective": 32.478,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 13.0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:21:03+00:00",
+  "runtime_ms": 539.4,
+  "raw_answer": "{\"chosen\":[3],\"reason\":\"Highest single benefit with no pair penalties\"}",
+  "bits": "000100000",
+  "decision": [
+   "Activate an extra carrier · New York window 69"
+  ],
+  "objective": 8.618,
+  "gap_pct": 73.47,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 2,
+   "bad_kpis": 11,
+   "actions": 1,
+   "effort": 3.0
+  }
+ }
+}

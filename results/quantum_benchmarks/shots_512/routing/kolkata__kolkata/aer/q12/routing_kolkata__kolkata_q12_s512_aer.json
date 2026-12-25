@@ -1,0 +1,285 @@
+{
+ "run_id": "routing_kolkata__kolkata_q12_s512_aer",
+ "config_hash": "b02dee0b78863f4b",
+ "goal": "routing",
+ "dataset": "kolkata__kolkata",
+ "qubits": 12,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "47761bb1fc2a7ef8",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Kolkata · Airtel · n258 · 5G NSA",
+   "detail": "30 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Kolkata · BSNL · n28 · 5G NSA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Kolkata · Airtel · n28 · 5G SA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Kolkata · Vi · n78 · 5G NSA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Kolkata · Airtel · n78 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Kolkata · Jio · n78 · 5G NSA",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Kolkata · Jio · n78 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Kolkata · Airtel · n258 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Kolkata · Jio · n258 · 5G SA",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 9,
+   "label": "Kolkata · Airtel · n258 · 5G SA",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 10,
+   "label": "Kolkata · Vi · n78 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 11,
+   "label": "Kolkata · BSNL · n258 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:40+00:00",
+ "seed": 1170036772,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -83.860083,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 2,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.0879
+  },
+  {
+   "round": 3,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.25
+  },
+  {
+   "round": 4,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.2852
+  },
+  {
+   "round": 5,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.2871
+  },
+  {
+   "round": 6,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.3047
+  },
+  {
+   "round": 7,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.2793
+  },
+  {
+   "round": 8,
+   "best_objective": -83.856565,
+   "best_answer_share": 0.2539
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 166.4,
+  "execution_ms": 18.4,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111111111",
+  "decision": [
+   "Kolkata · Airtel · n258 · 5G NSA",
+   "Kolkata · BSNL · n28 · 5G NSA",
+   "Kolkata · Airtel · n28 · 5G SA",
+   "Kolkata · Vi · n78 · 5G NSA",
+   "Kolkata · Airtel · n78 · 4G",
+   "Kolkata · Jio · n78 · 5G NSA",
+   "Kolkata · Jio · n78 · 4G",
+   "Kolkata · Airtel · n258 · 4G",
+   "Kolkata · Jio · n258 · 5G SA",
+   "Kolkata · Airtel · n258 · 5G SA",
+   "Kolkata · Vi · n78 · 4G",
+   "Kolkata · BSNL · n258 · 4G"
+  ],
+  "objective": -83.856565,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 117%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 64.0,
+   "load_spread_pct": 55.6,
+   "average_delay_ms": 447.64,
+   "groups_moved": 12,
+   "links": {
+    "Chennai – Core": 63.8,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 117.5,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 31.9,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "111111111111",
+  "exact_objective": -83.856565,
+  "success_probability": 0.294922,
+  "optimal_shots": 151,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.1175,
+  "average_objective": -83.862222,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111111111",
+  "most_common_is_best": true,
+  "distinct_answers": 72
+ },
+ "counts": {
+  "111111111111": 151,
+  "111101111111": 30,
+  "111110111111": 28,
+  "111111101111": 26,
+  "111111111110": 24,
+  "111111111011": 22,
+  "101111111111": 20,
+  "111011111111": 19,
+  "111111111101": 18,
+  "011111111111": 17,
+  "111111011111": 15,
+  "110111111111": 15,
+  "111111110111": 13,
+  "011111111101": 5,
+  "111111101110": 4,
+  "111111111001": 4,
+  "101111110111": 4,
+  "111110101111": 4,
+  "111011011111": 4,
+  "111111011110": 3,
+  "111110111101": 3,
+  "111111110011": 3,
+  "111111101011": 3,
+  "111111011011": 3,
+  "111110111011": 3,
+  "101111101111": 3,
+  "110111011111": 3,
+  "101111011111": 3,
+  "111111111010": 2,
+  "011111111110": 2,
+  "111111011101": 2,
+  "111101111011": 2,
+  "110111111011": 2,
+  "111111100111": 2,
+  "111011110111": 2,
+  "110111110111": 2,
+  "011111110111": 2,
+  "111111001111": 2,
+  "111101101111": 2,
+  "111100111111": 2,
+  "101110111111": 2,
+  "111001111111": 2,
+  "110101111111": 2,
+  "110011111111": 2,
+  "011011111111": 2,
+  "010111111111": 2,
+  "111111111100": 1,
+  "011111110110": 1,
+  "111001111110": 1,
+  "111101111110": 1,
+  "111011111110": 1,
+  "110111111110": 1,
+  "101111111110": 1,
+  "111111110101": 1,
+  "111111101101": 1,
+  "111101111101": 1,
+  "111011111101": 1,
+  "110111111101": 1,
+  "101111111101": 1,
+  "011111111011": 1,
+  "111110110111": 1,
+  "111101110111": 1,
+  "011111101111": 1,
+  "111110011111": 1,
+  "111101011111": 1,
+  "011111011111": 1,
+  "111010111111": 1,
+  "011110111111": 1,
+  "101101111111": 1,
+  "101011111111": 1,
+  "100111111111": 1,
+  "001111111111": 1
+ }
+}

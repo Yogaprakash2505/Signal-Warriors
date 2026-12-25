@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Sheet, problem, learning rounds on Aer, final circuit, then Aer, IBM, AI, simple rule and exact answer are graded by the same code">
+<defs><marker id="xa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#5b6b8a"/></marker></defs>
+<rect width="980" height="300" fill="#fff"/>
+<g stroke-width="1.5" font-size="13" text-anchor="middle" fill="#1c2740">
+<g><rect x="15" y="110" width="120" height="66" rx="8" fill="#eef2f9" stroke="#8fa0bd"/><text x="75" y="138" font-weight="700">Workbook sheet</text><text x="75" y="158" font-size="11.5">read and cleaned</text></g>
+<g><rect x="175" y="110" width="140" height="66" rx="8" fill="#ebf0fd" stroke="#2f5bd3"/><text x="245" y="138" font-weight="700">Problem</text><text x="245" y="158" font-size="11.5">9 or 12 decisions</text></g>
+<g><rect x="365" y="28" width="150" height="66" rx="8" fill="#f2ecfd" stroke="#6d3fd6"/><text x="440" y="56" font-weight="700">8 learning rounds</text><text x="440" y="76" font-size="11.5">Qiskit Aer</text></g>
+<g><rect x="555" y="28" width="130" height="66" rx="8" fill="#f2ecfd" stroke="#6d3fd6"/><text x="620" y="56" font-weight="700">Final circuit</text><text x="620" y="76" font-size="11.5">9 or 12 qubits</text></g>
+<g><rect x="730" y="14" width="110" height="42" rx="8" fill="#e3f5ef" stroke="#0b8a6c"/><text x="785" y="40" font-weight="700">Aer</text></g>
+<g><rect x="730" y="68" width="110" height="42" rx="8" fill="#fff4dc" stroke="#d08a10" stroke-dasharray="5 3"/><text x="785" y="94" font-weight="700">IBM chip</text></g>
+<g><rect x="365" y="122" width="475" height="42" rx="8" fill="#ebf0fd" stroke="#2f5bd3"/><text x="602" y="148"><tspan font-weight="700">AI plan</tspan> from the same numbers, one try</text></g>
+<g><rect x="365" y="180" width="475" height="42" rx="8" fill="#eef2f9" stroke="#8fa0bd"/><text x="602" y="206"><tspan font-weight="700">Simple rule</tspan>: change what helps most</text></g>
+<g><rect x="365" y="238" width="475" height="42" rx="8" fill="#eef2f9" stroke="#8fa0bd"/><text x="602" y="264"><tspan font-weight="700">Exact answer</tspan>: check all 512 or 4,096</text></g>
+<g><rect x="880" y="14" width="86" height="266" rx="8" fill="#e3f5ef" stroke="#0b8a6c"/><text x="923" y="136" font-weight="700">The same</text><text x="923" y="154" font-weight="700">code</text><text x="923" y="172" font-weight="700">grades all</text></g></g>
+<g fill="none" stroke="#5b6b8a" stroke-width="1.5" marker-end="url(#xa)"><path d="M135 143H173"/><path d="M315 143H340V61H363"/><path d="M340 143H363"/><path d="M340 143V201H363"/><path d="M340 201V259H363"/><path d="M515 61H553"/><path d="M685 61H708V35H728"/><path d="M708 61V89H728"/><path d="M840 35H878"/><path d="M840 89H878"/><path d="M840 143H878"/><path d="M840 201H878"/><path d="M840 259H878"/></g></svg>

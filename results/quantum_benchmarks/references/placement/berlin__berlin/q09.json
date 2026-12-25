@@ -1,0 +1,265 @@
+{
+ "goal": "placement",
+ "dataset": "berlin__berlin",
+ "qubits": 9,
+ "problem_hash": "1d422252152db184",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Berlin · 1.5 km west, 1.5 km south",
+   "detail": "covers 51.4% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Berlin · 1.5 km north, 1.5 km east",
+   "detail": "covers 46.0% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Berlin · 4.5 km west, 4.5 km north",
+   "detail": "covers 13.2% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Berlin · 4.5 km south, 1.5 km east",
+   "detail": "covers 23.0% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Berlin · 4.5 km east, 1.5 km north",
+   "detail": "covers 15.4% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Berlin · 4.5 km west, 1.5 km south",
+   "detail": "covers 17.2% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Berlin · 4.5 km north, 1.5 km east",
+   "detail": "covers 15.9% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Berlin · 4.5 km west, 4.5 km south",
+   "detail": "covers 7.3% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Berlin · 4.5 km south, 4.5 km east",
+   "detail": "covers 5.4% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Berlin"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 72.7,
+  "penalty": 0.5655
+ },
+ "unit": "share of demand",
+ "linear": [
+  -2.2104410078667356,
+  -2.1564732308522863,
+  -1.8284398630414995,
+  -1.9264199261561639,
+  -1.8507225523691293,
+  -1.8679910519181058,
+  -1.8552214677934504,
+  -1.769125637262114,
+  -1.750545573085144
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.3541344821642944,
+   1.130923306350423,
+   1.2777149350564203,
+   1.130923306350423,
+   1.274499855959385,
+   1.130923306350423,
+   1.1892680727584424,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1811721635909975,
+   1.2657560958431069,
+   1.130923306350423,
+   1.2663771194254367,
+   1.130923306350423,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.1473706097918406,
+   1.1441550831925644,
+   1.130923306350423,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.130923306350423,
+   1.1581804727721516,
+   1.1726687585882012
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1905734013697458,
+   1.130923306350423,
+   1.1406139393984753
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1682788574418104,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 2.261846612700846,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -2.261847,
+  "gap_pct": 10.91,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110000000",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km south",
+   "Berlin · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.750933,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 75.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 2.56,
+  "bits": "110000000",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km south",
+   "Berlin · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.750933,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 75.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:35:45+00:00",
+  "runtime_ms": 1177.8,
+  "raw_answer": "{\"chosen\":[0,1],\"reason\":\"Two cells give the highest total score while using the fewest cells.\"}",
+  "bits": "110000000",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km south",
+   "Berlin · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.750933,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 75.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  }
+ }
+}

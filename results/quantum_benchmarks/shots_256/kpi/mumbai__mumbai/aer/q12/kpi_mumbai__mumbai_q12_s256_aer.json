@@ -1,0 +1,234 @@
+{
+ "run_id": "kpi_mumbai__mumbai_q12_s256_aer",
+ "config_hash": "2cd2b75fe3fbf558",
+ "goal": "kpi",
+ "dataset": "mumbai__mumbai",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "29fea071268a71ea",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Load-balance to neighbours · Mumbai window 27",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · Mumbai window 27",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Apply QoS traffic shaping · Mumbai window 27",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Move to a cleaner sub-band · Mumbai window 27",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Reroute backhaul traffic · Mumbai window 89",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Move to a cleaner sub-band · Mumbai window 89",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Apply QoS traffic shaping · Mumbai window 89",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Reduce neighbour transmit power · Mumbai window 89",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Load-balance to neighbours · Mumbai window 314",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 9,
+   "label": "Activate an extra carrier · Mumbai window 314",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 10,
+   "label": "Activate standby small cell · Mumbai window 314",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 11,
+   "label": "Adjust antenna tilt · Mumbai window 314",
+   "detail": "tilt, effort 1.5, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:32+00:00",
+ "seed": 1528265929,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 35.22,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 2,
+   "best_objective": 35.359,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 3,
+   "best_objective": 35.359,
+   "best_answer_share": 0.0898
+  },
+  {
+   "round": 4,
+   "best_objective": 35.359,
+   "best_answer_share": 0.4141
+  },
+  {
+   "round": 5,
+   "best_objective": 35.359,
+   "best_answer_share": 0.5898
+  },
+  {
+   "round": 6,
+   "best_objective": 35.359,
+   "best_answer_share": 0.4883
+  },
+  {
+   "round": 7,
+   "best_objective": 35.359,
+   "best_answer_share": 0.4766
+  },
+  {
+   "round": 8,
+   "best_objective": 35.359,
+   "best_answer_share": 0.543
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 157,
+  "two_qubit_gates": 162,
+  "native_depth": 786,
+  "native_two_qubit_gates": 324
+ },
+ "timing": {
+  "learning_ms": 96.3,
+  "execution_ms": 10.9,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110011001101",
+  "decision": [
+   "Load-balance to neighbours · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 89",
+   "Move to a cleaner sub-band · Mumbai window 89",
+   "Load-balance to neighbours · Mumbai window 314",
+   "Activate an extra carrier · Mumbai window 314",
+   "Adjust antenna tilt · Mumbai window 314"
+  ],
+  "objective": 35.359,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 10,
+   "bad_kpis": 12,
+   "actions": 7,
+   "effort": 13.0
+  },
+  "exact_bits": "110011001101",
+  "exact_objective": 35.359,
+  "success_probability": 0.46875,
+  "optimal_shots": 120,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 34.257355,
+  "feasible_share": 0.9688,
+  "most_common_bits": "110011001101",
+  "most_common_is_best": true,
+  "distinct_answers": 45
+ },
+ "counts": {
+  "110011001101": 120,
+  "110010001101": 17,
+  "110011101101": 16,
+  "111011001101": 15,
+  "110111001101": 11,
+  "110011001100": 7,
+  "110011011101": 6,
+  "110011001001": 4,
+  "110011000101": 4,
+  "010011001101": 4,
+  "110011001110": 3,
+  "111010001101": 3,
+  "110010011101": 3,
+  "110011001111": 3,
+  "110011101100": 2,
+  "110011101001": 2,
+  "110110001101": 2,
+  "110001001101": 2,
+  "100011001101": 2,
+  "101011001101": 2,
+  "011011001101": 2,
+  "110010101101": 2,
+  "111011011101": 2,
+  "100001001100": 1,
+  "111011001100": 1,
+  "110011011100": 1,
+  "110011111100": 1,
+  "110010001001": 1,
+  "100011001001": 1,
+  "110111001001": 1,
+  "110011011001": 1,
+  "110111000101": 1,
+  "010100001101": 1,
+  "010111001101": 1,
+  "111111001101": 1,
+  "100110101101": 1,
+  "111011101101": 1,
+  "110111101101": 1,
+  "110010111101": 1,
+  "110011111101": 1,
+  "100011001011": 1,
+  "110011001011": 1,
+  "110111001011": 1,
+  "110010001111": 1,
+  "100011011111": 1
+ }
+}

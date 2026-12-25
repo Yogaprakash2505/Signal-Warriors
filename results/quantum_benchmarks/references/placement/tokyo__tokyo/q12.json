@@ -1,0 +1,356 @@
+{
+ "goal": "placement",
+ "dataset": "tokyo__tokyo",
+ "qubits": 12,
+ "problem_hash": "339db4fe4bd69671",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Tokyo · 1.5 km west, 1.5 km south",
+   "detail": "covers 50.4% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Tokyo · 1.5 km north, 1.5 km east",
+   "detail": "covers 42.8% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Tokyo · 4.5 km west, 1.5 km north",
+   "detail": "covers 27.3% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Tokyo · 4.5 km south, 1.5 km east",
+   "detail": "covers 23.8% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Tokyo · 4.5 km north, 1.5 km east",
+   "detail": "covers 15.0% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Tokyo · 4.5 km east, 1.5 km south",
+   "detail": "covers 16.1% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Tokyo · 4.5 km west, 4.5 km south",
+   "detail": "covers 6.4% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Tokyo · 4.5 km west, 4.5 km north",
+   "detail": "covers 9.8% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Tokyo · 4.5 km east, 1.5 km north",
+   "detail": "covers 15.0% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "Tokyo · 1.5 km west, 1.5 km north",
+   "detail": "covers 50.3% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "Tokyo · 1.5 km south, 1.5 km east",
+   "detail": "covers 48.1% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "Tokyo · 4.5 km west, 1.5 km south",
+   "detail": "covers 24.8% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Tokyo"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 71.2,
+  "penalty": 0.5544
+ },
+ "unit": "share of demand",
+ "linear": [
+  -2.1671195535581096,
+  -2.091274070698745,
+  -1.9359973357529825,
+  -1.9012365367844466,
+  -1.8135645452727842,
+  -1.8245450700114958,
+  -1.7268228044312655,
+  -1.761225433514658,
+  -1.8132724037351684,
+  -2.1664061705759328,
+  -2.1444483920089317,
+  -1.9116258577151939
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.3117117972336798,
+   1.2505942116498492,
+   1.2376387711062746,
+   1.1087588413553118,
+   1.1575841061196566,
+   1.1603518780899538,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.4031327948043888,
+   1.3935614683232391,
+   1.2802106710228507
+  ],
+  [
+   0.0,
+   0.0,
+   1.1572327213903366,
+   1.1557659503009132,
+   1.2377300710989443,
+   1.20803881232483,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.2376028954946796,
+   1.372970048230318,
+   1.3712663453254264,
+   1.1087588413553118
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1266827259083374,
+   1.1929679355911962,
+   1.1087588413553118,
+   1.3142115509068724,
+   1.1087588413553118,
+   1.2709085455092193
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.177657973781399,
+   1.1237662361975882,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.2932306143849455,
+   1.1087588413553118
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.11905340294974,
+   1.1665427963025854,
+   1.2073253604570082,
+   1.1539856083773228,
+   1.1087588413553118
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.17908437256576,
+   1.1087588413553118,
+   1.2475669831045906,
+   1.1087588413553118
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1087588413553118,
+   1.1536143731197503
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1087588413553118,
+   1.1829162370559918,
+   1.1087588413553118,
+   1.145637135334041
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1539712550780947,
+   1.207038191618258,
+   1.1087588413553118
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.3093691392447595,
+   1.2639061360072166
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.1561943904972634
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 2.2175176827106235,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -2.217518,
+  "gap_pct": 5.26,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 71.2,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "000000000110",
+  "decision": [
+   "Tokyo · 1.5 km west, 1.5 km north",
+   "Tokyo · 1.5 km south, 1.5 km east"
+  ],
+  "objective": 0.783968,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 71.2,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.4,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 4.534,
+  "bits": "110000000000",
+  "decision": [
+   "Tokyo · 1.5 km west, 1.5 km south",
+   "Tokyo · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.729164,
+  "gap_pct": 0.1,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 71.2,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 72.9,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 2
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:43:28+00:00",
+  "runtime_ms": 552.0,
+  "raw_answer": "{\"chosen\":[0,9,10,1],\"reason\":\"These four highest alone scores give enough coverage for the greedy plan.\"}",
+  "bits": "110000000110",
+  "decision": [
+   "Tokyo · 1.5 km west, 1.5 km south",
+   "Tokyo · 1.5 km north, 1.5 km east",
+   "Tokyo · 1.5 km west, 1.5 km north",
+   "Tokyo · 1.5 km south, 1.5 km east"
+  ],
+  "objective": -1.810281,
+  "gap_pct": 4.54,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "4 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 71.2,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 90.3,
+   "coverage_restored": true,
+   "cells_used": 4,
+   "uncovered_hotspots": 0
+  }
+ }
+}

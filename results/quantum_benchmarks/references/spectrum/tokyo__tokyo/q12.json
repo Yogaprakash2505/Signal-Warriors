@@ -1,0 +1,359 @@
+{
+ "goal": "spectrum",
+ "dataset": "tokyo__tokyo",
+ "qubits": 12,
+ "problem_hash": "a43406417319830c",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Tokyo A",
+   "detail": "189 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Tokyo B",
+   "detail": "189 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Tokyo C",
+   "detail": "189 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "132 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "132 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "132 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "132 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "132 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "132 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "46 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "40 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "40 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "context": {
+  "location": "Tokyo",
+  "bandwidth_mhz": 100.0,
+  "cells_fixed_on_full_band": 3,
+  "full_band_plan": {
+   "fairness_score": 5.4883,
+   "total_capacity_mbps": 4061.0,
+   "weakest_cell_mbps": 46.9,
+   "average_sinr_db": 10.13,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "unit": "fairness score",
+ "linear": [
+  0.03541801004487155,
+  0.09197862882862928,
+  0.09242421178243454,
+  0.06855102661410406,
+  0.06619930501627458,
+  0.0684897239879767,
+  0.0642001715770899,
+  0.0677042567651931,
+  0.06596880289832097,
+  0.02026601789733906,
+  0.015211804449671185,
+  0.018560164543498736
+ ],
+ "quadratic": [
+  [
+   0.0,
+   -0.0015381772970108898,
+   -0.0015881823380219373,
+   0.0025558633663784747,
+   -0.0032053127842299745,
+   -0.00012812821164942534,
+   0.00036409744653909115,
+   -1.3560626497266526e-05,
+   -4.429131632566197e-05,
+   -0.1741704457203106,
+   0.012154236447409872,
+   -0.008500062525032881
+  ],
+  [
+   0.0,
+   0.0,
+   -0.00286396831374347,
+   -3.082110299956753e-05,
+   0.0064172428152282635,
+   -2.9023189568988528e-05,
+   -0.022183694822791367,
+   0.006899745266483848,
+   -0.010820889634607589,
+   -0.00010368946508254595,
+   -0.0001722058469058041,
+   0.00296853532425434
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   -0.0002842575077650622,
+   -0.022550155202894828,
+   0.003298879453801362,
+   -0.0002773230067063537,
+   -2.9557726945128593e-05,
+   0.0020700285450185874,
+   0.00021214060133267765,
+   -0.0008570771614495598,
+   -0.0001862079510335235
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0029132640528928277,
+   -0.00336980412401644,
+   0.00026869780622185147,
+   -3.996415401275044e-06,
+   -3.6551372754267675e-05,
+   -2.0245650545369642e-05,
+   4.691807937096115e-05,
+   -9.226594137601296e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002897436840450851,
+   -0.000913917089697236,
+   0.0010363875257688449,
+   -0.0010061827814515922,
+   -0.0002988728663400053,
+   -0.0005225005440454566,
+   0.00037018120376508534
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -4.346865642190778e-05,
+   -4.016892216185397e-06,
+   0.00023578206452334882,
+   2.1519395708935463e-05,
+   -1.8018603208602713e-05,
+   -6.522872336489627e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002458465850363467,
+   -0.0021507856580349483,
+   -5.83548465078465e-05,
+   4.0601285261843145e-05,
+   -0.00016000252194103837
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0026791601137965415,
+   -3.6582663334172594e-06,
+   -3.441381296376278e-06,
+   1.4649489683549177e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.5381371921918685e-05,
+   -1.0714488993812665e-05,
+   -1.742675214977396e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -5.976314738287414e-05,
+   -9.08781479109777e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -2.3609420287229455e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": -5.488257346826025,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.488257,
+  "gap_pct": 16.52,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4883,
+   "total_capacity_mbps": 4061.0,
+   "weakest_cell_mbps": 46.9,
+   "average_sinr_db": 10.13,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "100000000100",
+  "decision": [
+   "Tokyo A",
+   "Small cell 3"
+  ],
+  "objective": 5.606744,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.6067,
+   "total_capacity_mbps": 4106.0,
+   "weakest_cell_mbps": 102.3,
+   "average_sinr_db": 12.32,
+   "demand_served_pct": 96.5,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 1.485,
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.488257,
+  "gap_pct": 16.52,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4883,
+   "total_capacity_mbps": 4061.0,
+   "weakest_cell_mbps": 46.9,
+   "average_sinr_db": 10.13,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:52:44+00:00",
+  "runtime_ms": 690.9,
+  "raw_answer": "{\"chosen\":[0,9,10,11],\"reason\":\"Small positive net from pairing 0 with 9 outweighs the small negatives.\"}",
+  "bits": "100000000111",
+  "decision": [
+   "Tokyo A",
+   "Small cell 3",
+   "Small cell 1",
+   "Small cell 2"
+  ],
+  "objective": 5.569492,
+  "gap_pct": 5.19,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5677,
+   "total_capacity_mbps": 3919.0,
+   "weakest_cell_mbps": 53.6,
+   "average_sinr_db": 13.06,
+   "demand_served_pct": 96.3,
+   "cells_on_full_band": 11,
+   "cells_on_sub_bands": 4
+  }
+ }
+}

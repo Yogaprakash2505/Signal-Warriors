@@ -1,0 +1,191 @@
+{
+ "run_id": "routing_tokyo__tokyo_q09_s1024_aer",
+ "config_hash": "9422394a5bbbcac9",
+ "goal": "routing",
+ "dataset": "tokyo__tokyo",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "4a59d227576d815b",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Tokyo · Verizon · n260 · 4G",
+   "detail": "38 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Tokyo · T-Mobile · n78 · 5G SA",
+   "detail": "37 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Tokyo · AT&T · n260 · 5G NSA",
+   "detail": "37 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Tokyo · Verizon · n78 · 4G",
+   "detail": "37 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Tokyo · Verizon · n41 · 4G",
+   "detail": "36 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Tokyo · AT&T · n41 · 5G SA",
+   "detail": "36 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Tokyo · Verizon · n260 · 5G SA",
+   "detail": "35 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Tokyo · T-Mobile · n41 · 5G SA",
+   "detail": "35 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Tokyo · AT&T · n260 · 4G",
+   "detail": "35 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:44+00:00",
+ "seed": 1546063581,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.2109
+  },
+  {
+   "round": 2,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.9238
+  },
+  {
+   "round": 3,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.9326
+  },
+  {
+   "round": 4,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.9326
+  },
+  {
+   "round": 5,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.9219
+  },
+  {
+   "round": 6,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.916
+  },
+  {
+   "round": 7,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.917
+  },
+  {
+   "round": 8,
+   "best_objective": -84.419546,
+   "best_answer_share": 0.9248
+  }
+ ],
+ "bias_fields": [
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 106.2,
+  "execution_ms": 7.0,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -84.419546,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.5,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 506.65,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 45.3,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "000000000",
+  "exact_objective": -84.419546,
+  "success_probability": 0.927734,
+  "optimal_shots": 950,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": -84.464546,
+  "feasible_share": 1.0,
+  "most_common_bits": "000000000",
+  "most_common_is_best": true,
+  "distinct_answers": 11
+ },
+ "counts": {
+  "000000000": 950,
+  "001000000": 13,
+  "000010000": 10,
+  "000001000": 10,
+  "000000100": 8,
+  "000000001": 8,
+  "100000000": 7,
+  "000100000": 7,
+  "010000000": 5,
+  "000000010": 5,
+  "001001000": 1
+ }
+}

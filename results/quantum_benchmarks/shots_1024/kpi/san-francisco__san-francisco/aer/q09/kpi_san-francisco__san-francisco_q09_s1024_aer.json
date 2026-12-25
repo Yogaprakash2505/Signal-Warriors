@@ -1,0 +1,213 @@
+{
+ "run_id": "kpi_san-francisco__san-francisco_q09_s1024_aer",
+ "config_hash": "d1b4632362f69116",
+ "goal": "kpi",
+ "dataset": "san-francisco__san-francisco",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "05bf63408d90b45b",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reduce neighbour transmit power · San Francisco window 360",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · San Francisco window 360",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Apply QoS traffic shaping · San Francisco window 360",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Apply QoS traffic shaping · San Francisco window 220",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 4,
+   "label": "Move to a cleaner sub-band · San Francisco window 220",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Reduce neighbour transmit power · San Francisco window 220",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Activate standby small cell · San Francisco window 93",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 7,
+   "label": "Adjust antenna tilt · San Francisco window 93",
+   "detail": "tilt, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Reroute backhaul traffic · San Francisco window 93",
+   "detail": "reroute, effort 1.5, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:33+00:00",
+ "seed": 1019016922,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.0371
+  },
+  {
+   "round": 2,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.4287
+  },
+  {
+   "round": 3,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.7178
+  },
+  {
+   "round": 4,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.7383
+  },
+  {
+   "round": 5,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.7031
+  },
+  {
+   "round": 6,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.7119
+  },
+  {
+   "round": 7,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.6973
+  },
+  {
+   "round": 8,
+   "best_objective": 34.2055,
+   "best_answer_share": 0.708
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 121,
+  "two_qubit_gates": 96,
+  "native_depth": 576,
+  "native_two_qubit_gates": 192
+ },
+ "timing": {
+  "learning_ms": 71.4,
+  "execution_ms": 5.9,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110110101",
+  "decision": [
+   "Reduce neighbour transmit power · San Francisco window 360",
+   "Reroute backhaul traffic · San Francisco window 360",
+   "Apply QoS traffic shaping · San Francisco window 220",
+   "Move to a cleaner sub-band · San Francisco window 220",
+   "Activate standby small cell · San Francisco window 93",
+   "Reroute backhaul traffic · San Francisco window 93"
+  ],
+  "objective": 34.2055,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 6,
+   "effort": 11.8
+  },
+  "exact_bits": "110110101",
+  "exact_objective": 34.2055,
+  "success_probability": 0.72168,
+  "optimal_shots": 739,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": 33.266403,
+  "feasible_share": 0.9521,
+  "most_common_bits": "110110101",
+  "most_common_is_best": true,
+  "distinct_answers": 43
+ },
+ "counts": {
+  "110110101": 739,
+  "111110101": 52,
+  "110111101": 42,
+  "110110111": 33,
+  "110110100": 29,
+  "110100101": 17,
+  "110010101": 12,
+  "110101101": 12,
+  "110110011": 12,
+  "110110001": 8,
+  "100110101": 8,
+  "110110110": 7,
+  "010110101": 7,
+  "101110101": 6,
+  "111111101": 4,
+  "110011101": 3,
+  "111110111": 3,
+  "110110000": 2,
+  "111110100": 2,
+  "111010101": 2,
+  "100110111": 2,
+  "110100100": 1,
+  "100110100": 1,
+  "110101100": 1,
+  "100111100": 1,
+  "110111100": 1,
+  "110100010": 1,
+  "010110110": 1,
+  "111110110": 1,
+  "110100001": 1,
+  "100110001": 1,
+  "110111001": 1,
+  "110000101": 1,
+  "111100101": 1,
+  "011010101": 1,
+  "011110101": 1,
+  "100111101": 1,
+  "010111101": 1,
+  "101111101": 1,
+  "110100011": 1,
+  "110101011": 1,
+  "011011111": 1,
+  "111111111": 1
+ }
+}

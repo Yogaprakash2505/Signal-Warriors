@@ -1,0 +1,381 @@
+{
+ "goal": "kpi",
+ "dataset": "kolkata__kolkata",
+ "qubits": 12,
+ "problem_hash": "513ce946864771af",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reduce neighbour transmit power · Kolkata window 350",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Kolkata window 350",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Reroute backhaul traffic · Kolkata window 350",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · Kolkata window 350",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · Kolkata window 94",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate an extra carrier · Kolkata window 94",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Activate standby small cell · Kolkata window 94",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 7,
+   "label": "Reroute backhaul traffic · Kolkata window 94",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Load-balance to neighbours · Kolkata window 393",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 9,
+   "label": "Apply QoS traffic shaping · Kolkata window 393",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 10,
+   "label": "Reroute backhaul traffic · Kolkata window 393",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 11,
+   "label": "Activate an extra carrier · Kolkata window 393",
+   "detail": "carrier, effort 3.0, risk medium"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "Kolkata window 350",
+    "bad_kpis": {
+     "upload speed": 0.59,
+     "internet ping": 0.81,
+     "dropped connections": 1.0,
+     "video quality": 0.88
+    }
+   },
+   {
+    "name": "Kolkata window 94",
+    "bad_kpis": {
+     "download speed": 0.63,
+     "internet ping": 0.59,
+     "congestion level": 0.79,
+     "handovers": 0.81
+    }
+   },
+   {
+    "name": "Kolkata window 393",
+    "bad_kpis": {
+     "latency": 0.8,
+     "congestion level": 0.69,
+     "handovers": 0.81,
+     "video quality": 0.54
+    }
+   }
+  ],
+  "windows_checked": 414
+ },
+ "unit": "points",
+ "linear": [
+  -6.856,
+  -4.462000000000001,
+  -4.177,
+  -2.8640000000000008,
+  -8.857,
+  -6.746000000000002,
+  -3.075,
+  -2.6439999999999992,
+  -10.561,
+  -6.925,
+  -4.093,
+  -3.3039999999999994
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.6,
+   0.6,
+   1.778,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.6,
+   2.354,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.9610000000000003,
+   2.5675,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   4.1375,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.8305,
+   1.7984999999999998,
+   2.6639999999999997
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.7984999999999998,
+   2.72
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 12,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "111011011100",
+  "decision": [
+   "Reduce neighbour transmit power · Kolkata window 350",
+   "Apply QoS traffic shaping · Kolkata window 350",
+   "Reroute backhaul traffic · Kolkata window 350",
+   "Load-balance to neighbours · Kolkata window 94",
+   "Activate an extra carrier · Kolkata window 94",
+   "Reroute backhaul traffic · Kolkata window 94",
+   "Load-balance to neighbours · Kolkata window 393",
+   "Apply QoS traffic shaping · Kolkata window 393"
+  ],
+  "objective": 40.0365,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 12,
+   "actions": 8,
+   "effort": 12.1
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 12.721,
+  "bits": "111011011100",
+  "decision": [
+   "Reduce neighbour transmit power · Kolkata window 350",
+   "Apply QoS traffic shaping · Kolkata window 350",
+   "Reroute backhaul traffic · Kolkata window 350",
+   "Load-balance to neighbours · Kolkata window 94",
+   "Activate an extra carrier · Kolkata window 94",
+   "Reroute backhaul traffic · Kolkata window 94",
+   "Load-balance to neighbours · Kolkata window 393",
+   "Apply QoS traffic shaping · Kolkata window 393"
+  ],
+  "objective": 40.0365,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 12,
+   "actions": 8,
+   "effort": 12.1
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:19:30+00:00",
+  "runtime_ms": 896.3,
+  "raw_answer": "{\"chosen\":[4,8,5,2,10],\"reason\":\"Best trade‑off of high alone scores with manageable penalties\"}",
+  "bits": "001011001010",
+  "decision": [
+   "Reroute backhaul traffic · Kolkata window 350",
+   "Load-balance to neighbours · Kolkata window 94",
+   "Activate an extra carrier · Kolkata window 94",
+   "Load-balance to neighbours · Kolkata window 393",
+   "Reroute backhaul traffic · Kolkata window 393"
+  ],
+  "objective": 27.8745,
+  "gap_pct": 30.38,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 7,
+   "bad_kpis": 12,
+   "actions": 5,
+   "effort": 9.0
+  }
+ }
+}

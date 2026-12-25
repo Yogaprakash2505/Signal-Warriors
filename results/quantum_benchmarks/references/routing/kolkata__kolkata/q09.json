@@ -1,0 +1,350 @@
+{
+ "goal": "routing",
+ "dataset": "kolkata__kolkata",
+ "qubits": 9,
+ "problem_hash": "2814c61ca0e5fa47",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Kolkata · Airtel · n258 · 5G NSA",
+   "detail": "30 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Kolkata · BSNL · n28 · 5G NSA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Kolkata · Airtel · n28 · 5G SA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Kolkata · Vi · n78 · 5G NSA",
+   "detail": "27 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Kolkata · Airtel · n78 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Kolkata · Jio · n78 · 5G NSA",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Kolkata · Jio · n78 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Kolkata · Airtel · n258 · 4G",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Kolkata · Jio · n258 · 5G SA",
+   "detail": "26 Mbps; 0 = Kolkata → Core, 1 = Kolkata → Chennai → Core"
+  }
+ ],
+ "context": {
+  "traffic_scale": 1.6,
+  "shortest_path_plan": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.0
+  },
+  "paths": {
+   "Kolkata": {
+    "main": "Kolkata → Core",
+    "second": "Kolkata → Chennai → Core"
+   }
+  }
+ },
+ "unit": "ms (negative cost)",
+ "linear": [
+  -0.119120905325477,
+  -0.10799283963347965,
+  -0.10665048629268717,
+  -0.1065228409876335,
+  -0.10485741585912377,
+  -0.1041774522272973,
+  -0.10381486735310673,
+  -0.10283326989898826,
+  -0.102376199004708
+ ],
+ "quadratic": [
+  [
+   0.0,
+   0.010775767044672622,
+   0.01063559710224568,
+   0.010622277182351696,
+   0.010448630162254951,
+   0.010377808721596141,
+   0.010340061653174915,
+   0.010237934242393927,
+   0.010190410624158956
+  ],
+  [
+   0.0,
+   0.0,
+   0.00959497036648319,
+   0.009582953717541143,
+   0.00942629697358602,
+   0.009362404968473353,
+   0.009328351214890791,
+   0.009236216333263663,
+   0.009193342604192418
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.009458299754134253,
+   0.009303680783146005,
+   0.009240619877911525,
+   0.009207009091651779,
+   0.009116072690002888,
+   0.009073756657484533
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.009292028942486812,
+   0.009229047014125758,
+   0.009195478321692646,
+   0.00910465580792177,
+   0.009062392771597044
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.009078175738143776,
+   0.009045155807836665,
+   0.008955818009499522,
+   0.00891424586555051
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.008983847200359246,
+   0.008895114938966686,
+   0.008853824573497726
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.008862760853318805,
+   0.008821620672758075
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00873449070115639
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 84.5115731027305,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -84.511573,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 144%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.0,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "111111111",
+  "decision": [
+   "Kolkata · Airtel · n258 · 5G NSA",
+   "Kolkata · BSNL · n28 · 5G NSA",
+   "Kolkata · Airtel · n28 · 5G SA",
+   "Kolkata · Vi · n78 · 5G NSA",
+   "Kolkata · Airtel · n78 · 4G",
+   "Kolkata · Jio · n78 · 5G NSA",
+   "Kolkata · Jio · n78 · 4G",
+   "Kolkata · Airtel · n258 · 4G",
+   "Kolkata · Jio · n258 · 5G SA"
+  ],
+  "objective": -83.893008,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 124%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 63.6,
+   "load_spread_pct": 56.5,
+   "average_delay_ms": 460.43,
+   "groups_moved": 9,
+   "links": {
+    "Chennai – Core": 60.0,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 123.9,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 24.2,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 1.869,
+  "bits": "111111111",
+  "decision": [
+   "Kolkata · Airtel · n258 · 5G NSA",
+   "Kolkata · BSNL · n28 · 5G NSA",
+   "Kolkata · Airtel · n28 · 5G SA",
+   "Kolkata · Vi · n78 · 5G NSA",
+   "Kolkata · Airtel · n78 · 4G",
+   "Kolkata · Jio · n78 · 5G NSA",
+   "Kolkata · Jio · n78 · 4G",
+   "Kolkata · Airtel · n258 · 4G",
+   "Kolkata · Jio · n258 · 5G SA"
+  ],
+  "objective": -83.893008,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 124%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 63.6,
+   "load_spread_pct": 56.5,
+   "average_delay_ms": 460.43,
+   "groups_moved": 9,
+   "links": {
+    "Chennai – Core": 60.0,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 123.9,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 24.2,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:29:33+00:00",
+  "runtime_ms": 565.0,
+  "raw_answer": "{\"chosen\": [], \"reason\": \"All pair penalties are negative, so selecting any decisions reduces the total score.\"}",
+  "bits": "000000000",
+  "decision": [],
+  "objective": -84.511573,
+  "gap_pct": 100.0,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 144%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.0,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  }
+ }
+}

@@ -1,0 +1,204 @@
+{
+ "run_id": "routing_mumbai__mumbai_q09_s512_aer",
+ "config_hash": "e024575742002864",
+ "goal": "routing",
+ "dataset": "mumbai__mumbai",
+ "qubits": 9,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "9f8f49a9b8fe0948",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai · Airtel · n258 · 5G SA",
+   "detail": "27 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai · Vi · n258 · 4G",
+   "detail": "27 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai · Jio · n78 · 5G NSA",
+   "detail": "27 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Mumbai · Airtel · n258 · 5G NSA",
+   "detail": "27 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Mumbai · BSNL · n78 · 4G",
+   "detail": "27 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Mumbai · Jio · n28 · 5G NSA",
+   "detail": "26 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Mumbai · Airtel · n78 · 5G SA",
+   "detail": "26 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Mumbai · Jio · n28 · 5G SA",
+   "detail": "26 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Mumbai · BSNL · n78 · 5G SA",
+   "detail": "26 Mbps; 0 = Mumbai → Core, 1 = Mumbai → Chennai → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:40+00:00",
+ "seed": 172933164,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.1445
+  },
+  {
+   "round": 2,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.873
+  },
+  {
+   "round": 3,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.8926
+  },
+  {
+   "round": 4,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.875
+  },
+  {
+   "round": 5,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.8789
+  },
+  {
+   "round": 6,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.8828
+  },
+  {
+   "round": 7,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.8867
+  },
+  {
+   "round": 8,
+   "best_objective": -83.124655,
+   "best_answer_share": 0.8887
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 79.9,
+  "execution_ms": 6.9,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111111",
+  "decision": [
+   "Mumbai · Airtel · n258 · 5G SA",
+   "Mumbai · Vi · n258 · 4G",
+   "Mumbai · Jio · n78 · 5G NSA",
+   "Mumbai · Airtel · n258 · 5G NSA",
+   "Mumbai · BSNL · n78 · 4G",
+   "Mumbai · Jio · n28 · 5G NSA",
+   "Mumbai · Airtel · n78 · 5G SA",
+   "Mumbai · Jio · n28 · 5G SA",
+   "Mumbai · BSNL · n78 · 5G SA"
+  ],
+  "objective": -83.124655,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 162%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 162.3,
+   "average_link_pct": 63.9,
+   "load_spread_pct": 56.1,
+   "average_delay_ms": 441.2,
+   "groups_moved": 9,
+   "links": {
+    "Chennai – Core": 59.8,
+    "Core – Mumbai": 162.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 23.8,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "111111111",
+  "exact_objective": -83.124655,
+  "success_probability": 0.90625,
+  "optimal_shots": 464,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.6325,
+  "average_objective": -83.136436,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111111",
+  "most_common_is_best": true,
+  "distinct_answers": 12
+ },
+ "counts": {
+  "111111111": 464,
+  "101111111": 8,
+  "111101111": 7,
+  "011111111": 7,
+  "111111110": 6,
+  "111111101": 6,
+  "111011111": 5,
+  "111110111": 4,
+  "110111111": 2,
+  "111111011": 1,
+  "111100111": 1,
+  "110011111": 1
+ }
+}

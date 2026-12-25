@@ -16,3 +16,6 @@ demo_video/
 
 # Plain approver codes copied for the team (secret)
 docs/APPROVER_CODES.md
+
+# Live runs started from the Quantum experiments page (the benchmark results are kept in git)
+results/live_runs/

@@ -1,0 +1,205 @@
+{
+ "run_id": "kpi_chennai__chennai_q09_s512_aer",
+ "config_hash": "e1ad954e78f025cb",
+ "goal": "kpi",
+ "dataset": "chennai__chennai",
+ "qubits": 9,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "b4deede5c2cd4ed9",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reroute backhaul traffic · Chennai window 295",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Chennai window 295",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Load-balance to neighbours · Chennai window 295",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Adjust antenna tilt · Chennai window 142",
+   "detail": "tilt, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Activate standby small cell · Chennai window 142",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 5,
+   "label": "Apply QoS traffic shaping · Chennai window 142",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 6,
+   "label": "Reroute backhaul traffic · Chennai window 231",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Apply QoS traffic shaping · Chennai window 231",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 8,
+   "label": "Reduce neighbour transmit power · Chennai window 231",
+   "detail": "power, effort 1.5, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:29+00:00",
+ "seed": 1747785164,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 29.563,
+   "best_answer_share": 0.0137
+  },
+  {
+   "round": 2,
+   "best_objective": 29.563,
+   "best_answer_share": 0.2461
+  },
+  {
+   "round": 3,
+   "best_objective": 29.563,
+   "best_answer_share": 0.5762
+  },
+  {
+   "round": 4,
+   "best_objective": 29.563,
+   "best_answer_share": 0.6055
+  },
+  {
+   "round": 5,
+   "best_objective": 29.563,
+   "best_answer_share": 0.6367
+  },
+  {
+   "round": 6,
+   "best_objective": 29.563,
+   "best_answer_share": 0.623
+  },
+  {
+   "round": 7,
+   "best_objective": 29.563,
+   "best_answer_share": 0.6074
+  },
+  {
+   "round": 8,
+   "best_objective": 29.563,
+   "best_answer_share": 0.6367
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 93,
+  "two_qubit_gates": 84,
+  "native_depth": 456,
+  "native_two_qubit_gates": 168
+ },
+ "timing": {
+  "learning_ms": 51.9,
+  "execution_ms": 4.0,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110101100",
+  "decision": [
+   "Reroute backhaul traffic · Chennai window 295",
+   "Apply QoS traffic shaping · Chennai window 295",
+   "Adjust antenna tilt · Chennai window 142",
+   "Apply QoS traffic shaping · Chennai window 142",
+   "Reroute backhaul traffic · Chennai window 231"
+  ],
+  "objective": 29.563,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 6,
+   "bad_kpis": 7,
+   "actions": 5,
+   "effort": 6.1
+  },
+  "exact_bits": "110101100",
+  "exact_objective": 29.563,
+  "success_probability": 0.617188,
+  "optimal_shots": 316,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.6325,
+  "average_objective": 28.459594,
+  "feasible_share": 0.959,
+  "most_common_bits": "110101100",
+  "most_common_is_best": true,
+  "distinct_answers": 36
+ },
+ "counts": {
+  "110101100": 316,
+  "110101110": 31,
+  "110101101": 30,
+  "100101100": 20,
+  "111101100": 16,
+  "110100100": 15,
+  "110111100": 12,
+  "010101100": 7,
+  "110011100": 7,
+  "110001100": 6,
+  "111101110": 6,
+  "101101100": 5,
+  "011101100": 5,
+  "110101000": 4,
+  "100111100": 4,
+  "100101110": 3,
+  "100101101": 3,
+  "110111000": 2,
+  "100011100": 2,
+  "110100110": 2,
+  "010101000": 1,
+  "101101000": 1,
+  "100100100": 1,
+  "110110100": 1,
+  "100001100": 1,
+  "111011100": 1,
+  "111111100": 1,
+  "111100110": 1,
+  "110010110": 1,
+  "110001110": 1,
+  "110111110": 1,
+  "110101001": 1,
+  "111100101": 1,
+  "110001101": 1,
+  "111101101": 1,
+  "000011101": 1
+ }
+}

@@ -1,0 +1,275 @@
+{
+ "run_id": "routing_delhi__delhi_q12_s1024_aer",
+ "config_hash": "4f6ad6f91adca414",
+ "goal": "routing",
+ "dataset": "delhi__delhi",
+ "qubits": 12,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "69e8165d1d9cf3b2",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi · Jio · n28 · 4G",
+   "detail": "29 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi · Jio · n258 · 5G SA",
+   "detail": "27 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi · Vi · n28 · 4G",
+   "detail": "27 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Delhi · BSNL · n78 · 5G NSA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Delhi · Jio · n258 · 4G",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Delhi · Airtel · n78 · 5G SA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Delhi · Vi · n258 · 5G NSA",
+   "detail": "26 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Delhi · Vi · n78 · 5G NSA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Delhi · Airtel · n78 · 5G NSA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 9,
+   "label": "Delhi · Airtel · n28 · 5G NSA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 10,
+   "label": "Delhi · BSNL · n78 · 5G SA",
+   "detail": "25 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 11,
+   "label": "Delhi · Airtel · n78 · 4G",
+   "detail": "24 Mbps; 0 = Delhi → Kolkata → Core, 1 = Delhi → Mumbai → Chennai → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:39+00:00",
+ "seed": 1165076863,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.0039
+  },
+  {
+   "round": 2,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.3867
+  },
+  {
+   "round": 3,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.5508
+  },
+  {
+   "round": 4,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.502
+  },
+  {
+   "round": 5,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.5264
+  },
+  {
+   "round": 6,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.5244
+  },
+  {
+   "round": 7,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.5283
+  },
+  {
+   "round": 8,
+   "best_objective": -82.76947,
+   "best_answer_share": 0.5488
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 176.8,
+  "execution_ms": 17.4,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111111111",
+  "decision": [
+   "Delhi · Jio · n28 · 4G",
+   "Delhi · Jio · n258 · 5G SA",
+   "Delhi · Vi · n28 · 4G",
+   "Delhi · BSNL · n78 · 5G NSA",
+   "Delhi · Jio · n258 · 4G",
+   "Delhi · Airtel · n78 · 5G SA",
+   "Delhi · Vi · n258 · 5G NSA",
+   "Delhi · Vi · n78 · 5G NSA",
+   "Delhi · Airtel · n78 · 5G NSA",
+   "Delhi · Airtel · n28 · 5G NSA",
+   "Delhi · BSNL · n78 · 5G SA",
+   "Delhi · Airtel · n78 · 4G"
+  ],
+  "objective": -82.76947,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 118%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 64.0,
+   "load_spread_pct": 53.3,
+   "average_delay_ms": 447.47,
+   "groups_moved": 12,
+   "links": {
+    "Chennai – Core": 63.5,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 118.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 31.2,
+    "Delhi – Kolkata": 54.5,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 31.2,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "111111111111",
+  "exact_objective": -82.76947,
+  "success_probability": 0.546875,
+  "optimal_shots": 560,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.2212,
+  "average_objective": -82.800175,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111111111",
+  "most_common_is_best": true,
+  "distinct_answers": 62
+ },
+ "counts": {
+  "111111111111": 560,
+  "111111111110": 41,
+  "111111110111": 37,
+  "111111111101": 35,
+  "111110111111": 34,
+  "111111011111": 33,
+  "111011111111": 33,
+  "111111101111": 32,
+  "111111111011": 31,
+  "111101111111": 29,
+  "011111111111": 27,
+  "110111111111": 25,
+  "101111111111": 25,
+  "111111110101": 5,
+  "111110101111": 4,
+  "101110111111": 4,
+  "111111101110": 3,
+  "110111111101": 3,
+  "101111111101": 3,
+  "111011111011": 3,
+  "111101011111": 3,
+  "111010111111": 3,
+  "111111110110": 2,
+  "111111101101": 2,
+  "111111101011": 2,
+  "111111011011": 2,
+  "111110111011": 2,
+  "111101110111": 2,
+  "111011110111": 2,
+  "111111001111": 2,
+  "111011101111": 2,
+  "111100111111": 2,
+  "110011111111": 2,
+  "111111011010": 1,
+  "111111111010": 1,
+  "111111011110": 1,
+  "111110111110": 1,
+  "111101111110": 1,
+  "110111111110": 1,
+  "011111111110": 1,
+  "111111111001": 1,
+  "111111011101": 1,
+  "111101111101": 1,
+  "011111111101": 1,
+  "101111110011": 1,
+  "111101111011": 1,
+  "110111111011": 1,
+  "101111111011": 1,
+  "111111100111": 1,
+  "111111010111": 1,
+  "111110110111": 1,
+  "101111110111": 1,
+  "011111110111": 1,
+  "111101101111": 1,
+  "101111101111": 1,
+  "111011011111": 1,
+  "011110111111": 1,
+  "111001111111": 1,
+  "110101111111": 1,
+  "101101111111": 1,
+  "011101111111": 1,
+  "001111111111": 1
+ }
+}

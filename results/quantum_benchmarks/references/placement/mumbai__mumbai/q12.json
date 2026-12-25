@@ -1,0 +1,353 @@
+{
+ "goal": "placement",
+ "dataset": "mumbai__mumbai",
+ "qubits": 12,
+ "problem_hash": "3483054338b75198",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai · 1.5 km north, 1.5 km east",
+   "detail": "covers 78.9% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai · 1.5 km south, 1.5 km east",
+   "detail": "covers 76.3% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai · 1.5 km west, 1.5 km north",
+   "detail": "covers 71.8% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Mumbai · 4.5 km south, 1.5 km east",
+   "detail": "covers 46.3% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Mumbai · 4.5 km west, 4.5 km south",
+   "detail": "covers 12.4% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Mumbai · 1.5 km west, 1.5 km south",
+   "detail": "covers 65.4% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Mumbai · 4.5 km east, 1.5 km south",
+   "detail": "covers 45.0% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Mumbai · 4.5 km east, 1.5 km north",
+   "detail": "covers 42.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Mumbai · 4.5 km north, 1.5 km east",
+   "detail": "covers 41.4% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "Mumbai · 4.5 km north, 1.5 km west",
+   "detail": "covers 38.9% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "Mumbai · 4.5 km south, 1.5 km west",
+   "detail": "covers 36.0% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "Mumbai · 4.5 km west, 1.5 km south",
+   "detail": "covers 27.8% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Mumbai"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 86.5,
+  "penalty": 0.8681
+ },
+ "unit": "share of demand",
+ "linear": [
+  -3.3934469391931574,
+  -3.3675747397310953,
+  -3.3218969930713826,
+  -3.066850340020213,
+  -2.7285108332426335,
+  -3.258137724211438,
+  -3.054639912558267,
+  -3.024563950539625,
+  -3.0186524971120465,
+  -2.9931796344235004,
+  -2.9645627128744296,
+  -2.8826862860433855
+ ],
+ "quadratic": [
+  [
+   0.0,
+   2.339280661571011,
+   2.388369879252239,
+   2.0420878043582884,
+   1.7818148886378469,
+   2.263869780031502,
+   2.081613867635153,
+   2.1358088403671873,
+   2.1434424768682927,
+   2.106248449779988,
+   1.9784468603262428,
+   1.929384620106416
+  ],
+  [
+   0.0,
+   0.0,
+   2.259505346711806,
+   2.18894880555241,
+   1.8374325584519948,
+   2.336062895577639,
+   2.1775535215656943,
+   2.086835787150975,
+   1.9648935343404197,
+   1.9278207835722996,
+   2.076006454060506,
+   1.9691087313394822
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.9797310994822153,
+   1.8265330154223913,
+   2.276862296399495,
+   1.9709132050477847,
+   2.0246901572878246,
+   2.1051487160020743,
+   2.1043736431214577,
+   1.9929478991875842,
+   1.9865432615076586
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.819167663790721,
+   2.0886904308249967,
+   2.0571593027518382,
+   1.912810663045011,
+   1.7361821549360341,
+   1.7361821549360341,
+   2.0377659683541225,
+   1.865378772399431
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.8604197557746165,
+   1.7361821549360341,
+   1.7361821549360341,
+   1.7361821549360341,
+   1.7361821549360341,
+   1.857897739797901,
+   1.854584962490101
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.027534633148897,
+   1.971655743538956,
+   1.929912639113979,
+   1.9377331252374965,
+   2.0902102865863754,
+   2.0140461184337406
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0422001953834226,
+   1.851861333654856,
+   1.7857310883816568,
+   1.8961660085537648,
+   1.7361821549360341
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.9661340113430414,
+   1.8944333600183343,
+   1.8007149287299435,
+   1.7361821549360341
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.078860768319322,
+   1.7361821549360341,
+   1.7772237692298647
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.7361821549360341,
+   1.822293105691879
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.9240844394517214
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 3.4723643098720682,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -3.472364,
+  "gap_pct": 4.56,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 86.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "010000000100",
+  "decision": [
+   "Mumbai · 1.5 km south, 1.5 km east",
+   "Mumbai · 4.5 km north, 1.5 km west"
+  ],
+  "objective": 0.960569,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 86.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 96.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 7.043,
+  "bits": "110000000000",
+  "decision": [
+   "Mumbai · 1.5 km north, 1.5 km east",
+   "Mumbai · 1.5 km south, 1.5 km east"
+  ],
+  "objective": 0.949377,
+  "gap_pct": 0.01,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 86.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 94.9,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:40:22+00:00",
+  "runtime_ms": 570.9,
+  "raw_answer": "{\"chosen\":[0],\"reason\":\"Greedy with one best cell suffices\"}",
+  "bits": "100000000000",
+  "decision": [
+   "Mumbai · 1.5 km north, 1.5 km east"
+  ],
+  "objective": -0.078917,
+  "gap_pct": 1.07,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "1 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 86.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.9,
+   "coverage_restored": false,
+   "cells_used": 1,
+   "uncovered_hotspots": 1
+  }
+ }
+}

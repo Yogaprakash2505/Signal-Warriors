@@ -1,0 +1,359 @@
+{
+ "goal": "spectrum",
+ "dataset": "new-york__new-york",
+ "qubits": 12,
+ "problem_hash": "d32cf0955823f5c8",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "New York A",
+   "detail": "190 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "New York B",
+   "detail": "190 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "New York C",
+   "detail": "190 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "133 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "133 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "133 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "133 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "133 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "133 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "43 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "38 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "38 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "context": {
+  "location": "New York",
+  "bandwidth_mhz": 100.0,
+  "cells_fixed_on_full_band": 3,
+  "full_band_plan": {
+   "fairness_score": 5.4742,
+   "total_capacity_mbps": 4132.0,
+   "weakest_cell_mbps": 40.6,
+   "average_sinr_db": 10.32,
+   "demand_served_pct": 90.5,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "unit": "fairness score",
+ "linear": [
+  0.03225439448529599,
+  0.09120449437568645,
+  0.09169194302209682,
+  0.06931301136321188,
+  0.06723790835010135,
+  0.06926340420040233,
+  0.0654551671401773,
+  0.0685693740517106,
+  0.06702662337619003,
+  0.019491533907002534,
+  0.014846541195447926,
+  0.017785568692582743
+ ],
+ "quadratic": [
+  [
+   0.0,
+   -0.0013701187803683013,
+   -0.0014148137419631723,
+   0.0022082507585867717,
+   -0.002986307484182049,
+   -0.00011072164367575965,
+   0.0003728241088758466,
+   -1.2047235459888839e-05,
+   -4.06475863368172e-05,
+   -0.18213655193981726,
+   0.0108591945466614,
+   -0.007482607377577999
+  ],
+  [
+   0.0,
+   0.0,
+   -0.0025523441364914135,
+   -2.8616686186921925e-05,
+   0.0067920563287628966,
+   -2.7103735817490815e-05,
+   -0.020985671373777492,
+   0.006138763096728894,
+   -0.009773423082732435,
+   -0.0001057698234481208,
+   -0.00016986911772320923,
+   0.0028088467576230514
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   -0.00025400044086154594,
+   -0.023022952732317137,
+   0.0028781142535105886,
+   -0.0002891346498312686,
+   -2.909982674204059e-05,
+   0.0021918062508348157,
+   0.00021667732022745412,
+   -0.000853185593856054,
+   -0.00018285577918319973
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0030223981120922616,
+   -0.0034460941596616834,
+   0.00027464764809614906,
+   -4.105841014734324e-06,
+   -3.743881085505052e-05,
+   -2.0709716874733886e-05,
+   4.797727011229824e-05,
+   -9.442401458947813e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0030093343656485416,
+   -0.0009839529108273126,
+   0.0010732775101089942,
+   -0.0010670644188621736,
+   -0.0003155861991697151,
+   -0.0005529222787323818,
+   0.000390006906315854
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -4.4604780088164375e-05,
+   -4.130924954992565e-06,
+   0.00024138613328616998,
+   2.207987347091489e-05,
+   -1.8463748075348008e-05,
+   -6.6919565950840365e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002592037888865306,
+   -0.002301385527594846,
+   -6.174549293636034e-05,
+   4.3252845237873316e-05,
+   -0.0001697342015560821
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0028074966165529958,
+   -3.7976096312064556e-06,
+   -3.5700984177822193e-06,
+   1.522045863833199e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.6277713459800225e-05,
+   -1.1343481222780838e-05,
+   -1.8450665453251247e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -6.305580169829739e-05,
+   -9.585717872973021e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -2.4934258354036842e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": -5.474185550917072,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.474186,
+  "gap_pct": 17.87,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4742,
+   "total_capacity_mbps": 4132.0,
+   "weakest_cell_mbps": 40.6,
+   "average_sinr_db": 10.32,
+   "demand_served_pct": 90.5,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "100000000100",
+  "decision": [
+   "New York A",
+   "Small cell 3"
+  ],
+  "objective": 5.604576,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.6046,
+   "total_capacity_mbps": 4163.0,
+   "weakest_cell_mbps": 114.1,
+   "average_sinr_db": 12.48,
+   "demand_served_pct": 96.0,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 6.994,
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.474186,
+  "gap_pct": 17.87,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4742,
+   "total_capacity_mbps": 4132.0,
+   "weakest_cell_mbps": 40.6,
+   "average_sinr_db": 10.32,
+   "demand_served_pct": 90.5,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:50:41+00:00",
+  "runtime_ms": 658.9,
+  "raw_answer": "{\"chosen\":[0,9,10,11],\"reason\":\"Only these cells give a positive net contribution when combined with the high 0‑9 pair value.\"}",
+  "bits": "100000000111",
+  "decision": [
+   "New York A",
+   "Small cell 3",
+   "Small cell 1",
+   "Small cell 2"
+  ],
+  "objective": 5.568751,
+  "gap_pct": 4.91,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5668,
+   "total_capacity_mbps": 3955.0,
+   "weakest_cell_mbps": 58.5,
+   "average_sinr_db": 13.2,
+   "demand_served_pct": 95.9,
+   "cells_on_full_band": 11,
+   "cells_on_sub_bands": 4
+  }
+ }
+}

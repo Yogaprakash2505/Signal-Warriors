@@ -1,0 +1,249 @@
+{
+ "run_id": "routing_all-locations__5g-network-data_q12_s256_aer",
+ "config_hash": "c18ecee6c0628942",
+ "goal": "routing",
+ "dataset": "all-locations__5g-network-data",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "876bcbe534da84a0",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Berlin · AT&T · n260 · 5G NSA",
+   "detail": "41 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "New York · T-Mobile · n78 · 4G",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "New York · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Berlin · T-Mobile · n260 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Berlin · T-Mobile · n41 · 5G SA",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Berlin · AT&T · n41 · 4G",
+   "detail": "39 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "San Francisco · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Tokyo · Verizon · n260 · 4G",
+   "detail": "38 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Berlin · T-Mobile · n78 · 5G SA",
+   "detail": "38 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 9,
+   "label": "San Francisco · T-Mobile · n260 · 5G NSA",
+   "detail": "38 Mbps; 0 = San Francisco → Core, 1 = San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 10,
+   "label": "Berlin · Verizon · n41 · 4G",
+   "detail": "38 Mbps; 0 = Berlin → Mumbai → Core, 1 = Berlin → Mumbai → Chennai → Core"
+  },
+  {
+   "qubit": 11,
+   "label": "Tokyo · T-Mobile · n78 · 5G SA",
+   "detail": "37 Mbps; 0 = Tokyo → Core, 1 = Tokyo → San Francisco → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:35+00:00",
+ "seed": 2093335682,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 2,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.2305
+  },
+  {
+   "round": 3,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.4688
+  },
+  {
+   "round": 4,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.6133
+  },
+  {
+   "round": 5,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.5078
+  },
+  {
+   "round": 6,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.5156
+  },
+  {
+   "round": 7,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.5508
+  },
+  {
+   "round": 8,
+   "best_objective": -82.338365,
+   "best_answer_share": 0.543
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 183,
+  "two_qubit_gates": 252,
+  "native_depth": 990,
+  "native_two_qubit_gates": 504
+ },
+ "timing": {
+  "learning_ms": 151.9,
+  "execution_ms": 13.1,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111101110",
+  "decision": [
+   "Berlin · AT&T · n260 · 5G NSA",
+   "New York · T-Mobile · n78 · 4G",
+   "New York · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n260 · 5G SA",
+   "Berlin · T-Mobile · n41 · 5G SA",
+   "Berlin · AT&T · n41 · 4G",
+   "San Francisco · T-Mobile · n41 · 5G NSA",
+   "Berlin · T-Mobile · n78 · 5G SA",
+   "San Francisco · T-Mobile · n260 · 5G NSA",
+   "Berlin · Verizon · n41 · 4G"
+  ],
+  "objective": -82.338365,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 161%",
+   "Berlin – Mumbai at 120%",
+   "Berlin – New York at 104%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 160.7,
+   "average_link_pct": 64.8,
+   "load_spread_pct": 53.0,
+   "average_delay_ms": 415.54,
+   "groups_moved": 10,
+   "links": {
+    "Chennai – Core": 59.2,
+    "Core – Mumbai": 160.7,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 53.0,
+    "Core – San Francisco": 68.6,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 23.3,
+    "Berlin – Mumbai": 119.9,
+    "Berlin – New York": 104.2,
+    "New York – San Francisco": 7.9,
+    "San Francisco – Tokyo": 15.5
+   }
+  },
+  "exact_bits": "111111101110",
+  "exact_objective": -82.338365,
+  "success_probability": 0.523438,
+  "optimal_shots": 134,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": -82.438403,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111101110",
+  "most_common_is_best": true,
+  "distinct_answers": 36
+ },
+ "counts": {
+  "111111101110": 134,
+  "111110101110": 18,
+  "111111101010": 16,
+  "111111001110": 12,
+  "111111101100": 10,
+  "111111100110": 10,
+  "111101101110": 8,
+  "011111101110": 7,
+  "111011101110": 4,
+  "111111001010": 3,
+  "111011101100": 2,
+  "111101101010": 2,
+  "111011101010": 2,
+  "111110001110": 2,
+  "111101001110": 2,
+  "011111001110": 2,
+  "101111101110": 2,
+  "111111111110": 2,
+  "011111101000": 1,
+  "111111111000": 1,
+  "011111101100": 1,
+  "111111100010": 1,
+  "011011101010": 1,
+  "011111101010": 1,
+  "111110000110": 1,
+  "011100100110": 1,
+  "111110100110": 1,
+  "011111100110": 1,
+  "100110001110": 1,
+  "111001001110": 1,
+  "101111001110": 1,
+  "111100101110": 1,
+  "011110101110": 1,
+  "011111111110": 1,
+  "011111101111": 1,
+  "111111101111": 1
+ }
+}

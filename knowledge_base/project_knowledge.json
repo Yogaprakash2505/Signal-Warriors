@@ -281,7 +281,7 @@
       "api/main.py",
       "api/data_sources.py"
     ],
-    "content": "Main endpoints: GET /api/ops/status, POST /api/ops/batches/next, POST /api/ops/schedule {mode: off|demo|real}, POST /api/ops/reset (needs a signed-in team member; the audit trail is kept), GET /api/ops/incidents, GET /api/ops/incidents/{id}, POST /api/ops/incidents/{id}/decision {decision: approve|reject|request_changes, solution: ai|quantum, comment}, POST /api/ops/incidents/{id}/work {status: in_progress|resolved, note}, GET /api/ops/team, /api/ops/events, /api/ops/agents, /api/ops/actions. Also GET /api/kpis (KPI names and learned limits), GET /api/live (simulated live telemetry), GET /api/towers, /api/towers/{id}/snapshot, /api/towers/{id}/forecast, /api/network/scenarios, /topology, /routing, /placement, /spectrum and POST /api/chat. Security: POST /api/security/login, GET /api/security/keys, /quorum, /audit, /link, /benchmark, POST /api/security/audit/verify and /audit/tamper-test. Qiskit: GET /api/qiskit/status, GET and POST /api/qiskit/incidents/{id}/runs. The attack lab uses /api/lab. Decisions, work updates, Start over and IBM hardware runs need the X-Approver-Role and X-Approver-Code headers; reading pages, processing files and changing the schedule need no sign-in. There are 47 endpoints in total, listed at http://127.0.0.1:8000/docs."
+    "content": "Main endpoints: GET /api/ops/status, POST /api/ops/batches/next, POST /api/ops/schedule {mode: off|demo|real}, POST /api/ops/reset (needs a signed-in team member; the audit trail is kept), GET /api/ops/incidents, GET /api/ops/incidents/{id}, POST /api/ops/incidents/{id}/decision {decision: approve|reject|request_changes, solution: ai|quantum, comment}, POST /api/ops/incidents/{id}/work {status: in_progress|resolved, note}, GET /api/ops/team, /api/ops/events, /api/ops/agents, /api/ops/actions. Also GET /api/kpis (KPI names and learned limits), GET /api/live (simulated live telemetry), GET /api/towers, /api/towers/{id}/snapshot, /api/towers/{id}/forecast, /api/network/scenarios, /topology, /routing, /placement, /spectrum and POST /api/chat. Security: POST /api/security/login, GET /api/security/keys, /quorum, /audit, /link, /benchmark, POST /api/security/audit/verify and /audit/tamper-test. Qiskit: GET /api/qiskit/status, GET and POST /api/qiskit/incidents/{id}/runs. The attack lab uses /api/lab. Decisions, work updates, Start over and IBM hardware runs need the X-Approver-Role and X-Approver-Code headers; reading pages, processing files and changing the schedule need no sign-in. The Quantum experiments page uses /api/experiments. There are 53 endpoints in total, listed at http://127.0.0.1:8000/docs."
   },
   {
     "id": "safety-and-limitations",
@@ -469,7 +469,7 @@
       "frontend/src/help/helpContent.js",
       "frontend/src/home/Home.jsx"
     ],
-    "content": "The dashboard has eight pages in the menu. Live home: a visual summary with a 3D tower for each location. Operations: simulated live telemetry, location health, alarms and events, the incident list with every step of an incident, the 15-minute files with the schedule (Manual, Fast demo, Real time) and the agent activity log. Human approval: sign-in, incidents waiting for a decision (choose the AI or quantum plan, then approve or sign a vote, request changes or reject), the work tracker and the decision history. Location data: the location CSV files, the 15-minute capture files and the scenario files. Network planning: routing, tower placement and spectrum tools for five scenarios. Quantum security: the signed audit trail, the approval group and witnesses, the encrypted tower link, the 5G quantum-risk check and the signing keys. Attack lab: nine attacks and a step-by-step view of how a report is locked. Key concepts: five help topics. Question-mark icons show a short explanation with a link to the full topic. The Ask about this project button opens this assistant on every page, and a switch changes between light and dark mode."
+    "content": "The dashboard has nine pages in the menu. Live home: a visual summary with a 3D tower for each location. Operations: simulated live telemetry, location health, alarms and events, the incident list with every step of an incident, the 15-minute files with the schedule (Manual, Fast demo, Real time) and the agent activity log. Human approval: sign-in, incidents waiting for a decision (choose the AI or quantum plan, then approve or sign a vote, request changes or reject), the work tracker and the decision history. Location data: the location CSV files, the 15-minute capture files and the scenario files. Network planning: routing, tower placement and spectrum tools for five scenarios. Quantum experiments: benchmark results for four telecom goals, live Aer runs and a comparison with the AI plan and the exact answer. Quantum security: the signed audit trail, the approval group and witnesses, the encrypted tower link, the 5G quantum-risk check and the signing keys. Attack lab: nine attacks and a step-by-step view of how a report is locked. Key concepts: five help topics. Question-mark icons show a short explanation with a link to the full topic. The Ask about this project button opens this assistant on every page, and a switch changes between light and dark mode."
   },
   {
     "id": "quantum",
@@ -526,6 +526,35 @@
       "data/team.json"
     ],
     "content": "High severity: any 2 of 3 people must sign the same plan: the NOC Shift Manager, the Duty Network Engineer and the RF Optimisation Engineer. The Shift Manager cannot approve alone, and is not required if the other two sign. Medium or low severity: one signature from the Duty Network Engineer or the NOC Shift Manager. Auto-approval by policy happens only if the incident is not high severity, all actions in the plan are low risk, the review passed and the AI did not ask for a human. Any one permitted person can reject, or request changes with a comment; that starts the voting again. The assigned engineer or the NOC Shift Manager updates the work status. Each person signs in with a personal approver code. The names in the team file are fictional."
+  },
+  {
+    "id": "quantum-experiments",
+    "title": "Quantum experiments and when quantum is better than AI",
+    "keywords": [
+      "experiment",
+      "experiments",
+      "benchmark",
+      "aer",
+      "shots",
+      "256",
+      "512",
+      "1024",
+      "9 qubits",
+      "12 qubits",
+      "ibm hardware",
+      "better than ai",
+      "advantage",
+      "comparison",
+      "workbook",
+      "excel"
+    ],
+    "sources": [
+      "experiments/problems.py",
+      "experiments/quantum.py",
+      "experiments/compare.py",
+      "results/quantum_benchmarks/summary.json"
+    ],
+    "content": "The Quantum experiments page tests four goals: KPI repair actions, traffic routing, emergency cell placement and spectrum allocation. Each problem has exactly 9 or 12 yes/no decisions, and one decision is one qubit. All 9 workbook sheets are used; 256, 512 and 1024 are shot counts. The method is BF-DCQO with 2 Trotter steps and 8 learning rounds on Qiskit Aer, a simulator. All 216 Aer runs are done, and 214 matched the exact best score within 0.1%; the other two were within 0.16%. This is not a quantum advantage: an ordinary computer checks all 512 or 4,096 answers in milliseconds, and a simple greedy rule found 59 of 72 best answers. The AI gets the same numbers and is graded by the same code; the page shows the current score. No quantum method predicts KPIs. IBM hardware runs need an IBM key and a signed-in person; the page shows how many are done."
   },
   {
     "id": "security",

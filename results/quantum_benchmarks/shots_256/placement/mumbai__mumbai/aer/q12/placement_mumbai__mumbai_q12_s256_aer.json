@@ -1,0 +1,241 @@
+{
+ "run_id": "placement_mumbai__mumbai_q12_s256_aer",
+ "config_hash": "a50943d2e569b4c5",
+ "goal": "placement",
+ "dataset": "mumbai__mumbai",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "3483054338b75198",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai · 1.5 km north, 1.5 km east",
+   "detail": "covers 78.9% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai · 1.5 km south, 1.5 km east",
+   "detail": "covers 76.3% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai · 1.5 km west, 1.5 km north",
+   "detail": "covers 71.8% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Mumbai · 4.5 km south, 1.5 km east",
+   "detail": "covers 46.3% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Mumbai · 4.5 km west, 4.5 km south",
+   "detail": "covers 12.4% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Mumbai · 1.5 km west, 1.5 km south",
+   "detail": "covers 65.4% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Mumbai · 4.5 km east, 1.5 km south",
+   "detail": "covers 45.0% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Mumbai · 4.5 km east, 1.5 km north",
+   "detail": "covers 42.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Mumbai · 4.5 km north, 1.5 km east",
+   "detail": "covers 41.4% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "Mumbai · 4.5 km north, 1.5 km west",
+   "detail": "covers 38.9% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "Mumbai · 4.5 km south, 1.5 km west",
+   "detail": "covers 36.0% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "Mumbai · 4.5 km west, 1.5 km south",
+   "detail": "covers 27.8% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:51+00:00",
+ "seed": 1492564638,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.949377,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 2,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 3,
+   "best_objective": 0.957602,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 4,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 5,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.0156
+  },
+  {
+   "round": 6,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.0312
+  },
+  {
+   "round": 7,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.0742
+  },
+  {
+   "round": 8,
+   "best_objective": 0.960569,
+   "best_answer_share": 0.2266
+  }
+ ],
+ "bias_fields": [
+  -1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 172.4,
+  "execution_ms": 17.8,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "010000000100",
+  "decision": [
+   "Mumbai · 1.5 km south, 1.5 km east",
+   "Mumbai · 4.5 km north, 1.5 km west"
+  ],
+  "objective": 0.960569,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 86.5,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 96.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  },
+  "exact_bits": "010000000100",
+  "exact_objective": 0.960569,
+  "success_probability": 0.320312,
+  "optimal_shots": 82,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 0.109294,
+  "feasible_share": 0.4297,
+  "most_common_bits": "010000000100",
+  "most_common_is_best": true,
+  "distinct_answers": 55
+ },
+ "counts": {
+  "010000000100": 82,
+  "010000001100": 15,
+  "010000100100": 13,
+  "010000000110": 12,
+  "010001000100": 11,
+  "010000010100": 11,
+  "010000000101": 10,
+  "110000000100": 9,
+  "011000000100": 7,
+  "010010000100": 7,
+  "010000000000": 6,
+  "010100000100": 6,
+  "000000000100": 5,
+  "000000001100": 5,
+  "010000011100": 3,
+  "010000000001": 3,
+  "011000000000": 2,
+  "010010000000": 2,
+  "010000010000": 2,
+  "001000000100": 2,
+  "000001000100": 2,
+  "000100100100": 2,
+  "010100010100": 2,
+  "010010010100": 2,
+  "010001010100": 2,
+  "010010001100": 2,
+  "010000000010": 2,
+  "000000000110": 2,
+  "110000000000": 1,
+  "001000000000": 1,
+  "010100000000": 1,
+  "010110000000": 1,
+  "010011000000": 1,
+  "100000100000": 1,
+  "100000000100": 1,
+  "101000000100": 1,
+  "111000000100": 1,
+  "000100000100": 1,
+  "011100000100": 1,
+  "000010000100": 1,
+  "011010000100": 1,
+  "010110000100": 1,
+  "110001000100": 1,
+  "010011000100": 1,
+  "110100100100": 1,
+  "000001010100": 1,
+  "010000110100": 1,
+  "110000001100": 1,
+  "010100001100": 1,
+  "000000101100": 1,
+  "010000101100": 1,
+  "010100000010": 1,
+  "000100000110": 1,
+  "010000001001": 1,
+  "000001000101": 1
+ }
+}

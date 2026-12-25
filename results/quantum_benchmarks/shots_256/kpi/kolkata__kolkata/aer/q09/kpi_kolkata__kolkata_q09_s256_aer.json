@@ -1,0 +1,197 @@
+{
+ "run_id": "kpi_kolkata__kolkata_q09_s256_aer",
+ "config_hash": "142cb94199d12bc7",
+ "goal": "kpi",
+ "dataset": "kolkata__kolkata",
+ "qubits": 9,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "e71551457fe8de0c",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reduce neighbour transmit power · Kolkata window 350",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Kolkata window 350",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Reroute backhaul traffic · Kolkata window 350",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Load-balance to neighbours · Kolkata window 94",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 4,
+   "label": "Activate an extra carrier · Kolkata window 94",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate standby small cell · Kolkata window 94",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 6,
+   "label": "Load-balance to neighbours · Kolkata window 393",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Apply QoS traffic shaping · Kolkata window 393",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 8,
+   "label": "Reroute backhaul traffic · Kolkata window 393",
+   "detail": "reroute, effort 1.5, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:31+00:00",
+ "seed": 1433583853,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.0273
+  },
+  {
+   "round": 2,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.1562
+  },
+  {
+   "round": 3,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.7031
+  },
+  {
+   "round": 4,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.7266
+  },
+  {
+   "round": 5,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.7188
+  },
+  {
+   "round": 6,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.7227
+  },
+  {
+   "round": 7,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.6758
+  },
+  {
+   "round": 8,
+   "best_objective": 39.1925,
+   "best_answer_share": 0.75
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 73,
+  "two_qubit_gates": 78,
+  "native_depth": 314,
+  "native_two_qubit_gates": 156
+ },
+ "timing": {
+  "learning_ms": 53.3,
+  "execution_ms": 5.8,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111110110",
+  "decision": [
+   "Reduce neighbour transmit power · Kolkata window 350",
+   "Apply QoS traffic shaping · Kolkata window 350",
+   "Reroute backhaul traffic · Kolkata window 350",
+   "Load-balance to neighbours · Kolkata window 94",
+   "Activate an extra carrier · Kolkata window 94",
+   "Load-balance to neighbours · Kolkata window 393",
+   "Apply QoS traffic shaping · Kolkata window 393"
+  ],
+  "objective": 39.1925,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 10,
+   "bad_kpis": 12,
+   "actions": 7,
+   "effort": 10.6
+  },
+  "exact_bits": "111110110",
+  "exact_objective": 39.1925,
+  "success_probability": 0.710938,
+  "optimal_shots": 182,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.3938,
+  "average_objective": 38.28516,
+  "feasible_share": 1.0,
+  "most_common_bits": "111110110",
+  "most_common_is_best": true,
+  "distinct_answers": 26
+ },
+ "counts": {
+  "111110110": 182,
+  "111110111": 16,
+  "101110110": 12,
+  "111100110": 8,
+  "110110110": 7,
+  "111110100": 5,
+  "111111110": 3,
+  "101110111": 3,
+  "110110111": 2,
+  "111111111": 2,
+  "111110000": 1,
+  "111010100": 1,
+  "110101100": 1,
+  "110110010": 1,
+  "111110010": 1,
+  "111010110": 1,
+  "100110110": 1,
+  "011110110": 1,
+  "101101110": 1,
+  "111101110": 1,
+  "101011110": 1,
+  "111110101": 1,
+  "101100111": 1,
+  "111100111": 1,
+  "111010111": 1,
+  "011110111": 1
+ }
+}

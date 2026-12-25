@@ -1,0 +1,376 @@
+{
+ "goal": "kpi",
+ "dataset": "delhi__delhi",
+ "qubits": 12,
+ "problem_hash": "42c730b61c7a0089",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reroute backhaul traffic · Delhi window 392",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Delhi window 392",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Activate standby small cell · Delhi window 392",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · Delhi window 392",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Reroute backhaul traffic · Delhi window 322",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate an extra carrier · Delhi window 322",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Move to a cleaner sub-band · Delhi window 322",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Reduce neighbour transmit power · Delhi window 322",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Reroute backhaul traffic · Delhi window 355",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 9,
+   "label": "Move to a cleaner sub-band · Delhi window 355",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 10,
+   "label": "Activate an extra carrier · Delhi window 355",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 11,
+   "label": "Reduce neighbour transmit power · Delhi window 355",
+   "detail": "power, effort 1.5, risk medium"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "Delhi window 392",
+    "bad_kpis": {
+     "signal strength": 0.64,
+     "download speed": 0.54,
+     "latency": 0.61,
+     "jitter": 0.79,
+     "internet ping": 0.98,
+     "congestion level": 0.79
+    }
+   },
+   {
+    "name": "Delhi window 322",
+    "bad_kpis": {
+     "download speed": 1.0,
+     "internet ping": 1.0
+    }
+   },
+   {
+    "name": "Delhi window 355",
+    "bad_kpis": {
+     "download speed": 0.95,
+     "jitter": 0.73,
+     "internet ping": 0.62
+    }
+   }
+  ],
+  "windows_checked": 414
+ },
+ "unit": "points",
+ "linear": [
+  -13.636000000000001,
+  -7.349999999999999,
+  -7.141000000000002,
+  -6.050000000000001,
+  -5.5,
+  -5.0,
+  -3.5,
+  -2.5,
+  -6.488999999999999,
+  -5.392999999999999,
+  -4.6160000000000005,
+  -4.489
+ ],
+ "quadratic": [
+  [
+   0.0,
+   3.4945,
+   0.6,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.7805,
+   1.7805,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   3.9200000000000004,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.6,
+   2.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.6,
+   0.0,
+   0.6,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.6905000000000001,
+   0.6,
+   1.6905000000000001
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.456,
+   3.5945
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.504
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 83.77,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 11,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "111011001011",
+  "decision": [
+   "Reroute backhaul traffic · Delhi window 392",
+   "Apply QoS traffic shaping · Delhi window 392",
+   "Activate standby small cell · Delhi window 392",
+   "Reroute backhaul traffic · Delhi window 322",
+   "Activate an extra carrier · Delhi window 322",
+   "Reroute backhaul traffic · Delhi window 355",
+   "Activate an extra carrier · Delhi window 355",
+   "Reduce neighbour transmit power · Delhi window 355"
+  ],
+  "objective": 40.5515,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 11,
+   "actions": 8,
+   "effort": 16.8
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 11.9,
+  "bits": "111011001100",
+  "decision": [
+   "Reroute backhaul traffic · Delhi window 392",
+   "Apply QoS traffic shaping · Delhi window 392",
+   "Activate standby small cell · Delhi window 392",
+   "Reroute backhaul traffic · Delhi window 322",
+   "Activate an extra carrier · Delhi window 322",
+   "Reroute backhaul traffic · Delhi window 355",
+   "Move to a cleaner sub-band · Delhi window 355"
+  ],
+  "objective": 40.5435,
+  "gap_pct": 0.02,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 14.8
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:18:28+00:00",
+  "runtime_ms": 503.6,
+  "raw_answer": "{\"chosen\":[0,8],\"reason\":\"Highest total score is achieved by choosing decisions 0 and 8.\"}",
+  "bits": "100000001000",
+  "decision": [
+   "Reroute backhaul traffic · Delhi window 392",
+   "Reroute backhaul traffic · Delhi window 355"
+  ],
+  "objective": 19.525,
+  "gap_pct": 43.44,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 5,
+   "bad_kpis": 11,
+   "actions": 2,
+   "effort": 3.0
+  }
+ }
+}

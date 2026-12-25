@@ -1,0 +1,203 @@
+{
+ "run_id": "kpi_delhi__delhi_q09_s1024_aer",
+ "config_hash": "4816b95fcb965453",
+ "goal": "kpi",
+ "dataset": "delhi__delhi",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "99400e1167cfe684",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reroute backhaul traffic · Delhi window 392",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Delhi window 392",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Activate standby small cell · Delhi window 392",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 3,
+   "label": "Reroute backhaul traffic · Delhi window 322",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Activate an extra carrier · Delhi window 322",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Move to a cleaner sub-band · Delhi window 322",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Reroute backhaul traffic · Delhi window 355",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Move to a cleaner sub-band · Delhi window 355",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Activate an extra carrier · Delhi window 355",
+   "detail": "carrier, effort 3.0, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:30+00:00",
+ "seed": 223123449,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.0303
+  },
+  {
+   "round": 2,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.1436
+  },
+  {
+   "round": 3,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.7236
+  },
+  {
+   "round": 4,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.6963
+  },
+  {
+   "round": 5,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.7334
+  },
+  {
+   "round": 6,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.7109
+  },
+  {
+   "round": 7,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.707
+  },
+  {
+   "round": 8,
+   "best_objective": 40.5435,
+   "best_answer_share": 0.7305
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 101,
+  "two_qubit_gates": 84,
+  "native_depth": 468,
+  "native_two_qubit_gates": 168
+ },
+ "timing": {
+  "learning_ms": 58.3,
+  "execution_ms": 6.3,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111110110",
+  "decision": [
+   "Reroute backhaul traffic · Delhi window 392",
+   "Apply QoS traffic shaping · Delhi window 392",
+   "Activate standby small cell · Delhi window 392",
+   "Reroute backhaul traffic · Delhi window 322",
+   "Activate an extra carrier · Delhi window 322",
+   "Reroute backhaul traffic · Delhi window 355",
+   "Move to a cleaner sub-band · Delhi window 355"
+  ],
+  "objective": 40.5435,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 14.8
+  },
+  "exact_bits": "111110110",
+  "exact_objective": 40.5435,
+  "success_probability": 0.729492,
+  "optimal_shots": 747,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": 39.539872,
+  "feasible_share": 0.9863,
+  "most_common_bits": "111110110",
+  "most_common_is_best": true,
+  "distinct_answers": 32
+ },
+ "counts": {
+  "111110110": 747,
+  "101110110": 49,
+  "111110010": 39,
+  "111010110": 35,
+  "111110101": 27,
+  "111101110": 24,
+  "110110110": 22,
+  "111110100": 21,
+  "111100110": 17,
+  "111110111": 6,
+  "011110110": 5,
+  "001110110": 4,
+  "111111110": 4,
+  "111101100": 2,
+  "111101010": 2,
+  "101010110": 2,
+  "110101110": 2,
+  "101101110": 2,
+  "111010100": 1,
+  "101110100": 1,
+  "111100010": 1,
+  "001110010": 1,
+  "101110010": 1,
+  "101100110": 1,
+  "110010110": 1,
+  "010101110": 1,
+  "111011110": 1,
+  "111100101": 1,
+  "111010101": 1,
+  "111110011": 1,
+  "101010111": 1,
+  "111101111": 1
+ }
+}

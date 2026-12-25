@@ -11,6 +11,7 @@ from config.settings import CONNECTION_ERRORS, STATUS_ERRORS, TIMEOUT_ERRORS, de
 from api.data_sources import TOWERS
 from agents.kpi_catalog import KPI_BY_KEY
 from agents.kpi_model import judge
+from api.experiment_routes import router as experiment_router
 from api.live_routes import router as live_router
 from api.project_assistant import answer_project_question
 from api.operations_routes import coordinator, router as operations_router
@@ -34,6 +35,7 @@ app.include_router(security_router)
 app.include_router(lab_router)
 app.include_router(qiskit_router)
 app.include_router(live_router)
+app.include_router(experiment_router)
 
 
 class ChatTurn(BaseModel):

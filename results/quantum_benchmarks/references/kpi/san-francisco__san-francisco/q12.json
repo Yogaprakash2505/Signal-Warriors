@@ -1,0 +1,376 @@
+{
+ "goal": "kpi",
+ "dataset": "san-francisco__san-francisco",
+ "qubits": 12,
+ "problem_hash": "39c2a569c1ec8889",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reduce neighbour transmit power · San Francisco window 360",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · San Francisco window 360",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Apply QoS traffic shaping · San Francisco window 360",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Move to a cleaner sub-band · San Francisco window 360",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Apply QoS traffic shaping · San Francisco window 220",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Move to a cleaner sub-band · San Francisco window 220",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Reduce neighbour transmit power · San Francisco window 220",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 7,
+   "label": "Activate an extra carrier · San Francisco window 220",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Activate standby small cell · San Francisco window 93",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 9,
+   "label": "Adjust antenna tilt · San Francisco window 93",
+   "detail": "tilt, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 10,
+   "label": "Reroute backhaul traffic · San Francisco window 93",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 11,
+   "label": "Activate an extra carrier · San Francisco window 93",
+   "detail": "carrier, effort 3.0, risk medium"
+  }
+ ],
+ "context": {
+  "windows": [
+   {
+    "name": "San Francisco window 360",
+    "bad_kpis": {
+     "download speed": 0.55,
+     "jitter": 0.98,
+     "internet ping": 0.67,
+     "dropped connections": 0.78
+    }
+   },
+   {
+    "name": "San Francisco window 220",
+    "bad_kpis": {
+     "signal strength": 0.68,
+     "upload speed": 0.92,
+     "jitter": 0.71,
+     "video quality": 0.6
+    }
+   },
+   {
+    "name": "San Francisco window 93",
+    "bad_kpis": {
+     "signal strength": 1.0,
+     "download speed": 0.81,
+     "latency": 0.76
+    }
+   }
+  ],
+  "windows_checked": 414
+ },
+ "unit": "points",
+ "linear": [
+  -8.347,
+  -8.115,
+  -4.125,
+  -3.736999999999999,
+  -6.365999999999999,
+  -6.048,
+  -4.300000000000001,
+  -3.0679999999999996,
+  -7.055,
+  -4.5,
+  -3.8199999999999994,
+  -3.4880000000000004
+ ],
+ "quadratic": [
+  [
+   0.0,
+   2.0775,
+   2.0775,
+   3.1715,
+   0.0,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   3.0625,
+   2.0775,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   2.0775,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.6679999999999997,
+   1.6679999999999997,
+   1.802,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.5000000000000004,
+   8.432,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.4320000000000004,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.6,
+   0.6,
+   2.6275000000000004
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 0.0,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -0.0,
+  "gap_pct": 97.32,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 0,
+   "bad_kpis": 11,
+   "actions": 0,
+   "effort": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "110011001011",
+  "decision": [
+   "Reduce neighbour transmit power · San Francisco window 360",
+   "Reroute backhaul traffic · San Francisco window 360",
+   "Apply QoS traffic shaping · San Francisco window 220",
+   "Move to a cleaner sub-band · San Francisco window 220",
+   "Activate standby small cell · San Francisco window 93",
+   "Reroute backhaul traffic · San Francisco window 93",
+   "Activate an extra carrier · San Francisco window 93"
+  ],
+  "objective": 34.466,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 14.8
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 13.127,
+  "bits": "110011001011",
+  "decision": [
+   "Reduce neighbour transmit power · San Francisco window 360",
+   "Reroute backhaul traffic · San Francisco window 360",
+   "Apply QoS traffic shaping · San Francisco window 220",
+   "Move to a cleaner sub-band · San Francisco window 220",
+   "Activate standby small cell · San Francisco window 93",
+   "Reroute backhaul traffic · San Francisco window 93",
+   "Activate an extra carrier · San Francisco window 93"
+  ],
+  "objective": 34.466,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 9,
+   "bad_kpis": 11,
+   "actions": 7,
+   "effort": 14.8
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:22:37+00:00",
+  "runtime_ms": 862.1,
+  "raw_answer": "{\"chosen\":[0,4,5],\"reason\":\"Highest sum after accounting for negative pair penalties\"}",
+  "bits": "100011000000",
+  "decision": [
+   "Reduce neighbour transmit power · San Francisco window 360",
+   "Apply QoS traffic shaping · San Francisco window 220",
+   "Move to a cleaner sub-band · San Francisco window 220"
+  ],
+  "objective": 18.493,
+  "gap_pct": 45.1,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 4,
+   "bad_kpis": 11,
+   "actions": 3,
+   "effort": 4.8
+  }
+ }
+}

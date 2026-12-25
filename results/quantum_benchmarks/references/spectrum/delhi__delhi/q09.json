@@ -1,0 +1,264 @@
+{
+ "goal": "spectrum",
+ "dataset": "delhi__delhi",
+ "qubits": 9,
+ "problem_hash": "59f5d33fd1bbae91",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi A",
+   "detail": "179 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi B",
+   "detail": "179 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi C",
+   "detail": "179 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "125 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "125 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "125 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "125 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "125 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "125 Mbps wanted; 1 = sub-band 3"
+  }
+ ],
+ "context": {
+  "location": "Delhi",
+  "bandwidth_mhz": 100.0,
+  "cells_fixed_on_full_band": 6,
+  "full_band_plan": {
+   "fairness_score": 5.4854,
+   "total_capacity_mbps": 4079.0,
+   "weakest_cell_mbps": 45.2,
+   "average_sinr_db": 10.18,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "unit": "fairness score",
+ "linear": [
+  0.034727278347234325,
+  0.09205832291733351,
+  0.09251522569193682,
+  0.06893113434477183,
+  0.06664448367109088,
+  0.06887271355403524,
+  0.06469505816068466,
+  0.0681088666268268,
+  0.06641828068547628
+ ],
+ "quadratic": [
+  [
+   0.0,
+   -0.0014991306208163024,
+   -0.0015479166794731825,
+   0.0024728061460832507,
+   -0.0031578769349476232,
+   -0.00012394603604182208,
+   0.00036722235274488924,
+   -1.3206915665975316e-05,
+   -4.348542879828443e-05
+  ],
+  [
+   0.0,
+   0.0,
+   -0.002791581680304134,
+   -3.0319450527116487e-05,
+   0.006525736968463924,
+   -2.859174747804616e-05,
+   -0.021931475347154894,
+   0.006724432126576474,
+   -0.010578772977166473
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   -0.0002770925510606759,
+   -0.022719190079713236,
+   0.003199083056705909,
+   -0.00028093304577847533,
+   -2.9504684444958684e-05,
+   0.0021052723002892293
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0029488385143325857,
+   -0.003398548470330276,
+   0.0002709521583801333,
+   -4.035299059346187e-06,
+   -3.687765104487539e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0029336769932051254,
+   -0.0009337885468951868,
+   0.0010486330437204927,
+   -0.0010242292987001633
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -4.387676590145162e-05,
+   -4.057014360903111e-06,
+   0.00023785983576196656
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0024986591066413766,
+   -0.0021941982482180933
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002718925344764145
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": -5.485392979110877,
+ "answers": 512,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": 5.485393,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4854,
+   "total_capacity_mbps": 4079.0,
+   "weakest_cell_mbps": 45.2,
+   "average_sinr_db": 10.18,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "000000000",
+  "decision": [],
+  "objective": 5.485393,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4854,
+   "total_capacity_mbps": 4079.0,
+   "weakest_cell_mbps": 45.2,
+   "average_sinr_db": 10.18,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 0.628,
+  "bits": "000000000",
+  "decision": [],
+  "objective": 5.485393,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4854,
+   "total_capacity_mbps": 4079.0,
+   "weakest_cell_mbps": 45.2,
+   "average_sinr_db": 10.18,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:47:06+00:00",
+  "runtime_ms": 476.9,
+  "raw_answer": "{\"chosen\": [], \"reason\": \"All options have negative standalone values and pair contributions are insufficient to overcome them.\"}",
+  "bits": "000000000",
+  "decision": [],
+  "objective": 5.485393,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.4854,
+   "total_capacity_mbps": 4079.0,
+   "weakest_cell_mbps": 45.2,
+   "average_sinr_db": 10.18,
+   "demand_served_pct": 91.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ }
+}

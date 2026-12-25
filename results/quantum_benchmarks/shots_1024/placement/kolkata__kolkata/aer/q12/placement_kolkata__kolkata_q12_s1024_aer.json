@@ -1,0 +1,314 @@
+{
+ "run_id": "placement_kolkata__kolkata_q12_s1024_aer",
+ "config_hash": "0467cdfe7030a49a",
+ "goal": "placement",
+ "dataset": "kolkata__kolkata",
+ "qubits": 12,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "38c15bab811e3add",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Kolkata · 1.5 km north, 1.5 km east",
+   "detail": "covers 67.3% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Kolkata · 1.5 km west, 1.5 km south",
+   "detail": "covers 53.4% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Kolkata · 4.5 km north, 4.5 km east",
+   "detail": "covers 22.3% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Kolkata · 4.5 km west, 1.5 km north",
+   "detail": "covers 25.6% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Kolkata · 4.5 km east, 1.5 km south",
+   "detail": "covers 17.8% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Kolkata · 4.5 km north, 1.5 km west",
+   "detail": "covers 25.2% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Kolkata · 4.5 km south, 1.5 km west",
+   "detail": "covers 14.1% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Kolkata · 4.5 km west, 4.5 km south",
+   "detail": "covers 6.0% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Kolkata · 1.5 km west, 1.5 km north",
+   "detail": "covers 61.3% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "Kolkata · 1.5 km south, 1.5 km east",
+   "detail": "covers 49.6% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "Kolkata · 4.5 km north, 1.5 km east",
+   "detail": "covers 36.6% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "Kolkata · 4.5 km east, 1.5 km north",
+   "detail": "covers 32.8% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:50+00:00",
+ "seed": 2101572702,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.001
+  },
+  {
+   "round": 2,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.0088
+  },
+  {
+   "round": 3,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.0283
+  },
+  {
+   "round": 4,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.0645
+  },
+  {
+   "round": 5,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.1992
+  },
+  {
+   "round": 6,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.2852
+  },
+  {
+   "round": 7,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.3223
+  },
+  {
+   "round": 8,
+   "best_objective": 0.877759,
+   "best_answer_share": 0.3311
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 181.2,
+  "execution_ms": 18.8,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110000000000",
+  "decision": [
+   "Kolkata · 1.5 km north, 1.5 km east",
+   "Kolkata · 1.5 km west, 1.5 km south"
+  ],
+  "objective": 0.877759,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.9,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 87.8,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 0
+  },
+  "exact_bits": "110000000000",
+  "exact_objective": 0.877759,
+  "success_probability": 0.293945,
+  "optimal_shots": 301,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.2212,
+  "average_objective": 0.13944,
+  "feasible_share": 0.4053,
+  "most_common_bits": "110000000000",
+  "most_common_is_best": true,
+  "distinct_answers": 128
+ },
+ "counts": {
+  "110000000000": 301,
+  "110000000100": 56,
+  "110000001000": 47,
+  "110010000000": 42,
+  "110000000010": 40,
+  "111000000000": 39,
+  "110100000000": 38,
+  "110000010000": 38,
+  "110000100000": 36,
+  "110000000001": 36,
+  "110001000000": 35,
+  "010000000000": 25,
+  "100000000000": 21,
+  "011000000000": 12,
+  "110100010000": 9,
+  "010100000000": 8,
+  "010001000000": 8,
+  "100000001000": 8,
+  "100100000000": 7,
+  "100000010000": 7,
+  "100000100000": 6,
+  "010000100000": 6,
+  "010000010000": 6,
+  "010000001000": 6,
+  "100000000100": 6,
+  "010000000010": 6,
+  "101000000000": 5,
+  "010010000000": 5,
+  "100001000000": 5,
+  "110011000000": 5,
+  "110000100001": 5,
+  "110110000000": 4,
+  "110001001000": 4,
+  "111100000000": 3,
+  "100010000000": 3,
+  "110101000000": 3,
+  "110000011000": 3,
+  "011000000100": 3,
+  "100000100100": 3,
+  "100000000001": 3,
+  "110010000001": 3,
+  "110000010001": 3,
+  "110000001001": 3,
+  "111010000000": 2,
+  "100011000000": 2,
+  "101000100000": 2,
+  "111000100000": 2,
+  "010100100000": 2,
+  "110100100000": 2,
+  "010010100000": 2,
+  "010001100000": 2,
+  "110001100000": 2,
+  "111000010000": 2,
+  "110010010000": 2,
+  "011000001000": 2,
+  "111000001000": 2,
+  "110100001000": 2,
+  "010000101000": 2,
+  "110000101000": 2,
+  "111000000100": 2,
+  "100010000100": 2,
+  "010010000100": 2,
+  "010001000100": 2,
+  "100100000010": 2,
+  "010000010010": 2,
+  "110000010010": 2,
+  "111000000001": 2,
+  "110001000001": 2,
+  "110000000101": 2,
+  "110000000011": 2,
+  "000000000000": 1,
+  "001000000000": 1,
+  "000010000000": 1,
+  "101010000000": 1,
+  "000001000000": 1,
+  "111001000000": 1,
+  "100101000000": 1,
+  "100111000000": 1,
+  "100100100000": 1,
+  "110010100000": 1,
+  "011000010000": 1,
+  "010010010000": 1,
+  "101001010000": 1,
+  "000000110000": 1,
+  "100000110000": 1,
+  "010000110000": 1,
+  "110000110000": 1,
+  "100100001000": 1,
+  "100010001000": 1,
+  "010010001000": 1,
+  "110010001000": 1,
+  "100000101000": 1,
+  "011000101000": 1,
+  "100000011000": 1,
+  "010000111000": 1,
+  "010000000100": 1,
+  "000100000100": 1,
+  "000001000100": 1,
+  "011001000100": 1,
+  "110000100100": 1,
+  "100000010100": 1,
+  "010000110100": 1,
+  "000000001100": 1,
+  "110000001100": 1,
+  "000001001100": 1,
+  "100000000010": 1,
+  "101000000010": 1,
+  "110010000010": 1,
+  "011010000010": 1,
+  "100110000010": 1,
+  "110000100010": 1,
+  "010000001010": 1,
+  "110000001010": 1,
+  "100000000110": 1,
+  "010000000110": 1,
+  "010000000001": 1,
+  "100100000001": 1,
+  "110100000001": 1,
+  "010010000001": 1,
+  "100001000001": 1,
+  "010001000001": 1,
+  "100000010001": 1,
+  "010000001001": 1,
+  "100000000101": 1,
+  "010000000101": 1,
+  "100000000011": 1,
+  "010000000011": 1,
+  "110000010011": 1
+ }
+}

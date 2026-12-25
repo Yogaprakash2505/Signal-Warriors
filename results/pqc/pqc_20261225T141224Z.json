@@ -1,0 +1,5967 @@
+{
+ "measured_at": "2026-12-25T14:12:24+00:00",
+ "keys": "Throw-away keys in a temporary folder",
+ "cryptography": {
+  "environment": {
+   "python": "3.13.15",
+   "system": "Windows-11-10.0.26300-SP0",
+   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+   "logical_cores": 16,
+   "cryptography": "51.0.1",
+   "note": "Other programs were running on this computer, so use the median."
+  },
+  "sizes": {
+   "file": "kpi_20261203_0000.csv",
+   "file_bytes": 19749,
+   "signed_package_bytes": 46291,
+   "sealed_envelope_bytes": 47443,
+   "tower_signatures": 8,
+   "signature_bytes_total": 26472,
+   "envelope_overhead_bytes": 1152,
+   "ml_kem_768_public_key": 1184,
+   "ml_kem_768_capsule": 1088,
+   "x25519_public_key": 32,
+   "ml_dsa_65_public_key": 1952,
+   "ml_dsa_65_signature": 3309,
+   "ml_dsa_87_public_key": 2592,
+   "aes_gcm_tag": 16,
+   "sha3_256_hash": 32
+  },
+  "timings": [
+   {
+    "operation": "Make a key pair",
+    "algorithm": "ML-KEM-768",
+    "samples": 100,
+    "median_ms": 0.1244,
+    "mean_ms": 0.1325,
+    "p95_ms": 0.187,
+    "min_ms": 0.1214,
+    "max_ms": 0.2082
+   },
+   {
+    "operation": "Lock a secret",
+    "algorithm": "ML-KEM-768",
+    "samples": 100,
+    "median_ms": 0.0316,
+    "mean_ms": 0.032,
+    "p95_ms": 0.0323,
+    "min_ms": 0.0312,
+    "max_ms": 0.047
+   },
+   {
+    "operation": "Open the secret",
+    "algorithm": "ML-KEM-768",
+    "samples": 100,
+    "median_ms": 0.0483,
+    "mean_ms": 0.0556,
+    "p95_ms": 0.075,
+    "min_ms": 0.0474,
+    "max_ms": 0.0866
+   },
+   {
+    "operation": "Agree on a secret",
+    "algorithm": "X25519",
+    "samples": 100,
+    "median_ms": 0.0265,
+    "mean_ms": 0.0288,
+    "p95_ms": 0.0368,
+    "min_ms": 0.0257,
+    "max_ms": 0.0611
+   },
+   {
+    "operation": "Sign 1 kB",
+    "algorithm": "ML-DSA-65",
+    "samples": 100,
+    "median_ms": 0.2316,
+    "mean_ms": 0.2884,
+    "p95_ms": 0.6401,
+    "min_ms": 0.1004,
+    "max_ms": 1.0147
+   },
+   {
+    "operation": "Check a signature",
+    "algorithm": "ML-DSA-65",
+    "samples": 100,
+    "median_ms": 0.0792,
+    "mean_ms": 0.092,
+    "p95_ms": 0.1463,
+    "min_ms": 0.0743,
+    "max_ms": 0.2185
+   },
+   {
+    "operation": "Sign a KPI file (8 towers)",
+    "algorithm": "ML-DSA-65 + SHA3-256",
+    "samples": 100,
+    "median_ms": 2.2508,
+    "mean_ms": 2.364,
+    "p95_ms": 3.4998,
+    "min_ms": 1.4008,
+    "max_ms": 4.8096
+   },
+   {
+    "operation": "Seal a signed file",
+    "algorithm": "ML-KEM-768 + X25519 + HKDF + AES-256-GCM",
+    "samples": 100,
+    "median_ms": 0.1156,
+    "mean_ms": 0.1303,
+    "p95_ms": 0.2041,
+    "min_ms": 0.1004,
+    "max_ms": 0.2656
+   },
+   {
+    "operation": "Open a sealed file",
+    "algorithm": "ML-KEM-768 + X25519 + HKDF + AES-256-GCM",
+    "samples": 100,
+    "median_ms": 0.0981,
+    "mean_ms": 0.1052,
+    "p95_ms": 0.1499,
+    "min_ms": 0.0896,
+    "max_ms": 0.2515
+   },
+   {
+    "operation": "Check all 8 tower signatures",
+    "algorithm": "ML-DSA-65 + SHA3-256",
+    "samples": 100,
+    "median_ms": 0.8697,
+    "mean_ms": 0.9292,
+    "p95_ms": 1.2661,
+    "min_ms": 0.7362,
+    "max_ms": 1.4614
+   },
+   {
+    "operation": "Check one approver code",
+    "algorithm": "scrypt",
+    "samples": 10,
+    "median_ms": 48.7504,
+    "mean_ms": 49.1971,
+    "p95_ms": 51.6748,
+    "min_ms": 47.119,
+    "max_ms": 52.7056
+   }
+  ],
+  "integrity": [
+   {
+    "test": "Real file: seal, open, check signatures",
+    "expected": "accepted",
+    "passed": true
+   },
+   {
+    "test": "One bit of the sealed file changed",
+    "expected": "refused",
+    "passed": true
+   },
+   {
+    "test": "Sealed file renamed",
+    "expected": "refused",
+    "passed": true
+   },
+   {
+    "test": "Signature block damaged",
+    "expected": "refused",
+    "passed": true
+   },
+   {
+    "test": "One KPI value changed after signing",
+    "expected": "refused",
+    "passed": true
+   },
+   {
+    "test": "Signed text changed",
+    "expected": "refused",
+    "passed": true
+   }
+  ]
+ },
+ "attacks": [
+  {
+   "id": "ddos",
+   "name": "DDoS flood",
+   "parameters": {
+    "bots": 500,
+    "rate": 10
+   },
+   "runtime_ms": 577.3,
+   "output": {
+    "bots": 500,
+    "rate_per_bot": 10,
+    "seconds": 10,
+    "tick": 0.1,
+    "capacity": 250,
+    "queue_limit": 400,
+    "limits": {
+     "per_address": 1.0,
+     "all_unknown": 40.0,
+     "per_tower": 2.0
+    },
+    "unprotected": {
+     "protected": false,
+     "ticks": [
+      {
+       "t": 0.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 108,
+       "crypto_rejected": 23,
+       "accepted": 2,
+       "tower_lost": 1,
+       "queue": 375
+      },
+      {
+       "t": 0.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 0.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 23,
+       "accepted": 2,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 7,
+       "queue": 375
+      },
+      {
+       "t": 1.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 1.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 8,
+       "queue": 375
+      },
+      {
+       "t": 2.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 2.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 7,
+       "queue": 375
+      },
+      {
+       "t": 3.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 3.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 7,
+       "queue": 375
+      },
+      {
+       "t": 4.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 4.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 8,
+       "queue": 375
+      },
+      {
+       "t": 5.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 24,
+       "accepted": 1,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 5.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 8,
+       "queue": 375
+      },
+      {
+       "t": 6.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 6.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 8,
+       "queue": 375
+      },
+      {
+       "t": 7.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 7.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 8,
+       "queue": 375
+      },
+      {
+       "t": 8.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 8.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 483,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 7,
+       "queue": 375
+      },
+      {
+       "t": 9.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      },
+      {
+       "t": 9.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 0,
+       "quick_dropped": 0,
+       "overloaded": 475,
+       "crypto_rejected": 25,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 375
+      }
+     ],
+     "log": [
+      {
+       "t": 0.1,
+       "kind": "lost",
+       "text": "Tokyo's report 1 was LOST: the server queue is full."
+      },
+      {
+       "t": 0.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.0,
+       "kind": "ok",
+       "text": "Chennai's report passed all checks after 99 ms."
+      },
+      {
+       "t": 0.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 0.9,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.0,
+       "kind": "lost",
+       "text": "Tokyo's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.0,
+       "kind": "lost",
+       "text": "Chennai's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.0,
+       "kind": "lost",
+       "text": "Berlin's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.0,
+       "kind": "lost",
+       "text": "San Francisco's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.1,
+       "kind": "lost",
+       "text": "Mumbai's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.1,
+       "kind": "lost",
+       "text": "New York's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.1,
+       "kind": "lost",
+       "text": "Delhi's report 2 was LOST: the server queue is full."
+      },
+      {
+       "t": 1.0,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.2,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 1.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.0,
+       "kind": "lost",
+       "text": "San Francisco's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.0,
+       "kind": "lost",
+       "text": "Kolkata's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.0,
+       "kind": "lost",
+       "text": "New York's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.0,
+       "kind": "lost",
+       "text": "Berlin's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.1,
+       "kind": "lost",
+       "text": "Mumbai's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.1,
+       "kind": "lost",
+       "text": "Tokyo's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.1,
+       "kind": "lost",
+       "text": "Delhi's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.1,
+       "kind": "lost",
+       "text": "Chennai's report 3 was LOST: the server queue is full."
+      },
+      {
+       "t": 2.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 2.2,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 2.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 2.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 2.8,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.9,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.0,
+       "kind": "lost",
+       "text": "Delhi's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.0,
+       "kind": "lost",
+       "text": "New York's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.0,
+       "kind": "lost",
+       "text": "San Francisco's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.1,
+       "kind": "lost",
+       "text": "Berlin's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.1,
+       "kind": "lost",
+       "text": "Tokyo's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.1,
+       "kind": "lost",
+       "text": "Chennai's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.1,
+       "kind": "lost",
+       "text": "Kolkata's report 4 was LOST: the server queue is full."
+      },
+      {
+       "t": 3.0,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 3.8,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.0,
+       "kind": "lost",
+       "text": "Tokyo's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.0,
+       "kind": "lost",
+       "text": "San Francisco's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.0,
+       "kind": "lost",
+       "text": "New York's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.0,
+       "kind": "lost",
+       "text": "Delhi's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.1,
+       "kind": "lost",
+       "text": "Mumbai's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.1,
+       "kind": "lost",
+       "text": "Berlin's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.1,
+       "kind": "lost",
+       "text": "Kolkata's report 5 was LOST: the server queue is full."
+      },
+      {
+       "t": 4.0,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 4.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 4.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 4.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 4.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.8,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.0,
+       "kind": "lost",
+       "text": "Chennai's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.0,
+       "kind": "lost",
+       "text": "Mumbai's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.0,
+       "kind": "lost",
+       "text": "Tokyo's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.1,
+       "kind": "lost",
+       "text": "Berlin's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.1,
+       "kind": "lost",
+       "text": "Delhi's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.1,
+       "kind": "lost",
+       "text": "San Francisco's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.1,
+       "kind": "lost",
+       "text": "Kolkata's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.1,
+       "kind": "lost",
+       "text": "New York's report 6 was LOST: the server queue is full."
+      },
+      {
+       "t": 5.0,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 5.8,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.0,
+       "kind": "lost",
+       "text": "Kolkata's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.0,
+       "kind": "lost",
+       "text": "Mumbai's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "Berlin's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "Delhi's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "Chennai's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "Tokyo's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "San Francisco's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.1,
+       "kind": "lost",
+       "text": "New York's report 7 was LOST: the server queue is full."
+      },
+      {
+       "t": 6.0,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.2,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 6.9,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.0,
+       "kind": "lost",
+       "text": "Tokyo's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.0,
+       "kind": "lost",
+       "text": "New York's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "Kolkata's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "Chennai's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "San Francisco's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "Delhi's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "Berlin's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.1,
+       "kind": "lost",
+       "text": "Mumbai's report 8 was LOST: the server queue is full."
+      },
+      {
+       "t": 7.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.2,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 7.9,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.0,
+       "kind": "lost",
+       "text": "San Francisco's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Mumbai's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Tokyo's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Chennai's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Berlin's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Delhi's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "New York's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.1,
+       "kind": "lost",
+       "text": "Kolkata's report 9 was LOST: the server queue is full."
+      },
+      {
+       "t": 8.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.4,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.7,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 8.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.0,
+       "kind": "lost",
+       "text": "Berlin's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.0,
+       "kind": "lost",
+       "text": "Mumbai's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.0,
+       "kind": "lost",
+       "text": "Kolkata's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.0,
+       "kind": "lost",
+       "text": "Tokyo's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.0,
+       "kind": "lost",
+       "text": "Chennai's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.1,
+       "kind": "lost",
+       "text": "New York's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.1,
+       "kind": "lost",
+       "text": "San Francisco's report 10 was LOST: the server queue is full."
+      },
+      {
+       "t": 9.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.1,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 9.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.3,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 9.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.5,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 9.6,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 9.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.8,
+       "kind": "crypto",
+       "text": "Quick check -> Refused: not a KPI envelope (wrong first bytes)."
+      },
+      {
+       "t": 9.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      }
+     ],
+     "totals": {
+      "bot_sent": 50000,
+      "tower_sent": 80,
+      "rate_limited": 0,
+      "quick_dropped": 0,
+      "overloaded": 47205,
+      "crypto_rejected": 2490,
+      "accepted": 10,
+      "tower_lost": 70,
+      "real_checks": 2500,
+      "tower_stuck": 1
+     },
+     "tower_delay_ms": 1031,
+     "tower_delivery": 12,
+     "real_crypto_ms": 133.8
+    },
+    "protected": {
+     "protected": true,
+     "ticks": [
+      {
+       "t": 0.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 457,
+       "quick_dropped": 26,
+       "overloaded": 0,
+       "crypto_rejected": 17,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 495,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 0.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 486,
+       "quick_dropped": 11,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 1.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 484,
+       "quick_dropped": 12,
+       "overloaded": 0,
+       "crypto_rejected": 4,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 495,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 2.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 486,
+       "quick_dropped": 7,
+       "overloaded": 0,
+       "crypto_rejected": 7,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 3.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 482,
+       "quick_dropped": 11,
+       "overloaded": 0,
+       "crypto_rejected": 7,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 4,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 4,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 4.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 486,
+       "quick_dropped": 8,
+       "overloaded": 0,
+       "crypto_rejected": 6,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 5.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 487,
+       "quick_dropped": 6,
+       "overloaded": 0,
+       "crypto_rejected": 7,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 6.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 484,
+       "quick_dropped": 11,
+       "overloaded": 0,
+       "crypto_rejected": 5,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 7.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 484,
+       "quick_dropped": 11,
+       "overloaded": 0,
+       "crypto_rejected": 5,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 8.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.0,
+       "bot_sent": 500,
+       "tower_sent": 8,
+       "rate_limited": 487,
+       "quick_dropped": 4,
+       "overloaded": 0,
+       "crypto_rejected": 9,
+       "accepted": 8,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.1,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 3,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.2,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.3,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.4,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 3,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.5,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 497,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 1,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.6,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 496,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 2,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.7,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 498,
+       "quick_dropped": 2,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.8,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 499,
+       "quick_dropped": 1,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      },
+      {
+       "t": 9.9,
+       "bot_sent": 500,
+       "tower_sent": 0,
+       "rate_limited": 500,
+       "quick_dropped": 0,
+       "overloaded": 0,
+       "crypto_rejected": 0,
+       "accepted": 0,
+       "tower_lost": 0,
+       "queue": 0
+      }
+     ],
+     "log": [
+      {
+       "t": 0.0,
+       "kind": "quick",
+       "text": "359 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.192 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.0,
+       "kind": "ok",
+       "text": "Tokyo's report passed all checks after 19 ms."
+      },
+      {
+       "t": 0.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.194 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.1,
+       "kind": "quick",
+       "text": "78 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.2,
+       "kind": "rate",
+       "text": "Address 10.66.1.190 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.3,
+       "kind": "quick",
+       "text": "63 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.3,
+       "kind": "rate",
+       "text": "Address 10.66.0.38 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.4,
+       "kind": "quick",
+       "text": "190 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.59 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.4,
+       "kind": "quick",
+       "text": "279 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.114 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.5,
+       "kind": "quick",
+       "text": "102 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.213 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.7,
+       "kind": "quick",
+       "text": "270 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.7,
+       "kind": "rate",
+       "text": "Address 10.66.0.34 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.7,
+       "kind": "quick",
+       "text": "260 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 0.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 0.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.61 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.9,
+       "kind": "rate",
+       "text": "Address 10.66.0.69 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 0.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.189 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.0,
+       "kind": "quick",
+       "text": "249 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.0,
+       "kind": "ok",
+       "text": "Chennai's report passed all checks after 17 ms."
+      },
+      {
+       "t": 1.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.149 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.1,
+       "kind": "quick",
+       "text": "142 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.102 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.2,
+       "kind": "quick",
+       "text": "247 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.26 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.3,
+       "kind": "quick",
+       "text": "359 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.4,
+       "kind": "rate",
+       "text": "Address 10.66.0.245 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.4,
+       "kind": "quick",
+       "text": "366 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.153 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.5,
+       "kind": "quick",
+       "text": "76 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.7 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 1.7,
+       "kind": "rate",
+       "text": "Address 10.66.0.107 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.8,
+       "kind": "quick",
+       "text": "134 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.178 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 1.9,
+       "kind": "quick",
+       "text": "343 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 1.9,
+       "kind": "rate",
+       "text": "Address 10.66.0.120 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.17 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.0,
+       "kind": "quick",
+       "text": "363 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.0,
+       "kind": "ok",
+       "text": "New York's report passed all checks after 20 ms."
+      },
+      {
+       "t": 2.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.1,
+       "kind": "rate",
+       "text": "Address 10.66.1.147 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.1,
+       "kind": "quick",
+       "text": "204 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.55 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.3,
+       "kind": "quick",
+       "text": "140 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.198 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.3,
+       "kind": "quick",
+       "text": "79 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.4,
+       "kind": "rate",
+       "text": "Address 10.66.0.134 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.4,
+       "kind": "quick",
+       "text": "243 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.5,
+       "kind": "quick",
+       "text": "120 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.194 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.113 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.6,
+       "kind": "quick",
+       "text": "276 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 2.7,
+       "kind": "rate",
+       "text": "Address 10.66.1.110 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.7,
+       "kind": "quick",
+       "text": "109 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.5 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 2.8,
+       "kind": "quick",
+       "text": "360 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 2.9,
+       "kind": "rate",
+       "text": "Address 10.66.1.230 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.0,
+       "kind": "quick",
+       "text": "62 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.206 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.0,
+       "kind": "quick",
+       "text": "299 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.0,
+       "kind": "ok",
+       "text": "Chennai's report passed all checks after 5 ms."
+      },
+      {
+       "t": 3.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.186 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.1,
+       "kind": "quick",
+       "text": "290 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.191 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.2,
+       "kind": "quick",
+       "text": "367 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.3,
+       "kind": "rate",
+       "text": "Address 10.66.0.216 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.3,
+       "kind": "quick",
+       "text": "94 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.150 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.4,
+       "kind": "quick",
+       "text": "353 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.5,
+       "kind": "rate",
+       "text": "Address 10.66.1.182 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.5,
+       "kind": "quick",
+       "text": "389 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.6,
+       "kind": "rate",
+       "text": "Address 10.66.0.225 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.7,
+       "kind": "quick",
+       "text": "78 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 3.7,
+       "kind": "rate",
+       "text": "Address 10.66.1.117 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.7,
+       "kind": "quick",
+       "text": "310 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 3.8,
+       "kind": "rate",
+       "text": "Address 10.66.0.208 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 3.9,
+       "kind": "rate",
+       "text": "Address 10.66.0.160 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.94 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.0,
+       "kind": "quick",
+       "text": "215 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.0,
+       "kind": "ok",
+       "text": "Delhi's report passed all checks after 28 ms."
+      },
+      {
+       "t": 4.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.87 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.1,
+       "kind": "quick",
+       "text": "209 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.240 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.3,
+       "kind": "rate",
+       "text": "Address 10.66.0.60 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.3,
+       "kind": "quick",
+       "text": "324 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.4,
+       "kind": "rate",
+       "text": "Address 10.66.0.17 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.37 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.5,
+       "kind": "quick",
+       "text": "383 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.13 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.6,
+       "kind": "quick",
+       "text": "148 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.7,
+       "kind": "rate",
+       "text": "Address 10.66.0.226 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 4.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.165 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.9,
+       "kind": "rate",
+       "text": "Address 10.66.0.55 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 4.9,
+       "kind": "quick",
+       "text": "297 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 4.9,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.0,
+       "kind": "rate",
+       "text": "Address 10.66.0.111 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.0,
+       "kind": "quick",
+       "text": "373 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.0,
+       "kind": "ok",
+       "text": "Kolkata's report passed all checks after 7 ms."
+      },
+      {
+       "t": 5.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.1,
+       "kind": "rate",
+       "text": "Address 10.66.1.151 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.1,
+       "kind": "quick",
+       "text": "161 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.137 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.2,
+       "kind": "quick",
+       "text": "69 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.20 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.3,
+       "kind": "quick",
+       "text": "360 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.111 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.4,
+       "kind": "quick",
+       "text": "217 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.94 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.5,
+       "kind": "quick",
+       "text": "211 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.6,
+       "kind": "rate",
+       "text": "Address 10.66.0.243 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.6,
+       "kind": "quick",
+       "text": "293 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 5.7,
+       "kind": "rate",
+       "text": "Address 10.66.0.12 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.7,
+       "kind": "quick",
+       "text": "54 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.173 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 5.8,
+       "kind": "quick",
+       "text": "261 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 5.9,
+       "kind": "rate",
+       "text": "Address 10.66.1.101 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.0,
+       "kind": "rate",
+       "text": "Address 10.66.0.92 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.0,
+       "kind": "quick",
+       "text": "254 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.0,
+       "kind": "ok",
+       "text": "Chennai's report passed all checks after 11 ms."
+      },
+      {
+       "t": 6.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.1,
+       "kind": "rate",
+       "text": "Address 10.66.1.240 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.1,
+       "kind": "quick",
+       "text": "176 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.9 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.2,
+       "kind": "quick",
+       "text": "231 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.212 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.3,
+       "kind": "quick",
+       "text": "150 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.244 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.4,
+       "kind": "quick",
+       "text": "61 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.221 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.6,
+       "kind": "quick",
+       "text": "293 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.201 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.6,
+       "kind": "quick",
+       "text": "150 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 6.7,
+       "kind": "rate",
+       "text": "Address 10.66.0.214 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 6.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.43 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 6.9,
+       "kind": "rate",
+       "text": "Address 10.66.1.96 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.155 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.0,
+       "kind": "quick",
+       "text": "275 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.0,
+       "kind": "ok",
+       "text": "New York's report passed all checks after 13 ms."
+      },
+      {
+       "t": 7.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.1,
+       "kind": "quick",
+       "text": "258 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.224 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.22 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.2,
+       "kind": "quick",
+       "text": "68 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.150 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.3,
+       "kind": "quick",
+       "text": "59 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.107 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.4,
+       "kind": "quick",
+       "text": "49 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.144 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.5,
+       "kind": "quick",
+       "text": "167 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.181 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.6,
+       "kind": "quick",
+       "text": "123 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 7.7,
+       "kind": "rate",
+       "text": "Address 10.66.1.219 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.8,
+       "kind": "rate",
+       "text": "Address 10.66.0.82 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 7.9,
+       "kind": "quick",
+       "text": "190 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 7.9,
+       "kind": "rate",
+       "text": "Address 10.66.1.81 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.0,
+       "kind": "rate",
+       "text": "Address 10.66.0.8 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.0,
+       "kind": "quick",
+       "text": "373 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.0,
+       "kind": "ok",
+       "text": "Tokyo's report passed all checks after 9 ms."
+      },
+      {
+       "t": 8.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.1,
+       "kind": "rate",
+       "text": "Address 10.66.0.92 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.1,
+       "kind": "quick",
+       "text": "241 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.2,
+       "kind": "rate",
+       "text": "Address 10.66.1.104 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.2,
+       "kind": "quick",
+       "text": "224 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.211 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.3,
+       "kind": "quick",
+       "text": "99 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.4,
+       "kind": "rate",
+       "text": "Address 10.66.1.222 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.4,
+       "kind": "quick",
+       "text": "98 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.5,
+       "kind": "rate",
+       "text": "Address 10.66.0.141 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.5,
+       "kind": "quick",
+       "text": "300 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.6,
+       "kind": "rate",
+       "text": "Address 10.66.0.34 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.6,
+       "kind": "quick",
+       "text": "187 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.7,
+       "kind": "rate",
+       "text": "Address 10.66.1.87 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.7,
+       "kind": "quick",
+       "text": "71 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.7,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.8,
+       "kind": "rate",
+       "text": "Address 10.66.0.65 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 8.9,
+       "kind": "quick",
+       "text": "170 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 8.8,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 8.9,
+       "kind": "rate",
+       "text": "Address 10.66.1.188 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.0,
+       "kind": "rate",
+       "text": "Address 10.66.1.2 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.0,
+       "kind": "quick",
+       "text": "321 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.0,
+       "kind": "ok",
+       "text": "San Francisco's report passed all checks after 1 ms."
+      },
+      {
+       "t": 9.0,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.1,
+       "kind": "rate",
+       "text": "Address 10.66.1.120 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.2,
+       "kind": "quick",
+       "text": "312 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.1,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.2,
+       "kind": "rate",
+       "text": "Address 10.66.0.174 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.2,
+       "kind": "quick",
+       "text": "334 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.2,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.3,
+       "kind": "rate",
+       "text": "Address 10.66.1.57 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.3,
+       "kind": "quick",
+       "text": "383 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.3,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.4,
+       "kind": "rate",
+       "text": "Address 10.66.0.205 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.4,
+       "kind": "quick",
+       "text": "196 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.4,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.5,
+       "kind": "rate",
+       "text": "Address 10.66.1.49 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.5,
+       "kind": "quick",
+       "text": "337 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.5,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.6,
+       "kind": "rate",
+       "text": "Address 10.66.1.210 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.6,
+       "kind": "quick",
+       "text": "73 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.6,
+       "kind": "crypto",
+       "text": "Open the lock -> The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC."
+      },
+      {
+       "t": 9.7,
+       "kind": "rate",
+       "text": "Address 10.66.1.19 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.7,
+       "kind": "quick",
+       "text": "284 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.8,
+       "kind": "rate",
+       "text": "Address 10.66.1.140 is sending too fast: dropped at the edge, no crypto spent."
+      },
+      {
+       "t": 9.8,
+       "kind": "quick",
+       "text": "117 random bytes are not a KPI envelope: dropped by the quick check."
+      },
+      {
+       "t": 9.9,
+       "kind": "rate",
+       "text": "Address 10.66.0.85 is sending too fast: dropped at the edge, no crypto spent."
+      }
+     ],
+     "totals": {
+      "bot_sent": 50000,
+      "tower_sent": 80,
+      "rate_limited": 49571,
+      "quick_dropped": 262,
+      "overloaded": 0,
+      "crypto_rejected": 167,
+      "accepted": 80,
+      "tower_lost": 0,
+      "real_checks": 247,
+      "tower_stuck": 0
+     },
+     "tower_delay_ms": 50,
+     "tower_delivery": 100,
+     "real_crypto_ms": 43.5
+    },
+    "run_ms": 577.293
+   },
+   "stopped": true,
+   "summary": "Tower reports delivered: 12% without shields, 100% with shields.",
+   "defence": "Rate limits, quick format check, own lane for towers; PQC checks what is left",
+   "limit": "A flood bigger than the network link must be stopped by the internet provider. Time is simulated; the crypto checks are real."
+  },
+  {
+   "id": "tamper",
+   "name": "KPI tampering",
+   "parameters": {
+    "tower_id": "tokyo",
+    "parameter": "Download",
+    "value": 700
+   },
+   "runtime_ms": 4.1,
+   "output": {
+    "tower": "Tokyo",
+    "parameter": "Download",
+    "original_value": 408.535,
+    "new_value": 700.0,
+    "health_before": {
+     "severity": "high",
+     "risk": 99,
+     "problems": [
+      "Slow Download",
+      "Weak Signal",
+      "Too Many Handovers",
+      "Slow Internet Ping"
+     ]
+    },
+    "health_after": {
+     "severity": "high",
+     "risk": 96,
+     "problems": [
+      "Weak Signal",
+      "Too Many Handovers",
+      "Slow Internet Ping"
+     ]
+    },
+    "attempts": [
+     {
+      "id": "wire",
+      "title": "Change the bytes on the way",
+      "how": "The attacker sits on the backhaul. The report is locked, so they cannot read Download. But the format is public, so they know which byte holds its last digit (byte 1,223) and change it (29 -> 73).",
+      "accepted": false,
+      "blocked_by": "Open the lock",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,797 bytes).",
+        "ms": 0.003
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": false,
+        "detail": "The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC.",
+        "ms": 0.175
+       }
+      ]
+     },
+     {
+      "id": "keep_signature",
+      "title": "Change the value, keep the tower's signature",
+      "how": "Suppose the attacker could read the report. They set Download to 700, keep the tower's signature and lock it again with the NOC's public key (anyone can do that).",
+      "hash_before": "012592e38ae640bcbb98d6257affea06",
+      "hash_after": "86bd210e16aebcc91a2210c548d66d47",
+      "accepted": false,
+      "blocked_by": "Check the signature",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,795 bytes).",
+        "ms": 0.002
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.136
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": false,
+        "detail": "The signature does not fit Tokyo's registered key ad5c:7836:1a21:aebd, or the report changed after signing (SHA3-256 of the report: 86bd210e16aebcc9).",
+        "ms": 0.181
+       }
+      ]
+     },
+     {
+      "id": "own_key",
+      "title": "Change the value and sign it with their own key",
+      "how": "The attacker signs the changed report with their own ML-DSA-65 key (8f04:aa01:1a7f:1e7c) instead of Tokyo's key (ad5c:7836:1a21:aebd).",
+      "accepted": false,
+      "blocked_by": "Check the signature",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,795 bytes).",
+        "ms": 0.003
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.117
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": false,
+        "detail": "The signature does not fit Tokyo's registered key ad5c:7836:1a21:aebd, or the report changed after signing (SHA3-256 of the report: 86bd210e16aebcc9).",
+        "ms": 0.144
+       }
+      ]
+     },
+     {
+      "id": "genuine",
+      "title": "Control: the real, unchanged report",
+      "how": "The same report straight from Tokyo, nothing changed.",
+      "accepted": true,
+      "blocked_by": null,
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,797 bytes).",
+        "ms": 0.002
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.115
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": true,
+        "detail": "Signed by Tokyo's registered key ad5c:7836:1a21:aebd.",
+        "ms": 0.125
+       },
+       {
+        "check": "Check it is new",
+        "algorithm": "signed number and time",
+        "ok": true,
+        "detail": "Report number 42 is new (last was 41) and 0 s old.",
+        "ms": 0.008
+       }
+      ]
+     }
+    ],
+    "envelope_bytes": 4797,
+    "flipped_at": 1223
+   },
+   "stopped": true,
+   "summary": "3 of 3 changed reports refused; the real report was accepted.",
+   "defence": "AES-256-GCM tag, ML-DSA-65 signature",
+   "limit": "A tower that is itself hacked can sign false values."
+  },
+  {
+   "id": "replay",
+   "name": "Replay",
+   "parameters": {
+    "tower_id": "tokyo"
+   },
+   "runtime_ms": 3.0,
+   "output": {
+    "tower": "Tokyo",
+    "events": [
+     {
+      "minute": 0,
+      "what": "Tower sends report 41 (healthy). The attacker records a copy.",
+      "who": "tower",
+      "seq": 41,
+      "health": {
+       "severity": "healthy",
+       "risk": 0,
+       "problems": []
+      },
+      "accepted": true,
+      "blocked_by": null,
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,781 bytes).",
+        "ms": 0.006
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.122
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": true,
+        "detail": "Signed by Tokyo's registered key ad5c:7836:1a21:aebd.",
+        "ms": 0.151
+       },
+       {
+        "check": "Check it is new",
+        "algorithm": "signed number and time",
+        "ok": true,
+        "detail": "Report number 41 is new (last was 0) and 0 s old.",
+        "ms": 0.008
+       }
+      ]
+     },
+     {
+      "minute": 15,
+      "what": "Tower sends report 42 (the real, current values).",
+      "who": "tower",
+      "seq": 42,
+      "health": {
+       "severity": "high",
+       "risk": 99,
+       "problems": [
+        "Slow Download",
+        "Weak Signal",
+        "Too Many Handovers",
+        "Slow Internet Ping"
+       ]
+      },
+      "accepted": true,
+      "blocked_by": null,
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,797 bytes).",
+        "ms": 0.003
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.134
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": true,
+        "detail": "Signed by Tokyo's registered key ad5c:7836:1a21:aebd.",
+        "ms": 0.141
+       },
+       {
+        "check": "Check it is new",
+        "algorithm": "signed number and time",
+        "ok": true,
+        "detail": "Report number 42 is new (last was 41) and 0 s old.",
+        "ms": 0.006
+       }
+      ]
+     },
+     {
+      "minute": 21,
+      "what": "Attacker sends the recorded report 41 again, to hide the problem.",
+      "who": "attacker",
+      "seq": 41,
+      "health": {
+       "severity": "healthy",
+       "risk": 0,
+       "problems": []
+      },
+      "accepted": false,
+      "blocked_by": "Check it is new",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,781 bytes).",
+        "ms": 0.002
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.141
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": true,
+        "detail": "Signed by Tokyo's registered key ad5c:7836:1a21:aebd.",
+        "ms": 0.136
+       },
+       {
+        "check": "Check it is new",
+        "algorithm": "signed number and time",
+        "ok": false,
+        "detail": "Replay: report number 41 was already used. The newest one from this tower is 42.",
+        "ms": 0.006
+       }
+      ]
+     }
+    ],
+    "without_check": {
+     "severity": "healthy",
+     "risk": 0,
+     "problems": []
+    },
+    "real_state": {
+     "severity": "high",
+     "risk": 99,
+     "problems": [
+      "Slow Download",
+      "Weak Signal",
+      "Too Many Handovers",
+      "Slow Internet Ping"
+     ]
+    }
+   },
+   "stopped": true,
+   "summary": "The old report was refused; both real reports were accepted.",
+   "defence": "Signed report number and 5-minute time window",
+   "limit": "The last report number is kept in memory only."
+  },
+  {
+   "id": "impersonate",
+   "name": "Fake tower",
+   "parameters": {
+    "tower_id": "tokyo"
+   },
+   "runtime_ms": 1.4,
+   "output": {
+    "tower": "Tokyo",
+    "attacker_fingerprint": "3965:94a3:c418:5232",
+    "registered_fingerprint": "ad5c:7836:1a21:aebd",
+    "attempts": [
+     {
+      "title": "Claims to be Tokyo",
+      "accepted": false,
+      "blocked_by": "Check the signature",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,781 bytes).",
+        "ms": 0.006
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.142
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": false,
+        "detail": "The signature does not fit Tokyo's registered key ad5c:7836:1a21:aebd, or the report changed after signing (SHA3-256 of the report: 7d3a3aabb113aaa8).",
+        "ms": 0.152
+       }
+      ]
+     },
+     {
+      "title": "Claims to be a new 'Tower 99'",
+      "accepted": false,
+      "blocked_by": "Check the signature",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,784 bytes).",
+        "ms": 0.003
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.111
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": false,
+        "detail": "Unknown tower 'tower-99'. Only the 4 registered towers have a key.",
+        "ms": 0.014
+       }
+      ]
+     }
+    ]
+   },
+   "stopped": true,
+   "summary": "2 of 2 fake towers refused.",
+   "defence": "ML-DSA-65 signature against the registered tower key",
+   "limit": "All private keys are on one computer in this demo."
+  },
+  {
+   "id": "harvest",
+   "name": "Harvest now, decrypt later",
+   "parameters": {
+    "tower_id": "tokyo",
+    "guesses": 2000
+   },
+   "runtime_ms": 19.7,
+   "output": {
+    "tower": "Tokyo",
+    "recorded_bytes": {
+     "old": 3709,
+     "new": 4797
+    },
+    "old_lock": {
+     "opened": true,
+     "ms": 0.06,
+     "stolen_kpis": {
+      "Battery": 52.867,
+      "Congestion": 2.067,
+      "DataUsed": 227.809,
+      "Download": 408.535,
+      "Dropped": 66.667,
+      "Duration": 35.133,
+      "Handovers": 2.667,
+      "Jitter": 2.875,
+      "Latency": 9.473,
+      "Ping": 66.413,
+      "Signal": -92.547,
+      "Temperature": 28.333,
+      "Upload": 91.323,
+      "Video": 2.867,
+      "VoNR": 33.333
+     },
+     "tower_id": "tokyo"
+    },
+    "new_lock": {
+     "opened": false,
+     "guesses": 2000,
+     "ms": 19.217,
+     "space": "2²⁵⁶ possible ML-KEM secrets",
+     "x25519_known": true
+    }
+   },
+   "stopped": true,
+   "summary": "X25519-only lock: opened. Hybrid lock: still closed after 2000 guesses with the X25519 secret known.",
+   "defence": "ML-KEM-768 next to X25519, mixed by HKDF",
+   "limit": "No quantum computer is used: the lab hands the X25519 secret to the attacker. ML-KEM is young, so X25519 stays as a second lock."
+  },
+  {
+   "id": "downgrade",
+   "name": "Downgrade",
+   "parameters": {
+    "tower_id": "tokyo"
+   },
+   "runtime_ms": 1.1,
+   "output": {
+    "tower": "Tokyo",
+    "attempts": [
+     {
+      "title": "Ask for the old lock",
+      "how": "The attacker makes the tower use the classical X25519-only lock, which a future quantum computer can open.",
+      "bytes": 3709,
+      "accepted": false,
+      "blocked_by": "Quick check",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": false,
+        "detail": "Refused: classical-only lock (X25519 alone). Policy accepts only the hybrid ML-KEM-768 + X25519 lock.",
+        "ms": 0.002
+       }
+      ]
+     },
+     {
+      "title": "Remove the ML-KEM part",
+      "how": "The attacker cuts the 1,088-byte ML-KEM capsule out of a hybrid envelope.",
+      "bytes": 3709,
+      "accepted": false,
+      "blocked_by": "Open the lock",
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (3,709 bytes).",
+        "ms": 0.004
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": false,
+        "detail": "The AES-GCM tag does not match: the bytes were changed on the way, or the file was not locked for this NOC.",
+        "ms": 0.104
+       }
+      ]
+     },
+     {
+      "title": "Control: normal hybrid lock",
+      "how": "The tower uses ML-KEM-768 + X25519 as usual.",
+      "bytes": 4797,
+      "accepted": true,
+      "blocked_by": null,
+      "checks": [
+       {
+        "check": "Quick check",
+        "algorithm": "size and format, no crypto",
+        "ok": true,
+        "detail": "Looks like a hybrid KPI envelope (4,797 bytes).",
+        "ms": 0.001
+       },
+       {
+        "check": "Open the lock",
+        "algorithm": "ML-KEM-768 + X25519 -> AES-256-GCM",
+        "ok": true,
+        "detail": "Both secrets agreed and the AES-GCM tag matches, so not one byte changed on the way.",
+        "ms": 0.086
+       },
+       {
+        "check": "Check the signature",
+        "algorithm": "ML-DSA-65",
+        "ok": true,
+        "detail": "Signed by Tokyo's registered key ad5c:7836:1a21:aebd.",
+        "ms": 0.119
+       },
+       {
+        "check": "Check it is new",
+        "algorithm": "signed number and time",
+        "ok": true,
+        "detail": "Report number 42 is new (last was 0) and 0 s old.",
+        "ms": 0.008
+       }
+      ]
+     }
+    ]
+   },
+   "stopped": true,
+   "summary": "2 of 2 weakened envelopes refused; the normal one was accepted.",
+   "defence": "Hybrid-only rule and the AES-256-GCM tag",
+   "limit": "Every tower must be updated before the old format can be switched off."
+  },
+  {
+   "id": "brute-force",
+   "name": "Approver-code guessing",
+   "parameters": {
+    "guesses": 20
+   },
+   "runtime_ms": 293.0,
+   "output": {
+    "attempts": [
+     {
+      "n": 1,
+      "who": "attacker",
+      "outcome": "wrong",
+      "detail": "Wrong approver code.",
+      "ms": 49.678
+     },
+     {
+      "n": 2,
+      "who": "attacker",
+      "outcome": "wrong",
+      "detail": "Wrong approver code.",
+      "ms": 48.236
+     },
+     {
+      "n": 3,
+      "who": "attacker",
+      "outcome": "wrong",
+      "detail": "Wrong approver code.",
+      "ms": 47.643
+     },
+     {
+      "n": 4,
+      "who": "attacker",
+      "outcome": "wrong",
+      "detail": "Wrong approver code.",
+      "ms": 49.316
+     },
+     {
+      "n": 5,
+      "who": "attacker",
+      "outcome": "wrong",
+      "detail": "Wrong approver code.",
+      "ms": 50.459
+     },
+     {
+      "n": 6,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.007
+     },
+     {
+      "n": 7,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.002
+     },
+     {
+      "n": 8,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.002
+     },
+     {
+      "n": 9,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 10,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 11,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 12,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.002
+     },
+     {
+      "n": 13,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 14,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 15,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.002
+     },
+     {
+      "n": 16,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 17,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 18,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 19,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 20,
+      "who": "attacker",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     },
+     {
+      "n": 21,
+      "who": "real person, right code",
+      "outcome": "locked",
+      "detail": "Too many wrong codes. Try again in 60 seconds.",
+      "ms": 0.001
+     }
+    ],
+    "possible_codes": 852891037441,
+    "tries_per_year": 2628000,
+    "years_for_half": 162270,
+    "lockout_seconds": 60,
+    "max_failed": 5
+   },
+   "stopped": true,
+   "summary": "5 wrong guesses, then the role was locked for 60 s.",
+   "defence": "scrypt code hashes and a lock after 5 wrong codes",
+   "limit": "The lock also keeps the real person out for a minute."
+  },
+  {
+   "id": "audit",
+   "name": "Audit-trail rewriting",
+   "parameters": {
+    "records": "a small test trail"
+   },
+   "runtime_ms": 113.3,
+   "output": {
+    "done": true,
+    "changed": "record #5 (Test record): actor Benchmark → Someone else",
+    "result": {
+     "ok": false,
+     "checked": 5,
+     "problems": [
+      {
+       "seq": 5,
+       "reason": "signature does not match the record (the record was changed)"
+      }
+     ],
+     "algorithm": "ML-DSA-65 (FIPS 204)",
+     "checkpoint": {
+      "count": 5,
+      "last_hash": "764eb355c015ec8b…",
+      "at": "2026-12-25T14:12:28+00:00",
+      "window": "benchmark",
+      "witnesses": [
+       "witness-noc",
+       "witness-regional",
+       "witness-security"
+      ],
+      "signature_bytes": 13881
+     },
+     "summary": "1 problem(s) found in 5 records."
+    },
+    "deletion": {
+     "changed": "record #5 (Test record) deleted from the end",
+     "result": {
+      "ok": false,
+      "checked": 4,
+      "problems": [
+       {
+        "seq": 5,
+        "reason": "1 record(s) deleted: 5 were signed, 4 are left"
+       },
+       {
+        "seq": 5,
+        "reason": "1 record(s) deleted below a witness checkpoint: 2 witnesses signed 5 records, 4 are left"
+       }
+      ],
+      "algorithm": "ML-DSA-65 (FIPS 204)",
+      "checkpoint": {
+       "count": 5,
+       "last_hash": "764eb355c015ec8b…",
+       "at": "2026-12-25T14:12:28+00:00",
+       "window": "benchmark",
+       "witnesses": [
+        "witness-noc",
+        "witness-regional",
+        "witness-security"
+       ],
+       "signature_bytes": 13881
+      },
+      "summary": "2 problem(s) found in 4 records."
+     }
+    },
+    "stolen_key": {
+     "done": true,
+     "changed": "record #5 deleted and a new record count signed with the stolen system key",
+     "without_witnesses": {
+      "ok": true,
+      "checked": 4,
+      "problems": [],
+      "algorithm": "ML-DSA-65 (FIPS 204)",
+      "checkpoint": null,
+      "summary": "All 4 records are signed correctly, the chain is unbroken and none are missing."
+     },
+     "with_witnesses": {
+      "ok": false,
+      "checked": 4,
+      "problems": [
+       {
+        "seq": 5,
+        "reason": "1 record(s) deleted below a witness checkpoint: 2 witnesses signed 5 records, 4 are left"
+       }
+      ],
+      "algorithm": "ML-DSA-65 (FIPS 204)",
+      "checkpoint": {
+       "count": 5,
+       "last_hash": "764eb355c015ec8b…",
+       "at": "2026-12-25T14:12:28+00:00",
+       "window": "benchmark",
+       "witnesses": [
+        "witness-noc",
+        "witness-regional",
+        "witness-security"
+       ],
+       "signature_bytes": 13881
+      },
+      "summary": "1 problem(s) found in 4 records."
+     },
+     "checkpoint": {
+      "count": 5,
+      "last_hash": "764eb355c015ec8b…",
+      "at": "2026-12-25T14:12:28+00:00",
+      "window": "benchmark",
+      "witnesses": [
+       "witness-noc",
+       "witness-regional",
+       "witness-security"
+      ],
+      "signature_bytes": 13881
+     }
+    },
+    "message": "The real trail was not changed; this test edits a copy."
+   },
+   "stopped": true,
+   "summary": "3 of 3 changes found: edited record, deleted record, deletion with a stolen system key.",
+   "defence": "ML-DSA-65 signatures, SHA3-256 chain, signed count, 2-of-3 witnesses (ML-DSA-87)",
+   "limit": "Records after the newest witness checkpoint have weaker protection."
+  },
+  {
+   "id": "steal-key",
+   "name": "Steal an approver's key (extra)",
+   "parameters": {
+    "stolen": "duty_engineer"
+   },
+   "runtime_ms": 12.7,
+   "output": {
+    "stolen": "duty_engineer",
+    "stolen_name": "Arjun (duty engineer)",
+    "members": [
+     {
+      "role": "noc_shift_manager",
+      "name": "Meera (shift manager)",
+      "fingerprint": "5b3a:ddfc:968c:8465"
+     },
+     {
+      "role": "duty_engineer",
+      "name": "Arjun (duty engineer)",
+      "fingerprint": "f326:4b20:0a38:3c9f"
+     },
+     {
+      "role": "rf_engineer",
+      "name": "Kavya (RF engineer)",
+      "fingerprint": "b174:a88a:42b1:211f"
+     }
+    ],
+    "attacker_fingerprint": "430a:0e71:6d3e:1ee8",
+    "root_fingerprint": "bd50:65ea:9362:749f",
+    "policy": {
+     "threshold": 2,
+     "members": 3,
+     "root_algorithm": "ML-DSA-87",
+     "root_signature_bytes": 4627
+    },
+    "attempts": [
+     {
+      "title": "Old rule: one approver is enough",
+      "how": "Before this change one person approved high-severity plans. The attacker signs with Arjun (duty engineer)'s stolen key.",
+      "accepted": true,
+      "valid": 1,
+      "needed": 1,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '1 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "1 of 3",
+        "ok": true,
+        "detail": "1 valid vote(s) from different members; 1 needed."
+       }
+      ],
+      "ms": 0.637,
+      "bytes": 3309,
+      "voters": [
+       "duty_engineer"
+      ]
+     },
+     {
+      "title": "Approve with the stolen key alone",
+      "how": "Same attack under the new rule: any 2 of 3 different people must sign.",
+      "accepted": false,
+      "valid": 1,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": false,
+        "detail": "1 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.417,
+      "bytes": 3309,
+      "voters": [
+       "duty_engineer"
+      ]
+     },
+     {
+      "title": "Sign twice with the stolen key",
+      "how": "The attacker sends two votes, both made with the stolen key, hoping they count as two.",
+      "accepted": false,
+      "valid": 1,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": false,
+        "detail": "Arjun (duty engineer) already voted. The same person counts only once.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": false,
+        "detail": "1 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.814,
+      "bytes": 6618,
+      "voters": [
+       "duty_engineer",
+       "duty_engineer"
+      ]
+     },
+     {
+      "title": "Add a vote from their own key",
+      "how": "The attacker makes a second vote with their own ML-DSA-65 key (430a:0e71:6d3e:1ee8) and labels it as Kavya (RF engineer).",
+      "accepted": false,
+      "valid": 1,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Vote from Kavya (RF engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": false,
+        "detail": "Key 430a:0e71:6d3e:1ee8 is not one of the 3 keys the root signed. Vote ignored.",
+        "role": "rf_engineer",
+        "fingerprint": "430a:0e71:6d3e:1ee8"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": false,
+        "detail": "1 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.5,
+      "bytes": 6618,
+      "voters": [
+       "duty_engineer",
+       "rf_engineer"
+      ]
+     },
+     {
+      "title": "Reuse a real vote from another incident",
+      "how": "Meera (shift manager) really approved INC-0007 last week. The attacker copies that signed vote into INC-0042.",
+      "accepted": false,
+      "valid": 1,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Vote from Meera (shift manager)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": false,
+        "detail": "The ML-DSA-65 signature does not fit Meera (shift manager)'s key for INC-0042. It was made for another incident or another plan, or it was changed.",
+        "role": "noc_shift_manager",
+        "fingerprint": "5b3a:ddfc:968c:8465"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": false,
+        "detail": "1 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.689,
+      "bytes": 6618,
+      "voters": [
+       "duty_engineer",
+       "noc_shift_manager"
+      ]
+     },
+     {
+      "title": "Swap the plan after a real vote",
+      "how": "Meera (shift manager) signed the real plan. The attacker swaps in their own plan, signs it with the stolen key and edits Meera's vote to point at the new plan.",
+      "accepted": false,
+      "valid": 1,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Arjun (duty engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Arjun (duty engineer) (f326:4b20:0a38:3c9f) for INC-0042.",
+        "role": "duty_engineer",
+        "fingerprint": "f326:4b20:0a38:3c9f"
+       },
+       {
+        "check": "Vote from Meera (shift manager)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": false,
+        "detail": "The ML-DSA-65 signature does not fit Meera (shift manager)'s key for INC-0042. It was made for another incident or another plan, or it was changed.",
+        "role": "noc_shift_manager",
+        "fingerprint": "5b3a:ddfc:968c:8465"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": false,
+        "detail": "1 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.756,
+      "bytes": 6618,
+      "voters": [
+       "duty_engineer",
+       "noc_shift_manager"
+      ]
+     },
+     {
+      "title": "Control: two real people approve",
+      "how": "Meera (shift manager) and Kavya (RF engineer) each sign the real plan on their own devices.",
+      "accepted": true,
+      "valid": 2,
+      "needed": 2,
+      "checks": [
+       {
+        "check": "Group policy",
+        "algorithm": "ML-DSA-87 (FIPS 204)",
+        "ok": true,
+        "detail": "The list of 3 members and the rule '2 of 3' are signed by the root key bd50:65ea:9362:749f."
+       },
+       {
+        "check": "Vote from Meera (shift manager)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Meera (shift manager) (5b3a:ddfc:968c:8465) for INC-0042.",
+        "role": "noc_shift_manager",
+        "fingerprint": "5b3a:ddfc:968c:8465"
+       },
+       {
+        "check": "Vote from Kavya (RF engineer)",
+        "algorithm": "ML-DSA-65 (FIPS 204)",
+        "ok": true,
+        "detail": "Real ML-DSA-65 signature by Kavya (RF engineer) (b174:a88a:42b1:211f) for INC-0042.",
+        "role": "rf_engineer",
+        "fingerprint": "b174:a88a:42b1:211f"
+       },
+       {
+        "check": "Enough different people",
+        "algorithm": "2 of 3",
+        "ok": true,
+        "detail": "2 valid vote(s) from different members; 2 needed."
+       }
+      ],
+      "ms": 0.602,
+      "bytes": 6618,
+      "voters": [
+       "noc_shift_manager",
+       "rf_engineer"
+      ]
+     }
+    ],
+    "sizes": {
+     "real_list": {
+      "label": "Today (real): list of 2 ML-DSA-65 signatures",
+      "bytes": 6618
+     },
+     "threshold_sim": {
+      "label": "Threshold ML-DSA (simulated): one signature",
+      "bytes": 3309
+     },
+     "freshet_n25": {
+      "signers": 25,
+      "needed": 17,
+      "threshold_cert_bytes": 3357,
+      "list_cert_bytes": 56259
+     }
+    },
+    "simulated_note": "Threshold ML-DSA, where shares combine into one standard signature, is research (the Freshet note) and is not in any audited library yet. The size comparison and the 'shares combine' picture are a simulation. Every check in the list above is real ML-DSA-65 / ML-DSA-87."
+   },
+   "stopped": true,
+   "summary": "5 of 5 attempts with one stolen key refused. The old one-person rule would have accepted it.",
+   "defence": "2 of 3 different people must sign",
+   "limit": "Two stolen keys would be enough."
+  }
+ ]
+}

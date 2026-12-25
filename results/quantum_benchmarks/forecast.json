@@ -1,0 +1,1022 @@
+{
+ "measured_at": "2026-12-25T14:18:37+00:00",
+ "sheets": [
+  {
+   "dataset": "all-locations__5g-network-data",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 56,
+     "mae": 2.932,
+     "rmse": 3.532,
+     "simple_mae": 2.95,
+     "simple_rmse": 3.53
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 56,
+     "mae": 56.533,
+     "rmse": 72.853,
+     "simple_mae": 56.195,
+     "simple_rmse": 73.017
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 56,
+     "mae": 8.136,
+     "rmse": 10.64,
+     "simple_mae": 8.169,
+     "simple_rmse": 10.698
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 56,
+     "mae": 1.218,
+     "rmse": 1.547,
+     "simple_mae": 1.21,
+     "simple_rmse": 1.533
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 56,
+     "mae": 0.349,
+     "rmse": 0.429,
+     "simple_mae": 0.348,
+     "simple_rmse": 0.428
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 56,
+     "mae": 4.723,
+     "rmse": 5.946,
+     "simple_mae": 4.642,
+     "simple_rmse": 5.888
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 56,
+     "mae": 0.188,
+     "rmse": 0.223,
+     "simple_mae": 0.188,
+     "simple_rmse": 0.221
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 56,
+     "mae": 9.988,
+     "rmse": 12.582,
+     "simple_mae": 9.974,
+     "simple_rmse": 12.562
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 56,
+     "mae": 0.298,
+     "rmse": 0.358,
+     "simple_mae": 0.298,
+     "simple_rmse": 0.357
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 56,
+     "mae": 0.301,
+     "rmse": 0.386,
+     "simple_mae": 0.298,
+     "simple_rmse": 0.382
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 48,
+    "correctly_quiet": 512,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "berlin__berlin",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 2.715,
+     "rmse": 3.46,
+     "simple_mae": 2.716,
+     "simple_rmse": 3.46
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 57.078,
+     "rmse": 71.992,
+     "simple_mae": 57.016,
+     "simple_rmse": 72.13
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 6.835,
+     "rmse": 8.302,
+     "simple_mae": 6.838,
+     "simple_rmse": 8.294
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.166,
+     "rmse": 1.431,
+     "simple_mae": 1.169,
+     "simple_rmse": 1.432
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.302,
+     "rmse": 0.369,
+     "simple_mae": 0.298,
+     "simple_rmse": 0.367
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.605,
+     "rmse": 7.114,
+     "simple_mae": 5.56,
+     "simple_rmse": 7.076
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.152,
+     "rmse": 0.187,
+     "simple_mae": 0.151,
+     "simple_rmse": 0.186
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 10.406,
+     "rmse": 13.243,
+     "simple_mae": 10.484,
+     "simple_rmse": 13.202
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.253,
+     "rmse": 0.319,
+     "simple_mae": 0.254,
+     "simple_rmse": 0.32
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.344,
+     "rmse": 0.423,
+     "simple_mae": 0.344,
+     "simple_rmse": 0.422
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 47,
+    "correctly_quiet": 553,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "chennai__chennai",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 2.541,
+     "rmse": 3.121,
+     "simple_mae": 2.468,
+     "simple_rmse": 2.988
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 61.215,
+     "rmse": 74.483,
+     "simple_mae": 59.246,
+     "simple_rmse": 71.859
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 8.109,
+     "rmse": 9.716,
+     "simple_mae": 8.057,
+     "simple_rmse": 9.622
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.211,
+     "rmse": 1.525,
+     "simple_mae": 1.211,
+     "simple_rmse": 1.525
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.324,
+     "rmse": 0.391,
+     "simple_mae": 0.319,
+     "simple_rmse": 0.387
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.462,
+     "rmse": 7.051,
+     "simple_mae": 5.462,
+     "simple_rmse": 7.051
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.191,
+     "rmse": 0.231,
+     "simple_mae": 0.19,
+     "simple_rmse": 0.223
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 11.138,
+     "rmse": 13.399,
+     "simple_mae": 11.079,
+     "simple_rmse": 13.323
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.292,
+     "rmse": 0.377,
+     "simple_mae": 0.292,
+     "simple_rmse": 0.377
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.309,
+     "rmse": 0.387,
+     "simple_mae": 0.311,
+     "simple_rmse": 0.385
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 2,
+    "missed_problems": 50,
+    "correctly_quiet": 548,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "delhi__delhi",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 3.026,
+     "rmse": 3.786,
+     "simple_mae": 3.024,
+     "simple_rmse": 3.781
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 56.802,
+     "rmse": 70.012,
+     "simple_mae": 56.945,
+     "simple_rmse": 70.71
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 8.983,
+     "rmse": 11.094,
+     "simple_mae": 9.009,
+     "simple_rmse": 11.118
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.168,
+     "rmse": 1.456,
+     "simple_mae": 1.174,
+     "simple_rmse": 1.466
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.294,
+     "rmse": 0.364,
+     "simple_mae": 0.289,
+     "simple_rmse": 0.357
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.857,
+     "rmse": 7.143,
+     "simple_mae": 5.83,
+     "simple_rmse": 7.115
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.142,
+     "rmse": 0.187,
+     "simple_mae": 0.141,
+     "simple_rmse": 0.187
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 12.915,
+     "rmse": 15.48,
+     "simple_mae": 12.671,
+     "simple_rmse": 15.296
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.265,
+     "rmse": 0.315,
+     "simple_mae": 0.265,
+     "simple_rmse": 0.316
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.268,
+     "rmse": 0.326,
+     "simple_mae": 0.27,
+     "simple_rmse": 0.331
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 63,
+    "correctly_quiet": 537,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "kolkata__kolkata",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 2.91,
+     "rmse": 3.418,
+     "simple_mae": 2.897,
+     "simple_rmse": 3.392
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 58.557,
+     "rmse": 72.875,
+     "simple_mae": 58.239,
+     "simple_rmse": 72.851
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 7.457,
+     "rmse": 9.839,
+     "simple_mae": 7.482,
+     "simple_rmse": 9.869
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.198,
+     "rmse": 1.457,
+     "simple_mae": 1.183,
+     "simple_rmse": 1.437
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.311,
+     "rmse": 0.384,
+     "simple_mae": 0.315,
+     "simple_rmse": 0.385
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 4.966,
+     "rmse": 6.118,
+     "simple_mae": 4.94,
+     "simple_rmse": 6.103
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.192,
+     "rmse": 0.231,
+     "simple_mae": 0.192,
+     "simple_rmse": 0.229
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 10.083,
+     "rmse": 12.925,
+     "simple_mae": 9.997,
+     "simple_rmse": 12.808
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.323,
+     "rmse": 0.414,
+     "simple_mae": 0.322,
+     "simple_rmse": 0.414
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.339,
+     "rmse": 0.398,
+     "simple_mae": 0.339,
+     "simple_rmse": 0.398
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 64,
+    "correctly_quiet": 536,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "mumbai__mumbai",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 3.076,
+     "rmse": 3.773,
+     "simple_mae": 3.07,
+     "simple_rmse": 3.732
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 55.78,
+     "rmse": 72.417,
+     "simple_mae": 55.63,
+     "simple_rmse": 72.238
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 8.245,
+     "rmse": 10.861,
+     "simple_mae": 8.147,
+     "simple_rmse": 10.785
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.208,
+     "rmse": 1.508,
+     "simple_mae": 1.209,
+     "simple_rmse": 1.523
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.336,
+     "rmse": 0.401,
+     "simple_mae": 0.336,
+     "simple_rmse": 0.401
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.255,
+     "rmse": 6.996,
+     "simple_mae": 5.306,
+     "simple_rmse": 6.945
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.153,
+     "rmse": 0.181,
+     "simple_mae": 0.147,
+     "simple_rmse": 0.177
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 9.674,
+     "rmse": 11.342,
+     "simple_mae": 9.704,
+     "simple_rmse": 11.328
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.297,
+     "rmse": 0.381,
+     "simple_mae": 0.299,
+     "simple_rmse": 0.379
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.304,
+     "rmse": 0.375,
+     "simple_mae": 0.302,
+     "simple_rmse": 0.372
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 51,
+    "correctly_quiet": 549,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "new-york__new-york",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 2.966,
+     "rmse": 3.957,
+     "simple_mae": 2.95,
+     "simple_rmse": 3.86
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 48.487,
+     "rmse": 63.646,
+     "simple_mae": 48.101,
+     "simple_rmse": 63.317
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 7.766,
+     "rmse": 9.222,
+     "simple_mae": 7.776,
+     "simple_rmse": 9.232
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.265,
+     "rmse": 1.597,
+     "simple_mae": 1.245,
+     "simple_rmse": 1.569
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.291,
+     "rmse": 0.359,
+     "simple_mae": 0.287,
+     "simple_rmse": 0.352
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 4.606,
+     "rmse": 5.949,
+     "simple_mae": 4.586,
+     "simple_rmse": 5.962
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.179,
+     "rmse": 0.215,
+     "simple_mae": 0.179,
+     "simple_rmse": 0.215
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 10.807,
+     "rmse": 13.078,
+     "simple_mae": 10.815,
+     "simple_rmse": 13.144
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.29,
+     "rmse": 0.368,
+     "simple_mae": 0.287,
+     "simple_rmse": 0.359
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.28,
+     "rmse": 0.338,
+     "simple_mae": 0.275,
+     "simple_rmse": 0.334
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 0,
+    "missed_problems": 48,
+    "correctly_quiet": 552,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "san-francisco__san-francisco",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 3.944,
+     "rmse": 4.728,
+     "simple_mae": 3.935,
+     "simple_rmse": 4.695
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 52.142,
+     "rmse": 63.779,
+     "simple_mae": 52.256,
+     "simple_rmse": 63.465
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 7.308,
+     "rmse": 9.217,
+     "simple_mae": 7.288,
+     "simple_rmse": 9.212
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.064,
+     "rmse": 1.287,
+     "simple_mae": 1.048,
+     "simple_rmse": 1.271
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.369,
+     "rmse": 0.47,
+     "simple_mae": 0.369,
+     "simple_rmse": 0.46
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.523,
+     "rmse": 7.006,
+     "simple_mae": 5.58,
+     "simple_rmse": 7.002
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.136,
+     "rmse": 0.169,
+     "simple_mae": 0.135,
+     "simple_rmse": 0.169
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 11.571,
+     "rmse": 14.534,
+     "simple_mae": 11.534,
+     "simple_rmse": 14.529
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.28,
+     "rmse": 0.376,
+     "simple_mae": 0.275,
+     "simple_rmse": 0.368
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.248,
+     "rmse": 0.314,
+     "simple_mae": 0.246,
+     "simple_rmse": 0.312
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 0,
+    "false_warnings": 1,
+    "missed_problems": 69,
+    "correctly_quiet": 530,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "dataset": "tokyo__tokyo",
+   "kpis": [
+    {
+     "kpi": "Signal",
+     "name": "signal strength",
+     "unit": "dBm",
+     "tests": 60,
+     "mae": 2.886,
+     "rmse": 3.378,
+     "simple_mae": 2.811,
+     "simple_rmse": 3.316
+    },
+    {
+     "kpi": "Download",
+     "name": "download speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 53.271,
+     "rmse": 69.694,
+     "simple_mae": 53.58,
+     "simple_rmse": 69.979
+    },
+    {
+     "kpi": "Upload",
+     "name": "upload speed",
+     "unit": "Mbps",
+     "tests": 60,
+     "mae": 8.622,
+     "rmse": 10.518,
+     "simple_mae": 8.653,
+     "simple_rmse": 10.544
+    },
+    {
+     "kpi": "Latency",
+     "name": "latency",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 1.072,
+     "rmse": 1.338,
+     "simple_mae": 1.066,
+     "simple_rmse": 1.323
+    },
+    {
+     "kpi": "Jitter",
+     "name": "jitter",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 0.315,
+     "rmse": 0.393,
+     "simple_mae": 0.315,
+     "simple_rmse": 0.393
+    },
+    {
+     "kpi": "Ping",
+     "name": "internet ping",
+     "unit": "ms",
+     "tests": 60,
+     "mae": 5.849,
+     "rmse": 7.245,
+     "simple_mae": 5.813,
+     "simple_rmse": 7.199
+    },
+    {
+     "kpi": "Congestion",
+     "name": "congestion level",
+     "unit": "of 3",
+     "tests": 60,
+     "mae": 0.166,
+     "rmse": 0.211,
+     "simple_mae": 0.165,
+     "simple_rmse": 0.209
+    },
+    {
+     "kpi": "Dropped",
+     "name": "dropped connections",
+     "unit": "%",
+     "tests": 60,
+     "mae": 11.576,
+     "rmse": 14.305,
+     "simple_mae": 11.316,
+     "simple_rmse": 14.026
+    },
+    {
+     "kpi": "Handovers",
+     "name": "handovers",
+     "unit": "",
+     "tests": 60,
+     "mae": 0.309,
+     "rmse": 0.372,
+     "simple_mae": 0.306,
+     "simple_rmse": 0.371
+    },
+    {
+     "kpi": "Video",
+     "name": "video quality",
+     "unit": "of 5",
+     "tests": 60,
+     "mae": 0.301,
+     "rmse": 0.368,
+     "simple_mae": 0.296,
+     "simple_rmse": 0.358
+    }
+   ],
+   "alerts": {
+    "correct_warnings": 1,
+    "false_warnings": 1,
+    "missed_problems": 58,
+    "correctly_quiet": 540,
+    "precision": 0.5,
+    "recall": 0.017
+   }
+  }
+ ]
+}

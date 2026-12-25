@@ -1,0 +1,220 @@
+{
+ "run_id": "spectrum_delhi__delhi_q12_s256_aer",
+ "config_hash": "950de2012f5bc622",
+ "goal": "spectrum",
+ "dataset": "delhi__delhi",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "f9abc0a1cd8d2e09",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Delhi A",
+   "detail": "179 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Delhi B",
+   "detail": "179 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Delhi C",
+   "detail": "179 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "125 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "125 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "125 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "125 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "125 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "125 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "42 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "36 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "36 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:59+00:00",
+ "seed": 1877620428,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.0195
+  },
+  {
+   "round": 2,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.3438
+  },
+  {
+   "round": 3,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.6367
+  },
+  {
+   "round": 4,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.5898
+  },
+  {
+   "round": 5,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.582
+  },
+  {
+   "round": 6,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.5586
+  },
+  {
+   "round": 7,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.5742
+  },
+  {
+   "round": 8,
+   "best_objective": 5.607203,
+   "best_answer_share": 0.6289
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 186.7,
+  "execution_ms": 17.7,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "100000000100",
+  "decision": [
+   "Delhi A",
+   "Small cell 3"
+  ],
+  "objective": 5.607203,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.6072,
+   "total_capacity_mbps": 4121.0,
+   "weakest_cell_mbps": 105.1,
+   "average_sinr_db": 12.36,
+   "demand_served_pct": 96.8,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  },
+  "exact_bits": "100000000100",
+  "exact_objective": 5.607203,
+  "success_probability": 0.601562,
+  "optimal_shots": 154,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 5.578877,
+  "feasible_share": 1.0,
+  "most_common_bits": "100000000100",
+  "most_common_is_best": true,
+  "distinct_answers": 33
+ },
+ "counts": {
+  "100000000100": 154,
+  "100000000110": 20,
+  "100000000101": 16,
+  "101000000100": 8,
+  "100000010100": 7,
+  "100000001100": 7,
+  "100100000100": 5,
+  "100010000100": 5,
+  "000000000000": 3,
+  "110000000100": 3,
+  "100001000100": 3,
+  "100000100100": 3,
+  "110000000101": 2,
+  "100000000000": 1,
+  "001000000000": 1,
+  "100000100000": 1,
+  "100000010000": 1,
+  "100000001000": 1,
+  "110100000100": 1,
+  "101000100100": 1,
+  "100010001100": 1,
+  "100000011100": 1,
+  "000000000010": 1,
+  "100010000010": 1,
+  "110000000110": 1,
+  "100001000110": 1,
+  "000000000101": 1,
+  "100100000101": 1,
+  "100010000101": 1,
+  "101010000101": 1,
+  "100001000101": 1,
+  "100000100101": 1,
+  "000000000011": 1
+ }
+}

@@ -1,0 +1,207 @@
+{
+ "run_id": "routing_new-york__new-york_q09_s1024_aer",
+ "config_hash": "2ff5e6e61d00f9f7",
+ "goal": "routing",
+ "dataset": "new-york__new-york",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "432b6b55d764b527",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "New York · T-Mobile · n78 · 4G",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "New York · T-Mobile · n41 · 5G NSA",
+   "detail": "39 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "New York · AT&T · n41 · 5G SA",
+   "detail": "37 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "New York · T-Mobile · n78 · 5G NSA",
+   "detail": "37 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "New York · T-Mobile · n78 · 5G SA",
+   "detail": "36 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "New York · AT&T · n260 · 5G NSA",
+   "detail": "36 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "New York · AT&T · n78 · 5G SA",
+   "detail": "36 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "New York · T-Mobile · n41 · 4G",
+   "detail": "36 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "New York · Verizon · n78 · 4G",
+   "detail": "35 Mbps; 0 = New York → Berlin → Mumbai → Core, 1 = New York → San Francisco → Tokyo → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:42+00:00",
+ "seed": 1835785962,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.0967
+  },
+  {
+   "round": 2,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8613
+  },
+  {
+   "round": 3,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8486
+  },
+  {
+   "round": 4,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8447
+  },
+  {
+   "round": 5,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8545
+  },
+  {
+   "round": 6,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8701
+  },
+  {
+   "round": 7,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8545
+  },
+  {
+   "round": 8,
+   "best_objective": -79.553188,
+   "best_answer_share": 0.8574
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 85.2,
+  "execution_ms": 7.7,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111111111",
+  "decision": [
+   "New York · T-Mobile · n78 · 4G",
+   "New York · T-Mobile · n41 · 5G NSA",
+   "New York · AT&T · n41 · 5G SA",
+   "New York · T-Mobile · n78 · 5G NSA",
+   "New York · T-Mobile · n78 · 5G SA",
+   "New York · AT&T · n260 · 5G NSA",
+   "New York · AT&T · n78 · 5G SA",
+   "New York · T-Mobile · n41 · 4G",
+   "New York · Verizon · n78 · 4G"
+  ],
+  "objective": -79.553188,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Mumbai at 156%"
+  ],
+  "outcome": {
+   "congested_links": 3,
+   "busiest_link_pct": 156.2,
+   "average_link_pct": 62.2,
+   "load_spread_pct": 49.0,
+   "average_delay_ms": 345.48,
+   "groups_moved": 9,
+   "links": {
+    "Chennai – Core": 47.9,
+    "Core – Mumbai": 156.2,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 60.8,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 99.7,
+    "Berlin – New York": 72.6,
+    "New York – San Francisco": 33.2,
+    "San Francisco – Tokyo": 33.2
+   }
+  },
+  "exact_bits": "111111111",
+  "exact_objective": -79.553188,
+  "success_probability": 0.857422,
+  "optimal_shots": 878,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": -79.611702,
+  "feasible_share": 0.0,
+  "most_common_bits": "111111111",
+  "most_common_is_best": true,
+  "distinct_answers": 15
+ },
+ "counts": {
+  "111111111": 878,
+  "111110111": 22,
+  "111111110": 20,
+  "111101111": 19,
+  "111111101": 16,
+  "101111111": 16,
+  "111111011": 15,
+  "111011111": 15,
+  "110111111": 11,
+  "011111111": 6,
+  "110101111": 2,
+  "111101110": 1,
+  "111111001": 1,
+  "111110011": 1,
+  "110111011": 1
+ }
+}

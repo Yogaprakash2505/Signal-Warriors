@@ -1,0 +1,357 @@
+{
+ "goal": "spectrum",
+ "dataset": "mumbai__mumbai",
+ "qubits": 12,
+ "problem_hash": "3e28affe9a982096",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai A",
+   "detail": "176 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai B",
+   "detail": "176 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai C",
+   "detail": "176 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "43 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "38 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "38 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "context": {
+  "location": "Mumbai",
+  "bandwidth_mhz": 100.0,
+  "cells_fixed_on_full_band": 3,
+  "full_band_plan": {
+   "fairness_score": 5.5142,
+   "total_capacity_mbps": 3693.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 8.98,
+   "demand_served_pct": 94.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "unit": "fairness score",
+ "linear": [
+  0.052803104501146336,
+  0.09810522971359958,
+  0.09840359776523755,
+  0.06785457666711281,
+  0.0634865562445519,
+  0.06770301422658598,
+  0.060065101601673554,
+  0.06621809556197533,
+  0.06312109212111139,
+  0.017562777205815117,
+  0.012044986535280522,
+  0.016468647899244182
+ ],
+ "quadratic": [
+  [
+   0.0,
+   -0.0027438795317396014,
+   -0.0028285158998251347,
+   0.005101938067367584,
+   -0.00474938731909802,
+   -0.0002619022578702612,
+   0.0003472274723064217,
+   -2.4388864490632045e-05,
+   -6.809032245858049e-05,
+   -0.14666406212338234,
+   0.015627960821468,
+   -0.01142169243859481
+  ],
+  [
+   0.0,
+   0.0,
+   -0.005098747376855783,
+   -5.063215638578811e-05,
+   0.005127887014288568,
+   -4.6377654934204315e-05,
+   -0.031840031167702953,
+   0.01186487346104581,
+   -0.018650944237014855,
+   -9.362920664113261e-05,
+   -0.00017347221500951804,
+   0.003354339331525402
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   -0.0005324471587986324,
+   -0.022773265223177575,
+   0.006336328159849636,
+   -0.00024226707440622164,
+   -3.6520773170067855e-05,
+   0.0016456782759348698,
+   0.00019050871261594438,
+   -0.0008385986527983391,
+   -0.0001896171357032017
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002453011642428393,
+   -0.003066054014430719,
+   0.0002459235645462243,
+   -3.5342264013138447e-06,
+   -3.306053464413594e-05,
+   -1.8235380330189344e-05,
+   4.2473230732476e-05,
+   -8.275509134847425e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002419263518500969,
+   -0.0006289094481202184,
+   0.000868781865479562,
+   -0.000740478707771608,
+   -0.00018473715059830198,
+   -0.0003402362058402275,
+   0.00022459452707046523
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -3.890366841829973e-05,
+   -3.5269001097404384e-06,
+   0.000213216513234471,
+   1.882155754362458e-05,
+   -1.6044158286376842e-05,
+   -5.7247864635456835e-06
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0018915735456870308,
+   -0.0015215939544113155,
+   -3.4794903951862466e-05,
+   2.5106037168320938e-05,
+   -9.4602138935862e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.002108773158296273,
+   -2.9515471089425205e-06,
+   -2.819115891838919e-06,
+   1.1683840233089882e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.081760590082581e-05,
+   -7.408256688989923e-06,
+   -1.2199301127502338e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -3.45361513414133e-05,
+   -5.247355916804253e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.3582813716439546e-05
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": -5.514158404727422,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.514158,
+  "gap_pct": 11.29,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5142,
+   "total_capacity_mbps": 3693.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 8.98,
+   "demand_served_pct": 94.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "100000000100",
+  "decision": [
+   "Mumbai A",
+   "Small cell 3"
+  ],
+  "objective": 5.590457,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5905,
+   "total_capacity_mbps": 3793.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 11.35,
+   "demand_served_pct": 98.8,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 1.659,
+  "bits": "000000000000",
+  "decision": [],
+  "objective": 5.514158,
+  "gap_pct": 11.29,
+  "equals_exact": false,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5142,
+   "total_capacity_mbps": 3693.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 8.98,
+   "demand_served_pct": 94.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:49:40+00:00",
+  "runtime_ms": 705.9,
+  "raw_answer": "{\"chosen\":[0,9],\"reason\":\"The pair 0+9 gives a positive net score (0.0763) which is higher than any other combination.\"}",
+  "bits": "100000000100",
+  "decision": [
+   "Mumbai A",
+   "Small cell 3"
+  ],
+  "objective": 5.590457,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5905,
+   "total_capacity_mbps": 3793.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 11.35,
+   "demand_served_pct": 98.8,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  }
+ }
+}

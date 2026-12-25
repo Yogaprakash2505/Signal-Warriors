@@ -1,0 +1,356 @@
+{
+ "goal": "placement",
+ "dataset": "berlin__berlin",
+ "qubits": 12,
+ "problem_hash": "d07fcd4eab04aa72",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Berlin · 1.5 km west, 1.5 km south",
+   "detail": "covers 51.4% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Berlin · 1.5 km north, 1.5 km east",
+   "detail": "covers 46.0% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Berlin · 4.5 km west, 4.5 km north",
+   "detail": "covers 13.2% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Berlin · 4.5 km south, 1.5 km east",
+   "detail": "covers 23.0% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Berlin · 4.5 km east, 1.5 km north",
+   "detail": "covers 15.4% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Berlin · 4.5 km west, 1.5 km south",
+   "detail": "covers 17.2% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Berlin · 4.5 km north, 1.5 km east",
+   "detail": "covers 15.9% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Berlin · 4.5 km west, 4.5 km south",
+   "detail": "covers 7.3% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Berlin · 4.5 km south, 4.5 km east",
+   "detail": "covers 5.4% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "Berlin · 1.5 km west, 1.5 km north",
+   "detail": "covers 50.8% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "Berlin · 1.5 km south, 1.5 km east",
+   "detail": "covers 49.5% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "Berlin · 4.5 km south, 1.5 km west",
+   "detail": "covers 24.0% of the demand alone"
+  }
+ ],
+ "context": {
+  "failed_sites": [
+   "Berlin"
+  ],
+  "cells_allowed": 2,
+  "coverage_before_failure_pct": 72.7,
+  "penalty": 0.5655
+ },
+ "unit": "share of demand",
+ "linear": [
+  -2.2104410078667356,
+  -2.1564732308522863,
+  -1.8284398630414995,
+  -1.9264199261561639,
+  -1.8507225523691293,
+  -1.8679910519181058,
+  -1.8552214677934504,
+  -1.769125637262114,
+  -1.750545573085144,
+  -2.204731050433616,
+  -2.1912451910123174,
+  -1.9367291351807525
+ ],
+ "quadratic": [
+  [
+   0.0,
+   1.3541344821642944,
+   1.130923306350423,
+   1.2777149350564203,
+   1.130923306350423,
+   1.274499855959385,
+   1.130923306350423,
+   1.1892680727584424,
+   1.130923306350423,
+   1.4231060698804554,
+   1.4423574549940679,
+   1.317620381529506
+  ],
+  [
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1811721635909975,
+   1.2657560958431069,
+   1.130923306350423,
+   1.2663771194254367,
+   1.130923306350423,
+   1.130923306350423,
+   1.4204804320858417,
+   1.4187687328410015,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.1473706097918406,
+   1.1441550831925644,
+   1.130923306350423,
+   1.130923306350423,
+   1.213448478216615,
+   1.130923306350423,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.130923306350423,
+   1.1581804727721516,
+   1.1726687585882012,
+   1.130923306350423,
+   1.300148608333613,
+   1.2735849278579705
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1905734013697458,
+   1.130923306350423,
+   1.1406139393984753,
+   1.180291532940918,
+   1.2350323420889304,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1682788574418104,
+   1.130923306350423,
+   1.2431095271262924,
+   1.1834023910927447,
+   1.1986937775904933
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.2388711057649702,
+   1.1802975060775212,
+   1.130923306350423
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.130923306350423,
+   1.130923306350423,
+   1.191146761054102
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.130923306350423,
+   1.1763041780066996,
+   1.1478408742998212
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.3540058345595463,
+   1.1819118149343593
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.2698375601271321
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "constant": 2.261846612700846,
+ "answers": 4096,
+ "optimal_answers": 1,
+ "nothing": {
+  "bits": "000000000000",
+  "decision": [],
+  "objective": -2.261847,
+  "gap_pct": 5.24,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "0 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 0.0,
+   "coverage_restored": false,
+   "cells_used": 0,
+   "uncovered_hotspots": 3
+  }
+ },
+ "exact": {
+  "source": "every answer checked",
+  "bits": "000000000110",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km north",
+   "Berlin · 1.5 km south, 1.5 km east"
+  ],
+  "objective": 0.780124,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 78.0,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  }
+ },
+ "greedy": {
+  "source": "simple rule",
+  "runtime_ms": 2.144,
+  "bits": "110000000000",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km south",
+   "Berlin · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.750933,
+  "gap_pct": 0.05,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 75.1,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 1
+  }
+ },
+ "ai": {
+  "source": "language model",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "asked_at": "2026-12-25T14:36:16+00:00",
+  "runtime_ms": 563.1,
+  "raw_answer": "{\"chosen\":[0,9,10,1],\"reason\":\"These four cells give the highest individual scores while pair penalties are acceptable, restoring coverage with the minimum number of cells.\"}",
+  "bits": "110000000110",
+  "decision": [
+   "Berlin · 1.5 km west, 1.5 km south",
+   "Berlin · 1.5 km north, 1.5 km east",
+   "Berlin · 1.5 km west, 1.5 km north",
+   "Berlin · 1.5 km south, 1.5 km east"
+  ],
+  "objective": -1.911809,
+  "gap_pct": 4.64,
+  "equals_exact": false,
+  "feasible": false,
+  "violations": [
+   "4 cells instead of 2"
+  ],
+  "outcome": {
+   "coverage_before_failure_pct": 72.7,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 90.0,
+   "coverage_restored": true,
+   "cells_used": 4,
+   "uncovered_hotspots": 0
+  }
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "run_id": "kpi_kolkata__kolkata_q12_s1024_aer",
+ "config_hash": "2c23e509998371e9",
+ "goal": "kpi",
+ "dataset": "kolkata__kolkata",
+ "qubits": 12,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "513ce946864771af",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Reduce neighbour transmit power · Kolkata window 350",
+   "detail": "power, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 1,
+   "label": "Apply QoS traffic shaping · Kolkata window 350",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 2,
+   "label": "Reroute backhaul traffic · Kolkata window 350",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 3,
+   "label": "Activate an extra carrier · Kolkata window 350",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Load-balance to neighbours · Kolkata window 94",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 5,
+   "label": "Activate an extra carrier · Kolkata window 94",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 6,
+   "label": "Activate standby small cell · Kolkata window 94",
+   "detail": "smallcell, effort 4.0, risk high"
+  },
+  {
+   "qubit": 7,
+   "label": "Reroute backhaul traffic · Kolkata window 94",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Load-balance to neighbours · Kolkata window 393",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 9,
+   "label": "Apply QoS traffic shaping · Kolkata window 393",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 10,
+   "label": "Reroute backhaul traffic · Kolkata window 393",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 11,
+   "label": "Activate an extra carrier · Kolkata window 393",
+   "detail": "carrier, effort 3.0, risk medium"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:31+00:00",
+ "seed": 1363577383,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 2,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.2031
+  },
+  {
+   "round": 3,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.6094
+  },
+  {
+   "round": 4,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.5479
+  },
+  {
+   "round": 5,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.6055
+  },
+  {
+   "round": 6,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.582
+  },
+  {
+   "round": 7,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.6045
+  },
+  {
+   "round": 8,
+   "best_objective": 40.0365,
+   "best_answer_share": 0.6191
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 171,
+  "two_qubit_gates": 180,
+  "native_depth": 894,
+  "native_two_qubit_gates": 360
+ },
+ "timing": {
+  "learning_ms": 122.5,
+  "execution_ms": 12.2,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111011011100",
+  "decision": [
+   "Reduce neighbour transmit power · Kolkata window 350",
+   "Apply QoS traffic shaping · Kolkata window 350",
+   "Reroute backhaul traffic · Kolkata window 350",
+   "Load-balance to neighbours · Kolkata window 94",
+   "Activate an extra carrier · Kolkata window 94",
+   "Reroute backhaul traffic · Kolkata window 94",
+   "Load-balance to neighbours · Kolkata window 393",
+   "Apply QoS traffic shaping · Kolkata window 393"
+  ],
+  "objective": 40.0365,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 11,
+   "bad_kpis": 12,
+   "actions": 8,
+   "effort": 12.1
+  },
+  "exact_bits": "111011011100",
+  "exact_objective": 40.0365,
+  "success_probability": 0.580078,
+  "optimal_shots": 594,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.2212,
+  "average_objective": 38.747078,
+  "feasible_share": 1.0,
+  "most_common_bits": "111011011100",
+  "most_common_is_best": true,
+  "distinct_answers": 74
+ },
+ "counts": {
+  "111011011100": 594,
+  "111011001100": 66,
+  "111011011110": 52,
+  "110011011100": 36,
+  "101011011100": 31,
+  "111010011100": 27,
+  "111111011100": 22,
+  "111011011101": 22,
+  "111011011000": 17,
+  "111011111100": 15,
+  "111001011100": 12,
+  "111010111100": 11,
+  "011011011100": 7,
+  "111011011010": 7,
+  "111011010100": 6,
+  "111011001110": 6,
+  "111011011001": 5,
+  "110011001100": 4,
+  "111001111100": 4,
+  "111010111101": 4,
+  "111011101100": 3,
+  "111110011100": 3,
+  "101111011100": 3,
+  "110011011110": 3,
+  "111011111110": 3,
+  "111011001101": 3,
+  "111010011000": 2,
+  "110011011000": 2,
+  "111001001100": 2,
+  "101011001100": 2,
+  "111111001100": 2,
+  "111010101100": 2,
+  "111101011100": 2,
+  "110111011100": 2,
+  "111010111110": 2,
+  "111001011101": 2,
+  "111011010000": 1,
+  "111011001000": 1,
+  "011011011000": 1,
+  "111011111000": 1,
+  "110011010100": 1,
+  "111000001100": 1,
+  "111010001100": 1,
+  "011011001100": 1,
+  "111000011100": 1,
+  "110010011100": 1,
+  "101010011100": 1,
+  "011010011100": 1,
+  "101110011100": 1,
+  "001011011100": 1,
+  "011111011100": 1,
+  "110011111100": 1,
+  "101111111100": 1,
+  "110011011010": 1,
+  "101011011010": 1,
+  "011011011010": 1,
+  "111111001110": 1,
+  "111001011110": 1,
+  "101011011110": 1,
+  "110111011110": 1,
+  "101111011110": 1,
+  "111111011110": 1,
+  "110010111110": 1,
+  "111011001001": 1,
+  "101011011001": 1,
+  "111011010101": 1,
+  "111111010101": 1,
+  "111001001101": 1,
+  "110011011101": 1,
+  "101011011101": 1,
+  "011011011101": 1,
+  "111010011011": 1,
+  "110011010111": 1,
+  "111011011111": 1
+ }
+}

@@ -1,0 +1,258 @@
+{
+ "run_id": "placement_all-locations__5g-network-data_q12_s256_aer",
+ "config_hash": "02290c7a9ede92a1",
+ "goal": "placement",
+ "dataset": "all-locations__5g-network-data",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "dd0c04ad01f7eb55",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "New York · 1.5 km north, 1.5 km east",
+   "detail": "covers 31.2% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "San Francisco · 1.5 km north, 1.5 km east",
+   "detail": "covers 21.8% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "New York · 1.5 km west, 1.5 km south",
+   "detail": "covers 25.8% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "New York · 4.5 km east, 1.5 km south",
+   "detail": "covers 15.7% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "San Francisco · 1.5 km west, 1.5 km south",
+   "detail": "covers 12.2% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "New York · 4.5 km north, 1.5 km west",
+   "detail": "covers 14.9% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "San Francisco · 4.5 km south, 1.5 km east",
+   "detail": "covers 7.0% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "San Francisco · 4.5 km east, 1.5 km north",
+   "detail": "covers 9.6% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "San Francisco · 4.5 km north, 1.5 km west",
+   "detail": "covers 6.4% of the demand alone"
+  },
+  {
+   "qubit": 9,
+   "label": "New York · 4.5 km west, 1.5 km north",
+   "detail": "covers 12.0% of the demand alone"
+  },
+  {
+   "qubit": 10,
+   "label": "New York · 4.5 km north, 4.5 km east",
+   "detail": "covers 5.4% of the demand alone"
+  },
+  {
+   "qubit": 11,
+   "label": "San Francisco · 4.5 km west, 1.5 km north",
+   "detail": "covers 3.0% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:45+00:00",
+ "seed": 1137404777,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.552492,
+   "best_answer_share": 0.0
+  },
+  {
+   "round": 2,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 3,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.0312
+  },
+  {
+   "round": 4,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.0898
+  },
+  {
+   "round": 5,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.2773
+  },
+  {
+   "round": 6,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.2695
+  },
+  {
+   "round": 7,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.2578
+  },
+  {
+   "round": 8,
+   "best_objective": 0.658425,
+   "best_answer_share": 0.3086
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 199.9,
+  "execution_ms": 19.2,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "111000000000",
+  "decision": [
+   "New York · 1.5 km north, 1.5 km east",
+   "San Francisco · 1.5 km north, 1.5 km east",
+   "New York · 1.5 km west, 1.5 km south"
+  ],
+  "objective": 0.658425,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 65.4,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 65.8,
+   "coverage_restored": true,
+   "cells_used": 3,
+   "uncovered_hotspots": 3
+  },
+  "exact_bits": "111000000000",
+  "exact_objective": 0.658425,
+  "success_probability": 0.285156,
+  "optimal_shots": 73,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 0.36969,
+  "feasible_share": 0.4648,
+  "most_common_bits": "111000000000",
+  "most_common_is_best": true,
+  "distinct_answers": 71
+ },
+ "counts": {
+  "111000000000": 73,
+  "111000010000": 11,
+  "111000001000": 11,
+  "111000000100": 11,
+  "111100000000": 10,
+  "111000100000": 10,
+  "111000000010": 9,
+  "111010000000": 8,
+  "111001000000": 8,
+  "011000000000": 7,
+  "111000000001": 7,
+  "011000001000": 5,
+  "110000000000": 4,
+  "101000000010": 4,
+  "110100000000": 3,
+  "110010000000": 3,
+  "101010000000": 2,
+  "111110000000": 2,
+  "011001000000": 2,
+  "110000100000": 2,
+  "110010100000": 2,
+  "110000010000": 2,
+  "101000010000": 2,
+  "110000001000": 2,
+  "101010001000": 2,
+  "110000000100": 2,
+  "101000000100": 2,
+  "110100000100": 2,
+  "111001000100": 2,
+  "111000100100": 2,
+  "110000000010": 2,
+  "110000000001": 2,
+  "101000000001": 2,
+  "101000000000": 1,
+  "011100000000": 1,
+  "110001000000": 1,
+  "101001000000": 1,
+  "110101000000": 1,
+  "111011000000": 1,
+  "101000100000": 1,
+  "011000100000": 1,
+  "111100100000": 1,
+  "001010100000": 1,
+  "011000010000": 1,
+  "111010010000": 1,
+  "111000110000": 1,
+  "100000001000": 1,
+  "110100001000": 1,
+  "110001001000": 1,
+  "111000011000": 1,
+  "011100000100": 1,
+  "111100000100": 1,
+  "110000100100": 1,
+  "101000010100": 1,
+  "111000010100": 1,
+  "010000000010": 1,
+  "011000000010": 1,
+  "101100000010": 1,
+  "111100000010": 1,
+  "011000100010": 1,
+  "111000100010": 1,
+  "011000010010": 1,
+  "111000010010": 1,
+  "111000001010": 1,
+  "001000000001": 1,
+  "101100000001": 1,
+  "110000110001": 1,
+  "010100001001": 1,
+  "100000000101": 1,
+  "110000000101": 1,
+  "111100000011": 1
+ }
+}

@@ -1,0 +1,228 @@
+{
+ "run_id": "spectrum_chennai__chennai_q12_s512_aer",
+ "config_hash": "2f6fb54262b54f86",
+ "goal": "spectrum",
+ "dataset": "chennai__chennai",
+ "qubits": 12,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "0961ded7bafd4777",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Chennai A",
+   "detail": "198 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Chennai B",
+   "detail": "198 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Chennai C",
+   "detail": "198 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "139 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "139 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "139 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "139 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "139 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "139 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "46 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "41 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "41 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:58+00:00",
+ "seed": 1394795314,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.0137
+  },
+  {
+   "round": 2,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.3477
+  },
+  {
+   "round": 3,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.6094
+  },
+  {
+   "round": 4,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.6504
+  },
+  {
+   "round": 5,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.6445
+  },
+  {
+   "round": 6,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.627
+  },
+  {
+   "round": 7,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.625
+  },
+  {
+   "round": 8,
+   "best_objective": 5.607465,
+   "best_answer_share": 0.6406
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 188.5,
+  "execution_ms": 19.4,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "100000000100",
+  "decision": [
+   "Chennai A",
+   "Small cell 3"
+  ],
+  "objective": 5.607465,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.6075,
+   "total_capacity_mbps": 4114.0,
+   "weakest_cell_mbps": 103.9,
+   "average_sinr_db": 12.34,
+   "demand_served_pct": 96.0,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  },
+  "exact_bits": "100000000100",
+  "exact_objective": 5.607465,
+  "success_probability": 0.625,
+  "optimal_shots": 320,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.1175,
+  "average_objective": 5.582005,
+  "feasible_share": 1.0,
+  "most_common_bits": "100000000100",
+  "most_common_is_best": true,
+  "distinct_answers": 41
+ },
+ "counts": {
+  "100000000100": 320,
+  "100000000101": 34,
+  "100000000110": 30,
+  "100000001100": 15,
+  "100000100100": 12,
+  "100000010100": 12,
+  "100010000100": 10,
+  "100001000100": 10,
+  "100000000000": 9,
+  "100100000100": 9,
+  "110000000100": 7,
+  "000000000000": 6,
+  "100010000110": 3,
+  "100000000111": 3,
+  "101000000100": 2,
+  "101010000100": 2,
+  "100000101100": 2,
+  "100100000110": 2,
+  "100000001101": 2,
+  "000010000000": 1,
+  "000000001000": 1,
+  "000000000100": 1,
+  "100101000100": 1,
+  "101011000100": 1,
+  "110000100100": 1,
+  "100001100100": 1,
+  "101001010100": 1,
+  "110000001100": 1,
+  "100010001100": 1,
+  "110001001100": 1,
+  "100000011100": 1,
+  "000000000010": 1,
+  "000001000010": 1,
+  "000000000110": 1,
+  "110000000110": 1,
+  "100001000110": 1,
+  "110000100110": 1,
+  "100100000101": 1,
+  "100010000101": 1,
+  "100000100101": 1,
+  "100000100111": 1
+ }
+}

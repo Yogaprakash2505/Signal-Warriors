@@ -1,0 +1,194 @@
+{
+ "run_id": "routing_chennai__chennai_q09_s256_aer",
+ "config_hash": "7df4387613ae35dd",
+ "goal": "routing",
+ "dataset": "chennai__chennai",
+ "qubits": 9,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "62db3fe4c929ce4f",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Chennai · BSNL · n78 · 5G SA",
+   "detail": "29 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 1,
+   "label": "Chennai · Airtel · n258 · 4G",
+   "detail": "29 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 2,
+   "label": "Chennai · Vi · n28 · 5G SA",
+   "detail": "29 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 3,
+   "label": "Chennai · BSNL · n78 · 4G",
+   "detail": "29 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 4,
+   "label": "Chennai · Vi · n28 · 5G NSA",
+   "detail": "28 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 5,
+   "label": "Chennai · BSNL · n258 · 5G SA",
+   "detail": "28 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 6,
+   "label": "Chennai · Jio · n78 · 5G NSA",
+   "detail": "28 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 7,
+   "label": "Chennai · Vi · n258 · 5G NSA",
+   "detail": "28 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  },
+  {
+   "qubit": 8,
+   "label": "Chennai · BSNL · n28 · 4G",
+   "detail": "28 Mbps; 0 = Chennai → Core, 1 = Chennai → Kolkata → Core"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:37+00:00",
+ "seed": 818741459,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.1641
+  },
+  {
+   "round": 2,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.918
+  },
+  {
+   "round": 3,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.8984
+  },
+  {
+   "round": 4,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.8867
+  },
+  {
+   "round": 5,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.8633
+  },
+  {
+   "round": 6,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.9141
+  },
+  {
+   "round": 7,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.8711
+  },
+  {
+   "round": 8,
+   "best_objective": -84.563289,
+   "best_answer_share": 0.8867
+  }
+ ],
+ "bias_fields": [
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 80.1,
+  "execution_ms": 6.3,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": -84.563289,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": false,
+  "violations": [
+   "Core – Kolkata at 144%"
+  ],
+  "outcome": {
+   "congested_links": 4,
+   "busiest_link_pct": 178.3,
+   "average_link_pct": 62.4,
+   "load_spread_pct": 60.1,
+   "average_delay_ms": 508.54,
+   "groups_moved": 0,
+   "links": {
+    "Chennai – Core": 47.5,
+    "Core – Mumbai": 178.3,
+    "Core – Kolkata": 144.1,
+    "Core – Tokyo": 44.2,
+    "Core – San Francisco": 75.0,
+    "Delhi – Mumbai": 0.0,
+    "Delhi – Kolkata": 85.7,
+    "Chennai – Kolkata": 0.0,
+    "Chennai – Mumbai": 0.0,
+    "Berlin – Mumbai": 121.8,
+    "Berlin – New York": 114.0,
+    "New York – San Francisco": 0.0,
+    "San Francisco – Tokyo": 0.0
+   }
+  },
+  "exact_bits": "000000000",
+  "exact_objective": -84.563289,
+  "success_probability": 0.902344,
+  "optimal_shots": 231,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.3938,
+  "average_objective": -84.583723,
+  "feasible_share": 0.0,
+  "most_common_bits": "000000000",
+  "most_common_is_best": true,
+  "distinct_answers": 12
+ },
+ "counts": {
+  "000000000": 231,
+  "000010000": 5,
+  "000000010": 4,
+  "000100000": 3,
+  "010000000": 2,
+  "001000000": 2,
+  "000001000": 2,
+  "000000100": 2,
+  "000000001": 2,
+  "100000000": 1,
+  "001010000": 1,
+  "100000010": 1
+ }
+}

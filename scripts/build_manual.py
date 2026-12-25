@@ -1,7 +1,7 @@
 """Build docs/Signal_Warriors_End_to_End_Use_Case_Manual.pdf from the Markdown file next to it.
 
 Needs only Python and Playwright with Chromium (pip install playwright; playwright install chromium).
-Run:  python scripts/build_manual.py
+Run:  python scripts/build_manual.py [path to another version of the Markdown file]
 The page numbers in the contents and in the index tables come from a first
 rendering; the second rendering prints them.
 """
@@ -15,7 +15,7 @@ import zlib
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
-SOURCE = DOCS / "Signal_Warriors_End_to_End_Use_Case_Manual.md"
+SOURCE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else DOCS / "Signal_Warriors_End_to_End_Use_Case_Manual.md"
 TARGET = SOURCE.with_suffix(".pdf")
 TITLE = "Signal Warriors: End-to-End Use Case Manual"
 TEXT_MM, MAX_H_MM, MM_PER_PX = 178, 205, 178 / 976  # one screenshot pixel is printed at the same size everywhere
@@ -189,8 +189,9 @@ def main() -> None:
     from playwright.sync_api import sync_playwright
 
     markdown = SOURCE.read_text(encoding="utf-8")
+    version = re.search(r"\*\*Version:\*\* ([\d.]+\d)", markdown)[1]
     footer = ('<div style="width:100%;padding:0 16mm;font:7.5pt Segoe UI,Arial;color:#6b7890;display:flex;justify-content:space-between">'
-              f'<span>{TITLE} · 1.0</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>')
+              f'<span>{TITLE} · {version}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>')
     pages: dict[str, int] = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()

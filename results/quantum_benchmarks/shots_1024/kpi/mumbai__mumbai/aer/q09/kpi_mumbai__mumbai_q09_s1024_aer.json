@@ -1,0 +1,214 @@
+{
+ "run_id": "kpi_mumbai__mumbai_q09_s1024_aer",
+ "config_hash": "44a7f8f2a4a70491",
+ "goal": "kpi",
+ "dataset": "mumbai__mumbai",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "c67f0e3094985d97",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Load-balance to neighbours · Mumbai window 27",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 1,
+   "label": "Reroute backhaul traffic · Mumbai window 27",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 2,
+   "label": "Apply QoS traffic shaping · Mumbai window 27",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 3,
+   "label": "Reroute backhaul traffic · Mumbai window 89",
+   "detail": "reroute, effort 1.5, risk medium"
+  },
+  {
+   "qubit": 4,
+   "label": "Move to a cleaner sub-band · Mumbai window 89",
+   "detail": "subband, effort 2.5, risk medium"
+  },
+  {
+   "qubit": 5,
+   "label": "Apply QoS traffic shaping · Mumbai window 89",
+   "detail": "qos, effort 0.8, risk low"
+  },
+  {
+   "qubit": 6,
+   "label": "Load-balance to neighbours · Mumbai window 314",
+   "detail": "loadbalance, effort 1.5, risk low"
+  },
+  {
+   "qubit": 7,
+   "label": "Activate an extra carrier · Mumbai window 314",
+   "detail": "carrier, effort 3.0, risk medium"
+  },
+  {
+   "qubit": 8,
+   "label": "Activate standby small cell · Mumbai window 314",
+   "detail": "smallcell, effort 4.0, risk high"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:32+00:00",
+ "seed": 54632595,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 34.71,
+   "best_answer_share": 0.0225
+  },
+  {
+   "round": 2,
+   "best_objective": 34.71,
+   "best_answer_share": 0.2373
+  },
+  {
+   "round": 3,
+   "best_objective": 34.71,
+   "best_answer_share": 0.5781
+  },
+  {
+   "round": 4,
+   "best_objective": 34.71,
+   "best_answer_share": 0.5537
+  },
+  {
+   "round": 5,
+   "best_objective": 34.71,
+   "best_answer_share": 0.625
+  },
+  {
+   "round": 6,
+   "best_objective": 34.71,
+   "best_answer_share": 0.5859
+  },
+  {
+   "round": 7,
+   "best_objective": 34.71,
+   "best_answer_share": 0.5898
+  },
+  {
+   "round": 8,
+   "best_objective": 34.71,
+   "best_answer_share": 0.5781
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  1.0
+ ],
+ "circuit": {
+  "depth": 75,
+  "two_qubit_gates": 78,
+  "native_depth": 322,
+  "native_two_qubit_gates": 156
+ },
+ "timing": {
+  "learning_ms": 70.9,
+  "execution_ms": 6.3,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110110101",
+  "decision": [
+   "Load-balance to neighbours · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 27",
+   "Reroute backhaul traffic · Mumbai window 89",
+   "Move to a cleaner sub-band · Mumbai window 89",
+   "Load-balance to neighbours · Mumbai window 314",
+   "Activate standby small cell · Mumbai window 314"
+  ],
+  "objective": 34.71,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "bad_kpis_repaired": 10,
+   "bad_kpis": 12,
+   "actions": 6,
+   "effort": 12.5
+  },
+  "exact_bits": "110110101",
+  "exact_objective": 34.71,
+  "success_probability": 0.592773,
+  "optimal_shots": 607,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": 34.017065,
+  "feasible_share": 1.0,
+  "most_common_bits": "110110101",
+  "most_common_is_best": true,
+  "distinct_answers": 44
+ },
+ "counts": {
+  "110110101": 607,
+  "110110111": 79,
+  "111110101": 57,
+  "110100101": 56,
+  "110111101": 50,
+  "100110101": 21,
+  "110110110": 19,
+  "010110101": 14,
+  "111110111": 13,
+  "101110101": 12,
+  "110101101": 11,
+  "110110011": 9,
+  "110111111": 9,
+  "110110100": 8,
+  "110110001": 6,
+  "110010101": 6,
+  "111100101": 5,
+  "111111101": 4,
+  "110100111": 4,
+  "110111100": 3,
+  "010100101": 3,
+  "010110111": 3,
+  "101100101": 2,
+  "011110101": 2,
+  "101110111": 2,
+  "010110000": 1,
+  "111100100": 1,
+  "011110100": 1,
+  "111110100": 1,
+  "111110110": 1,
+  "110000101": 1,
+  "100100101": 1,
+  "011100101": 1,
+  "001110101": 1,
+  "010101101": 1,
+  "110011101": 1,
+  "100111101": 1,
+  "001111101": 1,
+  "011111101": 1,
+  "110010011": 1,
+  "101100111": 1,
+  "100110111": 1,
+  "110101111": 1,
+  "100011111": 1
+ }
+}

@@ -1,0 +1,213 @@
+{
+ "run_id": "spectrum_all-locations__5g-network-data_q12_s256_aer",
+ "config_hash": "6d3286bcf7be6539",
+ "goal": "spectrum",
+ "dataset": "all-locations__5g-network-data",
+ "qubits": 12,
+ "shots": 256,
+ "backend": "aer",
+ "problem_hash": "3e28affe9a982096",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai A",
+   "detail": "176 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai B",
+   "detail": "176 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai C",
+   "detail": "176 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 9,
+   "label": "Small cell 3",
+   "detail": "43 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 10,
+   "label": "Small cell 1",
+   "detail": "38 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 11,
+   "label": "Small cell 2",
+   "detail": "38 Mbps wanted; 1 = sub-band 2"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:55+00:00",
+ "seed": 1120308348,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.0078
+  },
+  {
+   "round": 2,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.2344
+  },
+  {
+   "round": 3,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.6953
+  },
+  {
+   "round": 4,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.7188
+  },
+  {
+   "round": 5,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.7031
+  },
+  {
+   "round": 6,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.6562
+  },
+  {
+   "round": 7,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.6875
+  },
+  {
+   "round": 8,
+   "best_objective": 5.590457,
+   "best_answer_share": 0.6758
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 307,
+  "two_qubit_gates": 396,
+  "native_depth": 1734,
+  "native_two_qubit_gates": 792
+ },
+ "timing": {
+  "learning_ms": 183.4,
+  "execution_ms": 19.0,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "100000000100",
+  "decision": [
+   "Mumbai A",
+   "Small cell 3"
+  ],
+  "objective": 5.590457,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5905,
+   "total_capacity_mbps": 3793.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 11.35,
+   "demand_served_pct": 98.8,
+   "cells_on_full_band": 13,
+   "cells_on_sub_bands": 2
+  },
+  "exact_bits": "100000000100",
+  "exact_objective": 5.590457,
+  "success_probability": 0.6875,
+  "optimal_shots": 176,
+  "random_success_probability": 0.000244,
+  "random_chance_to_find_best": 0.0606,
+  "average_objective": 5.571611,
+  "feasible_share": 1.0,
+  "most_common_bits": "100000000100",
+  "most_common_is_best": true,
+  "distinct_answers": 26
+ },
+ "counts": {
+  "100000000100": 176,
+  "100000000101": 19,
+  "100000000110": 13,
+  "100000001100": 7,
+  "100010000100": 6,
+  "100100000100": 5,
+  "100000000000": 4,
+  "100000100100": 4,
+  "000000000000": 3,
+  "100001000101": 2,
+  "100000000111": 2,
+  "110000000000": 1,
+  "001000000000": 1,
+  "000010000000": 1,
+  "000000000100": 1,
+  "110010000100": 1,
+  "100001000100": 1,
+  "101000100100": 1,
+  "100100100100": 1,
+  "100000110100": 1,
+  "000000001100": 1,
+  "100000000010": 1,
+  "100110000110": 1,
+  "100000010110": 1,
+  "101000000101": 1,
+  "100100000101": 1
+ }
+}

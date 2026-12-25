@@ -1,0 +1,217 @@
+{
+ "run_id": "placement_tokyo__tokyo_q09_s512_aer",
+ "config_hash": "97aeaa05d1c5f6a4",
+ "goal": "placement",
+ "dataset": "tokyo__tokyo",
+ "qubits": 9,
+ "shots": 512,
+ "backend": "aer",
+ "problem_hash": "d07a33f3290e1dfe",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Tokyo · 1.5 km west, 1.5 km south",
+   "detail": "covers 50.4% of the demand alone"
+  },
+  {
+   "qubit": 1,
+   "label": "Tokyo · 1.5 km north, 1.5 km east",
+   "detail": "covers 42.8% of the demand alone"
+  },
+  {
+   "qubit": 2,
+   "label": "Tokyo · 4.5 km west, 1.5 km north",
+   "detail": "covers 27.3% of the demand alone"
+  },
+  {
+   "qubit": 3,
+   "label": "Tokyo · 4.5 km south, 1.5 km east",
+   "detail": "covers 23.8% of the demand alone"
+  },
+  {
+   "qubit": 4,
+   "label": "Tokyo · 4.5 km north, 1.5 km east",
+   "detail": "covers 15.0% of the demand alone"
+  },
+  {
+   "qubit": 5,
+   "label": "Tokyo · 4.5 km east, 1.5 km south",
+   "detail": "covers 16.1% of the demand alone"
+  },
+  {
+   "qubit": 6,
+   "label": "Tokyo · 4.5 km west, 4.5 km south",
+   "detail": "covers 6.4% of the demand alone"
+  },
+  {
+   "qubit": 7,
+   "label": "Tokyo · 4.5 km west, 4.5 km north",
+   "detail": "covers 9.8% of the demand alone"
+  },
+  {
+   "qubit": 8,
+   "label": "Tokyo · 4.5 km east, 1.5 km north",
+   "detail": "covers 15.0% of the demand alone"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:11:54+00:00",
+ "seed": 833990415,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.002
+  },
+  {
+   "round": 2,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.0312
+  },
+  {
+   "round": 3,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.1523
+  },
+  {
+   "round": 4,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.4707
+  },
+  {
+   "round": 5,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.4648
+  },
+  {
+   "round": 6,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.4355
+  },
+  {
+   "round": 7,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.4062
+  },
+  {
+   "round": 8,
+   "best_objective": 0.729164,
+   "best_answer_share": 0.4375
+  }
+ ],
+ "bias_fields": [
+  1.0,
+  1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 80.4,
+  "execution_ms": 7.0,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "110000000",
+  "decision": [
+   "Tokyo · 1.5 km west, 1.5 km south",
+   "Tokyo · 1.5 km north, 1.5 km east"
+  ],
+  "objective": 0.729164,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "coverage_before_failure_pct": 71.2,
+   "coverage_after_failure_pct": 0.0,
+   "coverage_with_plan_pct": 72.9,
+   "coverage_restored": true,
+   "cells_used": 2,
+   "uncovered_hotspots": 2
+  },
+  "exact_bits": "110000000",
+  "exact_objective": 0.729164,
+  "success_probability": 0.421875,
+  "optimal_shots": 216,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.6325,
+  "average_objective": 0.407539,
+  "feasible_share": 0.5547,
+  "most_common_bits": "110000000",
+  "most_common_is_best": true,
+  "distinct_answers": 49
+ },
+ "counts": {
+  "110000000": 216,
+  "110000100": 35,
+  "110001000": 28,
+  "110000010": 27,
+  "110000001": 26,
+  "110100000": 24,
+  "110010000": 23,
+  "111000000": 14,
+  "100000000": 13,
+  "010000000": 8,
+  "100001000": 7,
+  "101000000": 6,
+  "100100000": 6,
+  "010100000": 6,
+  "100000010": 6,
+  "011000000": 5,
+  "010001000": 5,
+  "010000100": 5,
+  "010000001": 5,
+  "010010000": 4,
+  "010000010": 4,
+  "100010000": 3,
+  "100000100": 3,
+  "100000001": 3,
+  "100011000": 2,
+  "110011000": 2,
+  "100010100": 2,
+  "100100010": 2,
+  "111000001": 2,
+  "001000000": 1,
+  "000010000": 1,
+  "110110000": 1,
+  "111001000": 1,
+  "111000100": 1,
+  "110100100": 1,
+  "010010100": 1,
+  "110010100": 1,
+  "100001100": 1,
+  "101000010": 1,
+  "111000010": 1,
+  "010100010": 1,
+  "110100010": 1,
+  "010001010": 1,
+  "100000110": 1,
+  "110000110": 1,
+  "011000001": 1,
+  "010010001": 1,
+  "100001001": 1,
+  "110110101": 1
+ }
+}

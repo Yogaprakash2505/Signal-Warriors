@@ -1,0 +1,182 @@
+{
+ "run_id": "spectrum_mumbai__mumbai_q09_s1024_aer",
+ "config_hash": "c6ceef2b365bd523",
+ "goal": "spectrum",
+ "dataset": "mumbai__mumbai",
+ "qubits": 9,
+ "shots": 1024,
+ "backend": "aer",
+ "problem_hash": "9cd56ccd0ce6b63b",
+ "variables": [
+  {
+   "qubit": 0,
+   "label": "Mumbai A",
+   "detail": "176 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 1,
+   "label": "Mumbai B",
+   "detail": "176 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 2,
+   "label": "Mumbai C",
+   "detail": "176 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 3,
+   "label": "Neighbour 1 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 4,
+   "label": "Neighbour 1 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 5,
+   "label": "Neighbour 1 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  },
+  {
+   "qubit": 6,
+   "label": "Neighbour 2 A",
+   "detail": "123 Mbps wanted; 1 = sub-band 1"
+  },
+  {
+   "qubit": 7,
+   "label": "Neighbour 2 B",
+   "detail": "123 Mbps wanted; 1 = sub-band 2"
+  },
+  {
+   "qubit": 8,
+   "label": "Neighbour 2 C",
+   "detail": "123 Mbps wanted; 1 = sub-band 3"
+  }
+ ],
+ "method": "BF-DCQO, 2 Trotter steps, 8 learning rounds on Aer",
+ "bit_order": "qubit 0 first",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ },
+ "backend_name": "Qiskit Aer (ideal, no noise)",
+ "status": "completed",
+ "started_at": "2026-12-25T14:12:01+00:00",
+ "seed": 1220241775,
+ "learning": [
+  {
+   "round": 1,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.2158
+  },
+  {
+   "round": 2,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.9014
+  },
+  {
+   "round": 3,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.8936
+  },
+  {
+   "round": 4,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.8994
+  },
+  {
+   "round": 5,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.8955
+  },
+  {
+   "round": 6,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.9004
+  },
+  {
+   "round": 7,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.9072
+  },
+  {
+   "round": 8,
+   "best_objective": 5.514158,
+   "best_answer_share": 0.9004
+  }
+ ],
+ "bias_fields": [
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0,
+  -1.0
+ ],
+ "circuit": {
+  "depth": 191,
+  "two_qubit_gates": 216,
+  "native_depth": 1020,
+  "native_two_qubit_gates": 432
+ },
+ "timing": {
+  "learning_ms": 118.9,
+  "execution_ms": 12.3,
+  "queue_ms": 0
+ },
+ "result": {
+  "bits": "000000000",
+  "decision": [],
+  "objective": 5.514158,
+  "gap_pct": 0.0,
+  "equals_exact": true,
+  "feasible": true,
+  "violations": [],
+  "outcome": {
+   "fairness_score": 5.5142,
+   "total_capacity_mbps": 3693.0,
+   "weakest_cell_mbps": 57.0,
+   "average_sinr_db": 8.98,
+   "demand_served_pct": 94.0,
+   "cells_on_full_band": 15,
+   "cells_on_sub_bands": 0
+  },
+  "exact_bits": "000000000",
+  "exact_objective": 5.514158,
+  "success_probability": 0.90625,
+  "optimal_shots": 928,
+  "random_success_probability": 0.001953,
+  "random_chance_to_find_best": 0.8649,
+  "average_objective": 5.506798,
+  "feasible_share": 1.0,
+  "most_common_bits": "000000000",
+  "most_common_is_best": true,
+  "distinct_answers": 16
+ },
+ "counts": {
+  "000000000": 928,
+  "010000000": 16,
+  "100000000": 14,
+  "001000000": 14,
+  "000000100": 13,
+  "000100000": 11,
+  "000000001": 10,
+  "000010000": 5,
+  "000001000": 4,
+  "000000010": 3,
+  "010100000": 1,
+  "001100000": 1,
+  "100010000": 1,
+  "001001000": 1,
+  "100000100": 1,
+  "010000010": 1
+ }
+}

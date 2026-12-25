@@ -1,0 +1,91 @@
+{
+ "written_at": "2026-12-25T14:06:05+00:00",
+ "goals": {
+  "kpi": {
+   "title": "KPI optimisation",
+   "goal": "5G/6G KPI optimisation for better prediction and routing",
+   "problem": "Choose repair actions for the three worst 15-minute windows of a sheet.",
+   "inputs": "10 judged KPIs of every window in the sheet; the learned limits in data/kpi_model.json; the action list in agents/action_plan.py.",
+   "variables": "One qubit = apply one action to one window. 9 = 3 windows x 3 best actions; 12 = 3 windows x 4 best actions.",
+   "constraints": "Two actions that must not run together in one window (for example sub-band and extra carrier) carry a high penalty.",
+   "objective": "Highest plan score: KPI benefit minus effort, overlap, conflicts and coordination (the project's existing plan score).",
+   "baseline": "AI plan (language model) and a greedy rule.",
+   "metrics": "Plan score, share of bad KPIs repaired, conflicts. Forecast MAE, RMSE and alert quality are measured separately.",
+   "success": "The exact best plan score with no conflict.",
+   "limits": "The forecast is a classical method. The quantum part chooses repairs; it does not predict KPIs.",
+   "ui": "Action list per window, plan score and forecast error table."
+  },
+  "routing": {
+   "title": "Traffic routing",
+   "goal": "Network traffic routing and congestion control",
+   "problem": "Move some traffic groups to a second path so that links are less full.",
+   "inputs": "Download speed and data use per carrier, band and network type from the sheet; links and capacities assumed in data/network_topology.json; real city distances.",
+   "variables": "One qubit = one traffic group (location, carrier, band, network type): 0 = main path, 1 = second path. The 9 or 12 largest groups are used.",
+   "constraints": "Every group uses exactly one path (true by design). A link of these paths above 100% counts as a violation.",
+   "objective": "Lowest traffic-weighted delay with a queue that grows with load (pairwise form of the project's delay model).",
+   "baseline": "AI plan, greedy rule and shortest path.",
+   "metrics": "Congested links, busiest and average link use, average delay from the full queue model, load balance.",
+   "success": "The exact lowest objective; no more congested links than the shortest-path plan.",
+   "limits": "Traffic is scaled to the page's Peak level (x1.6). Links and capacities are assumed.",
+   "ui": "Path per group and link use before and after."
+  },
+  "placement": {
+   "title": "Tower placement",
+   "goal": "Cell tower and base-station placement for maximum coverage with minimal infrastructure (disaster case)",
+   "problem": "The monitored site has failed. Place the fewest emergency cells that bring coverage back.",
+   "inputs": "Signal strength (reach) and data use (demand weight) from the sheet; city districts assumed in data/network_topology.json.",
+   "variables": "One qubit = open an emergency cell at one candidate spot. The 9 or 12 most useful spots are used.",
+   "constraints": "Exactly k cells, where k is the smallest number for which a greedy plan restores the old coverage (at most 5).",
+   "objective": "Most covered demand: single gains minus pairwise overlaps.",
+   "baseline": "AI plan and a greedy rule.",
+   "metrics": "Demand covered before, after the failure and after the plan; number of cells; uncovered hotspots.",
+   "success": "Exactly k cells and the exact best objective.",
+   "limits": "Overlaps of three or more cells are counted twice by the objective; true coverage is reported too.",
+   "ui": "Chosen spots and coverage before and after."
+  },
+  "spectrum": {
+   "title": "Spectrum allocation",
+   "goal": "5G/6G network optimisation and spectrum allocation for high capacity and low interference",
+   "problem": "Decide which radio cells leave the full band and use their own sub-band.",
+   "inputs": "Traffic, signal and congestion from the sheet; neighbour sites and small cells assumed in data/network_topology.json.",
+   "variables": "One qubit = one cell: 0 = full 100 MHz band, 1 = its own third. 9 = all macro sectors; 12 = macro sectors + the 3 busiest small cells.",
+   "constraints": "Every cell has exactly one channel (true by design).",
+   "objective": "Highest fairness score (demand-weighted log capacity), expanded to one- and two-cell effects.",
+   "baseline": "AI plan, greedy rule and full band for all.",
+   "metrics": "Total capacity, weakest cell, average SINR, demand served, channel reuse.",
+   "success": "The exact best objective; the true fairness score is not lower than full band for all.",
+   "limits": "Effects of three or more cells at once are left out of the objective; the true score is reported too.",
+   "ui": "Channel per cell and capacity before and after."
+  }
+ },
+ "qubits": [
+  9,
+  12
+ ],
+ "shots": [
+  256,
+  512,
+  1024
+ ],
+ "seed": 2026,
+ "meaning_of_256_512_1024": "Shot counts: how many times the final circuit is measured. They are not data set sizes.",
+ "method": "BF-DCQO with 2 Trotter steps; 8 learning rounds on Aer with the same shot count, then one final circuit.",
+ "ibm_rule": "IBM hardware measures the same final circuit as Aer. The learning rounds stay on Aer.",
+ "equal_answer_tolerance_pct_of_range": 0.1,
+ "comparisons": [
+  "best decision and objective",
+  "feasibility",
+  "gap to the exact answer",
+  "success probability per shot against random guessing",
+  "distribution distance (total variation) between Aer and IBM"
+ ],
+ "decoding": "The measured answer with the best objective. The most common answer is reported too.",
+ "versions": {
+  "python": "3.13.15",
+  "system": "Windows",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "qiskit-ibm-runtime": "0.52.1",
+  "numpy": "2.5.5"
+ }
+}
