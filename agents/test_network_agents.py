@@ -1,6 +1,9 @@
 import math
+import threading
 import unittest
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 import numpy as np
 from fastapi.testclient import TestClient
@@ -141,6 +144,25 @@ class PlacementTest(unittest.TestCase):
             covered |= matrix[int(np.argmax(gains))]
         self.assertTrue(solver.startswith("milp"))
         self.assertGreaterEqual(optimal + 1e-9, float(demand[covered].sum()))
+
+
+class PlacementThreadsTest(unittest.TestCase):
+    def test_requests_at_the_same_time_share_one_solver_thread(self):
+        # HiGHS called from several threads at once hung the whole API.
+        from agents import placement_agent
+        placement_agent._solve_cached.cache_clear()
+        real, threads = placement_agent.milp, set()
+
+        def spy(*args, **kwargs):
+            threads.add(threading.get_ident())
+            return real(*args, **kwargs)
+
+        scenarios = ["current", "flood", "stadium", "fiber_cut", "interference"]
+        with patch.object(placement_agent, "milp", spy), ThreadPoolExecutor(5) as pool:
+            together = list(pool.map(lambda item: plan_placement(scenario_id=item), scenarios))
+        self.assertEqual(len(threads), 1)
+        for item, result in zip(scenarios, together):
+            self.assertEqual(result, plan_placement(scenario_id=item))
 
 
 class SpectrumTest(unittest.TestCase):

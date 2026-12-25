@@ -110,27 +110,4 @@ function QuantumPanel({ path }) {
   );
 }
 
-function ScenarioPicker({ value, onChange }) {
-  const [items, setItems] = useState([]);
-  useEffect(() => { api("/api/network/scenarios").then(setItems).catch(() => setItems([])); }, []);
-  const current = items.find((item) => item.id === value);
-  return (
-    <div className="scenario-picker">
-      <div className="scenario-buttons" role="radiogroup" aria-label="Scenario">
-        <span className="scenario-label">Scenario</span>
-        {items.map((item) => (
-          <button key={item.id} type="button" role="radio" aria-checked={value === item.id}
-            className={value === item.id ? "chosen" : ""} onClick={() => onChange(item.id)}>{item.name}</button>
-        ))}
-      </div>
-      {current && (
-        <p className="scenario-story">
-          {current.story}
-          {current.kpi_file && <> KPI file: <a href="#/data"><code>data/scenarios/{current.kpi_file}</code></a>.</>}
-        </p>
-      )}
-    </div>
-  );
-}
-
-export { QuantumPanel, ScenarioPicker };
+export { QuantumPanel };

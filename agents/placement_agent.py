@@ -18,6 +18,8 @@ programme with scipy's HiGHS solver, with a greedy fallback.
 """
 
 import math
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from typing import Literal
 
 import numpy as np
@@ -32,6 +34,9 @@ from agents.quantum_planning import CompareRow, QuantumPlan, best_indexes
 METHOD = "Maximal covering location problem solved as a MILP (scipy HiGHS), greedy fallback"
 MIN_DEMAND = 0.01  # ignore near-empty grid cells
 SOLVER_SECONDS = 10
+# HiGHS can spin forever (and block the whole server) when several request threads
+# call it at the same time, so every solve runs on this one long-lived thread.
+_solver_thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="placement-solver")
 
 
 class Site(BaseModel):
@@ -130,6 +135,23 @@ def _covers(points: np.ndarray, site: tuple[float, float], radius: float, tile_k
 
 def _solve_max_cover(demand, base_covered, cover_matrix, count) -> tuple[list[int], str]:
     """Choose `count` candidates maximising newly covered demand."""
+    chosen, solver = _solve_cached(
+        np.asarray(demand, dtype=float).tobytes(), np.asarray(base_covered, dtype=bool).tobytes(),
+        np.asarray(cover_matrix, dtype=bool).tobytes(), len(cover_matrix), count,
+    )
+    return list(chosen), solver
+
+
+@lru_cache(maxsize=256)
+def _solve_cached(demand: bytes, base_covered: bytes, cover_matrix: bytes, n_sites: int, count: int):
+    """Same question, same answer: the screens ask for the same plans again and again."""
+    weights = np.frombuffer(demand, dtype=float)
+    matrix = np.frombuffer(cover_matrix, dtype=bool).reshape(n_sites, len(weights))
+    chosen, solver = _solve(weights, np.frombuffer(base_covered, dtype=bool), matrix, count)
+    return tuple(chosen), solver
+
+
+def _solve(demand, base_covered, cover_matrix, count) -> tuple[list[int], str]:
     open_cells = (~base_covered) & (demand > 0)
     if count == 0 or not open_cells.any():
         return [], "trivial"
@@ -152,13 +174,14 @@ def _solve_max_cover(demand, base_covered, cover_matrix, count) -> tuple[list[in
         LinearConstraint(budget_row[None, :], 0, count),
     ]
     integrality = np.concatenate([np.ones(n_sites), np.zeros(n_cells)])
-    result = milp(
+    result = _solver_thread.submit(
+        milp,
         objective,
         constraints=constraints,
         integrality=integrality,
         bounds=Bounds(0, 1),
         options={"time_limit": SOLVER_SECONDS},
-    )
+    ).result()
     if result.x is not None:
         chosen = [int(candidates[j]) for j in np.flatnonzero(result.x[:n_sites] > 0.5)]
         return chosen, "milp_optimal" if result.status == 0 else "milp_time_limit"
