@@ -77,7 +77,7 @@ function HelpPage({ topicId }) {
         <h1>Key concepts</h1>
         <p>Short, plain-English explanations of KPI analysis, AI, quantum optimization, security and network planning. The <CircleHelp size={15} aria-label="help" /> buttons across the app open the same topics.</p>
         <div className="labels">
-          <span className="label-chip label-demo"><Database size={13} aria-hidden="true" /> Demo CSV data · 4 towers</span>
+          <span className="label-chip label-demo"><Database size={13} aria-hidden="true" /> Demo CSV data · 8 locations</span>
           <span className="label-chip label-quantum"><Atom size={13} aria-hidden="true" /> Quantum is simulated on a normal computer</span>
           <span className="label-chip label-advisory"><Lightbulb size={13} aria-hidden="true" /> Advisory only · no real equipment changed</span>
         </div>

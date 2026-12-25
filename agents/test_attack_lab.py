@@ -27,21 +27,21 @@ def tearDownModule():
 
 class GatewayTest(unittest.TestCase):
     def test_genuine_report_passes_every_check(self):
-        report = lab.make_report("tower-2", 1, lab._now(), lab.tower_kpis("tower-2"))
+        report = lab.make_report("mumbai", 1, lab._now(), lab.tower_kpis("mumbai"))
         result = lab.Gateway().inspect(lab.tower_sends(report))
         self.assertTrue(result["accepted"])
         self.assertEqual([c["check"] for c in result["checks"]],
                          ["Quick check", "Open the lock", "Check the signature", "Check it is new"])
 
     def test_old_report_is_too_old(self):
-        report = lab.make_report("tower-2", 1, lab._now() - timedelta(hours=2), lab.HEALTHY)
+        report = lab.make_report("mumbai", 1, lab._now() - timedelta(hours=2), lab.HEALTHY)
         result = lab.Gateway().inspect(lab.tower_sends(report))
         self.assertEqual(result["blocked_by"], "Check it is new")
 
 
 class WalkthroughTest(unittest.TestCase):
     def test_every_step_is_real_and_the_noc_can_open_it(self):
-        w = lab.encryption_walkthrough("tower-2")
+        w = lab.encryption_walkthrough("mumbai")
         self.assertTrue(w["opened"]["accepted"])
         self.assertEqual(sum(p["bytes"] for p in w["envelope"]["parts"]), w["envelope"]["bytes"])
         self.assertEqual(w["signature"]["bytes"], 3309)
@@ -54,37 +54,37 @@ class WalkthroughTest(unittest.TestCase):
         self.assertTrue(w["key"].endswith("…") and len(w["key"]) == 9)  # secrets are only partly shown
 
     def test_flipped_byte_sits_inside_the_chosen_value(self):
-        w = lab.encryption_walkthrough("tower-2")
+        w = lab.encryption_walkthrough("mumbai")
         offset = next(v for v in w["values"] if v["name"] == "Latency")["offset"]
-        result = lab.tamper("tower-2", "Latency", 20)
-        self.assertTrue(offset <= result["flipped_at"] < offset + len("\"Latency\":72.0"))
+        result = lab.tamper("mumbai", "Latency", 20)
+        self.assertTrue(offset <= result["flipped_at"] < offset + len("\"Latency\":12.345"))
 
 
 class ScenarioTest(unittest.TestCase):
     def test_every_change_to_a_value_is_refused(self):
-        result = lab.tamper("tower-2", "RSRQ", -9)
+        result = lab.tamper("tokyo", "Download", 700)
         blocked = {a["id"]: a["blocked_by"] for a in result["attempts"]}
         self.assertEqual(blocked, {"wire": "Open the lock", "keep_signature": "Check the signature",
                                    "own_key": "Check the signature", "genuine": None})
-        self.assertIn("Poor Signal Quality", result["health_before"]["problems"])
-        self.assertNotIn("Poor Signal Quality", result["health_after"]["problems"])
+        self.assertIn("Slow Download", result["health_before"]["problems"])
+        self.assertNotIn("Slow Download", result["health_after"]["problems"])
 
     def test_replay_is_caught_by_the_signed_number(self):
-        events = lab.replay("tower-2")["events"]
+        events = lab.replay("mumbai")["events"]
         self.assertEqual([e["accepted"] for e in events], [True, True, False])
         self.assertEqual(events[2]["blocked_by"], "Check it is new")
         self.assertTrue(all(c["ok"] for c in events[2]["checks"][:-1]))  # crypto was fine: only freshness catches it
 
     def test_fake_towers_and_downgrades_are_refused(self):
-        self.assertTrue(all(not a["accepted"] for a in lab.impersonate("tower-1")["attempts"]))
-        attempts = lab.downgrade("tower-3")["attempts"]
+        self.assertTrue(all(not a["accepted"] for a in lab.impersonate("delhi")["attempts"]))
+        attempts = lab.downgrade("tokyo")["attempts"]
         self.assertEqual([a["accepted"] for a in attempts], [False, False, True])
         self.assertEqual(attempts[0]["blocked_by"], "Quick check")
 
     def test_hybrid_lock_survives_a_broken_x25519(self):
-        result = lab.harvest("tower-2", guesses=200)
+        result = lab.harvest("mumbai", guesses=200)
         self.assertTrue(result["old_lock"]["opened"])
-        self.assertEqual(result["old_lock"]["stolen_kpis"], lab.tower_kpis("tower-2"))
+        self.assertEqual(result["old_lock"]["stolen_kpis"], lab.tower_kpis("mumbai"))
         self.assertFalse(result["new_lock"]["opened"])
 
     def test_guessing_locks_the_role(self):
@@ -106,17 +106,35 @@ class LabApiTest(unittest.TestCase):
         from api.main import app
 
         client = TestClient(app)
-        self.assertEqual(len(client.get("/api/lab/towers").json()), 4)
-        self.assertEqual(client.post("/api/lab/tamper", json={"tower_id": "tower-2", "parameter": "Latency", "value": 20}).status_code, 200)
+        self.assertEqual(len(client.get("/api/lab/towers").json()), 8)
+        self.assertEqual(client.post("/api/lab/tamper", json={"tower_id": "mumbai", "parameter": "Latency", "value": 20}).status_code, 200)
         self.assertEqual(client.post("/api/lab/tamper", json={"tower_id": "tower-9"}).status_code, 404)
         self.assertEqual(client.post("/api/lab/tamper", json={"parameter": "Password"}).status_code, 422)
         self.assertEqual(client.post("/api/lab/ddos", json={"bots": 999999}).status_code, 422)
-        self.assertTrue(client.post("/api/lab/encrypt", json={"tower_id": "tower-3"}).json()["opened"]["accepted"])
+        self.assertTrue(client.post("/api/lab/encrypt", json={"tower_id": "tokyo"}).json()["opened"]["accepted"])
         lab._flood_lock.acquire()
         try:
             self.assertEqual(client.post("/api/lab/ddos", json={}).status_code, 429)
         finally:
             lab._flood_lock.release()
+
+
+class StealKeyTest(unittest.TestCase):
+    def test_one_stolen_key_cannot_approve_but_two_real_people_can(self):
+        result = lab.steal_key("duty_engineer")
+        verdicts = [a["accepted"] for a in result["attempts"]]
+        self.assertEqual(verdicts, [True, False, False, False, False, False, True])
+        self.assertEqual(result["policy"]["root_signature_bytes"], 4627)  # ML-DSA-87
+        self.assertEqual(result["sizes"]["real_list"]["bytes"], 2 * 3309)
+        for attempt in result["attempts"][1:-1]:
+            self.assertLess(attempt["valid"], 2)
+
+    def test_tampered_policy_is_refused(self):
+        from agents import quorum
+        root, member = lab._LabKey(87), lab._LabKey()
+        policy = quorum.make_policy([("a", "A", member.public_bytes)], 1, root)
+        policy.threshold = 0
+        self.assertFalse(quorum.policy_ok(policy, root.public_bytes))
 
 
 if __name__ == "__main__":

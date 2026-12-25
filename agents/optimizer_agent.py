@@ -133,7 +133,7 @@ class OptimizerAgent(LLMBaseAgent):
         ids = greedy_plan(payload.problem)
         detection = payload.detection
         issue = (
-            f"{detection.tower_name} has {len(detection.breaches)} KPI breach(es)"
+            f"{detection.tower_name} has {len(detection.breaches)} bad KPI(s)"
             + (f" ({', '.join(detection.flags)})" if detection.flags else "")
             + f". {payload.analysis.likely_cause}"
         )

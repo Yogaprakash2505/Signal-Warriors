@@ -1,0 +1,122 @@
+/* =====================================================================
+   Light / dark switch, and the dark theme.
+   The switch sets data-theme="dark" on <html>. Most of the app uses the
+   colour tokens, so dark mode is mostly new token values. The rest of this
+   file fixes the few places that use fixed light colours.
+   ===================================================================== */
+
+/* ---------- the switch (both themes) ---------- */
+.theme-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 2px; color: var(--ink-2); background: none; border: 0; font-size: 13px; font-weight: 700; }
+.ts-track { position: relative; width: 44px; height: 24px; flex: none; background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: 999px; transition: background .25s; }
+.ts-thumb { position: absolute; top: 2px; left: 2px; display: grid; width: 18px; height: 18px; place-items: center; color: #b45309; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgb(0 0 0 / 25%); transition: transform .25s ease; }
+.theme-switch[aria-checked="true"] .ts-track { background: var(--blue); border-color: var(--blue); }
+.theme-switch[aria-checked="true"] .ts-thumb { color: #2f5bd3; transform: translateX(20px); }
+.theme-switch.compact { margin-left: auto; }
+.theme-switch.compact + .mobile-pending { margin-left: 4px; }
+@media (min-width: 1024px) { .theme-switch.compact { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ts-track, .ts-thumb { transition: none; } }
+
+/* ---------- dark tokens ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy-900: #e6edf8; --navy-800: #1b2a47; --navy-700: #7f9cff; --navy-500: #93a3be;
+  --bg: #0a111e; --surface: #111a2b; --surface-2: #0e1727; --surface-3: #1a2539;
+  --line: #22304a; --line-strong: #31446a;
+  --glow: 0 0 0 1px rgb(127 156 255 / 25%), 0 8px 26px rgb(0 0 0 / 35%);
+  --ink: #e8eef8; --ink-2: #c4cfe1; --muted: #98a6bd; --faint: #8190a8;
+  --teal: #3ad6a5; --teal-600: #2bbd8f; --teal-bg: #0e2a25; --teal-line: #1e5a4b;
+  --cyan: #4cc3ff;
+  --blue: #7f9cff; --blue-bg: #18244a; --blue-line: #2e4280;
+  --violet: #b39dff; --violet-bg: #231b44; --violet-line: #45367c;
+  --amber: #f5b94d; --amber-bg: #2d2210; --amber-line: #5e4719;
+  --red: #ff7a66; --red-bg: #341716; --red-line: #6e2a25;
+  --tower-1: #4f9cff; --tower-2: #ff8a4c; --tower-3: #2fd6a8; --tower-4: #f7c23a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-2: 0 10px 28px rgb(0 0 0 / 45%);
+  --focus: 0 0 0 3px rgb(127 156 255 / 55%);
+}
+:root[data-theme="dark"] body { background: var(--bg); }
+
+/* buttons and the chat use white text on the accent: keep them readable */
+:root[data-theme="dark"] .primary, :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .lh-play { color: #0a111e; }
+:root[data-theme="dark"] .primary:hover:not(:disabled) { background: #9cb3ff; border-color: #9cb3ff; }
+:root[data-theme="dark"] .assistant-launcher { color: #0a111e; background: var(--blue); }
+:root[data-theme="dark"] .assistant-launcher:hover { background: #9cb3ff; }
+:root[data-theme="dark"] .assistant-launcher svg { color: #0a111e; }
+:root[data-theme="dark"] .chat-header { background: linear-gradient(135deg, #1b2a55, #123a5a); }
+:root[data-theme="dark"] .chat-avatar { background: var(--surface); }
+:root[data-theme="dark"] .skip-link { color: #0a111e; }
+
+/* shell */
+:root[data-theme="dark"] .brand-mark { color: #0a111e; background: linear-gradient(135deg, #4cc3ff, #7f9cff); box-shadow: none; }
+:root[data-theme="dark"] .nav-link[aria-current="page"] { color: #fff; background: var(--blue-bg); }
+
+/* fixed light colours in styles.css */
+:root[data-theme="dark"] :is(.success, .box-ok, .verdict, .approval-no, .planning-summary, .chat-user-bubble) { color: #b6f0dc; }
+:root[data-theme="dark"] :is(.info-box, .answer) { color: #c9d6ff; }
+:root[data-theme="dark"] .table tbody tr:hover td { background: var(--surface-3); }
+:root[data-theme="dark"] .event-ai_unavailable td { background: var(--amber-bg); }
+:root[data-theme="dark"] :is(.choice label.chosen, .modes label.chosen) { background: var(--teal-bg); }
+:root[data-theme="dark"] :is(.subtabs button:hover, .planning-tabs button:hover) { background: var(--surface-3); }
+:root[data-theme="dark"] .help-icon:hover { color: var(--blue); }
+:root[data-theme="dark"] .data-now { background: linear-gradient(180deg, var(--teal-bg), var(--surface)); }
+:root[data-theme="dark"] .incident-list li > button.selected { background: var(--blue-bg); }
+:root[data-theme="dark"] .row-failed td { background: var(--surface-3); }
+:root[data-theme="dark"] .quantum-section { background: var(--violet-bg); }
+:root[data-theme="dark"] .ref-col { background: var(--surface-3); }
+:root[data-theme="dark"] .chart-tip { background: color-mix(in srgb, var(--surface) 95%, transparent); }
+:root[data-theme="dark"] .map-box { background: var(--surface-2); }
+:root[data-theme="dark"] .viz { background: linear-gradient(180deg, var(--surface), var(--surface-2)); }
+:root[data-theme="dark"] :is(.lg-value, .bb-value) { background: var(--ink); }
+:root[data-theme="dark"] :is(.lg-plain, .cm-conf i, .dots256 i, .vs-bar span, .odds-track, .journey li::before) { background: var(--surface-3); }
+:root[data-theme="dark"] :is(.qb-ball, .learn span, .qres-bars span, .j-node) { background: var(--surface-3); }
+@media (max-width: 1023px) {
+  :root[data-theme="dark"] .mobile-bar { background: var(--surface); }
+}
+
+/* Attack lab: the hero, terminal and flood panels are already dark; fix the light cards */
+:root[data-theme="dark"] .pick { background: var(--surface); }
+:root[data-theme="dark"] .tone-red { --tone: #ff7a66; --tone-bg: #3a1a17; }
+:root[data-theme="dark"] .tone-amber { --tone: #f5b94d; --tone-bg: #33270f; }
+:root[data-theme="dark"] .tone-blue { --tone: #7f9cff; --tone-bg: #1b2a52; }
+:root[data-theme="dark"] .tone-purple { --tone: #b39dff; --tone-bg: #2a2150; }
+:root[data-theme="dark"] .explain .ex-attack { background: var(--red-bg); border-color: var(--red-line); }
+:root[data-theme="dark"] .explain .ex-defence { background: var(--teal-bg); border-color: var(--teal-line); }
+:root[data-theme="dark"] .explain .ex-pqc { background: var(--violet-bg); border-color: var(--violet-line); }
+:root[data-theme="dark"] .lab-controls { background: var(--surface-2); border-color: var(--line); }
+:root[data-theme="dark"] .lab .field > span, :root[data-theme="dark"] :is(.attempt header p, .checklist p, .plain-hex, .env-legend, .bitgrid-wrap figcaption, .sc-row p, .sc-bar:has(i.zero) b, .sc-bar:has(i.low) b) { color: var(--ink-2); }
+:root[data-theme="dark"] :is(.lab .field select, .lab .field input[type="number"], .wt-controls select, .flood-tabs button) { color: var(--ink); background: var(--surface-2); border-color: var(--line-strong); }
+:root[data-theme="dark"] :is(.flood-tabs button.active.off) { color: #fff; background: #d9543f; border-color: #d9543f; }
+:root[data-theme="dark"] :is(.flood-tabs button.active.on) { color: #fff; background: #0f7d62; border-color: #0f7d62; }
+:root[data-theme="dark"] .gate > .gate-box { background: var(--surface); }
+:root[data-theme="dark"] .gate-pass > .gate-box, :root[data-theme="dark"] .gate-fail > .gate-box { background: var(--gc); }
+:root[data-theme="dark"] .gate-line { background: var(--surface-3); }
+:root[data-theme="dark"] :is(.attempt, .story-card, .leak span, .stat, .kpi-tiles span, .wt-box, .ct-row, .open-checks li, .scorecard) { background: var(--surface); }
+:root[data-theme="dark"] .story-step.attacker .story-card { background: var(--red-bg); border-color: var(--red-line); }
+:root[data-theme="dark"] .hndl-col.bad { background: var(--red-bg); border-color: var(--red-line); }
+:root[data-theme="dark"] :is(.hndl-col.good, .tag-row, .wt-green) { background: var(--teal-bg); border-color: var(--teal-line); }
+:root[data-theme="dark"] :is(.lv-ok, .opened.ok) { color: #b6f0dc; background: var(--teal-bg); border-color: var(--teal-line); }
+:root[data-theme="dark"] .compare { background: linear-gradient(135deg, var(--surface), var(--teal-bg)); border-color: var(--teal-line); }
+:root[data-theme="dark"] :is(.compare p, .wt-say) { color: var(--ink-2); }
+:root[data-theme="dark"] .flood-next { color: #ffd3cb; border-color: var(--red-line); }
+:root[data-theme="dark"] .wt-steps button { color: var(--ink-2); }
+:root[data-theme="dark"] .wt-steps button span { background: var(--surface); border-color: var(--violet-line); color: var(--violet); }
+:root[data-theme="dark"] .wt-steps button.done span { color: #fff; background: #2fa37e; border-color: #2fa37e; }
+:root[data-theme="dark"] .wt-steps button.active span { color: #563199; background: #fff; }
+:root[data-theme="dark"] .wt-progress { background: var(--surface-3); }
+:root[data-theme="dark"] .wt-card { background: linear-gradient(135deg, var(--violet-bg), var(--surface)); border-color: var(--violet-line); }
+:root[data-theme="dark"] .wt-purple { background: var(--violet-bg); border-color: var(--violet-line); }
+:root[data-theme="dark"] .wt-blue { background: var(--blue-bg); border-color: var(--blue-line); }
+:root[data-theme="dark"] .bitgrid i { background: var(--surface-3); }
+:root[data-theme="dark"] .bitgrid i.one { background: #5b6d8c; }
+:root[data-theme="dark"] .bitgrid i.flip { background: #e5484d; }
+:root[data-theme="dark"] .sc-row { border-top-color: var(--line); }
+:root[data-theme="dark"] .sc-bar { background: linear-gradient(90deg, #3a1a17 0 25%, #33270f 25% 50%, #0e2a25 50% 100%); }
+:root[data-theme="dark"] .try-legend i.try-real { background: var(--ink); }
+:root[data-theme="dark"] .env-flip { border-color: var(--surface); }
+:root[data-theme="dark"] .tower-node, :root[data-theme="dark"] .noc-node { fill: var(--surface-3); }
+:root[data-theme="dark"] .map-link { stroke: var(--line-strong); }
+:root[data-theme="dark"] .map-link.flowing { stroke: var(--cyan); }
+:root[data-theme="dark"] .planning-map-bg { fill: var(--surface-2); }
+:root[data-theme="dark"] .planning-map-label { fill: var(--ink-2); stroke: var(--surface-2); }
+:root[data-theme="dark"] .planning-map-node-label { fill: var(--ink); stroke: var(--surface-2); }

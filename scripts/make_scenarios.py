@@ -1,8 +1,8 @@
 """Generate the KPI files for the planning scenarios in data/scenarios.
 
-Each scenario starts from the last 2 hours (8 rows) of every tower's own CSV
-and applies the changes listed in data/scenarios/scenarios.json: failed
-towers carry no traffic, traffic multipliers scale Throughput, and
+Each scenario starts from the last 2 hours (8 windows) of every location's KPI
+file and applies the changes listed in data/scenarios/scenarios.json: failed
+sites carry no traffic, traffic multipliers scale Download and Upload, and
 kpi_changes set the listed KPIs (with small row-to-row variation).
 Run: python -m scripts.make_scenarios
 """
@@ -12,34 +12,32 @@ import json
 import numpy as np
 import pandas as pd
 
+from agents.kpi_catalog import KPI_KEYS
 from api.data_sources import DATA_DIR, TOWERS
 
 SCENARIO_DIR = DATA_DIR / "scenarios"
 ROWS = 8
-COLUMNS = ["timestamp", "tower_id", "RSRP", "RSRQ", "SINR", "Latency", "PacketLoss", "Throughput", "CQI", "Congestion"]
+MAXIMUM = {"Congestion": 3.0, "Dropped": 100.0, "Video": 5.0}
+OFF_AIR = {"Signal": -140.0, "Dropped": 100.0, "Video": 1.0}  # every other KPI is 0
 
 
 def build(scenario: dict, rng) -> pd.DataFrame:
     frames = []
     failed = set(scenario.get("failed_towers", []))
     for tower_id, tower in TOWERS.items():
-        frame = pd.read_csv(tower["file"]).tail(ROWS).copy()
+        frame = pd.read_csv(tower["file"]).tail(ROWS)[["timestamp", *KPI_KEYS]].copy()
+        frame[KPI_KEYS] = frame[KPI_KEYS].astype(float)
         frame.insert(1, "tower_id", tower_id)
         if tower_id in failed:
-            frame[["Throughput", "Congestion", "CQI"]] = 0.0
-            frame[["RSRP"]] = -140.0
-            frame[["RSRQ"]] = -20.0
-            frame[["SINR"]] = -10.0
-            frame[["Latency"]] = 0.0
-            frame[["PacketLoss"]] = 100.0
+            for key in KPI_KEYS:
+                frame[key] = OFF_AIR.get(key, 0.0)
         else:
-            frame["Throughput"] = frame["Throughput"] * scenario.get("traffic", {}).get(tower_id, 1.0)
+            frame[["Download", "Upload"]] *= scenario.get("traffic", {}).get(tower_id, 1.0)
             for kpi, value in scenario.get("kpi_changes", {}).get(tower_id, {}).items():
-                frame[kpi] = value * (1 + rng.normal(0, 0.04, len(frame)))
+                frame[kpi] = np.minimum(value * (1 + rng.normal(0, 0.03, len(frame))), MAXIMUM.get(kpi, np.inf))
         frames.append(frame)
-    result = pd.concat(frames)[COLUMNS]
-    numeric = COLUMNS[2:]
-    result[numeric] = result[numeric].round(2)
+    result = pd.concat(frames)
+    result[KPI_KEYS] = result[KPI_KEYS].round(2)
     return result
 
 

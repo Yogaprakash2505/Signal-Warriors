@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, Database, LayoutDashboard, Menu, RadioTower, Share2, ShieldCheck, Swords, UserCheck, X } from "lucide-react";
+import { BookOpen, Database, LayoutDashboard, Menu, RadioTower, Share2, ShieldCheck, Sparkles, Swords, UserCheck, X } from "lucide-react";
 import { AssistantLauncher, ProjectAssistant } from "./ProjectAssistant.jsx";
 import { NetworkPlanning } from "./network/NetworkPlanning.jsx";
 import { OperationsDashboard } from "./ops/OperationsDashboard.jsx";
@@ -10,11 +10,14 @@ import { PlanningIntro } from "./network/PlanningIntro.jsx";
 import { SecurityPage } from "./security/SecurityPage.jsx";
 import { AttackLab } from "./security/AttackLab.jsx";
 import { useApprover, usePolling } from "./api.js";
+import { Home } from "./home/Home.jsx";
+import { useLearnedKpis } from "./kpi.js";
+import { ThemeSwitch } from "./theme.jsx";
 
-// Hash routes: #/ops[/INC-0001], #/approvals[/INC-0001], #/data, #/planning, #/security, #/lab[/attack], #/help[/topic]
+// Hash routes: #/home (default), #/ops[/INC-0001], #/approvals[/INC-0001], #/data, #/planning, #/security, #/lab[/attack], #/help[/topic]
 function parseHash() {
-  const [, page = "ops", id = null] = window.location.hash.replace(/^#/, "").split("/");
-  return { page: ["ops", "approvals", "data", "planning", "security", "lab", "help"].includes(page) ? page : "ops", id };
+  const [, page = "home", id = null] = window.location.hash.replace(/^#/, "").split("/");
+  return { page: ["home", "ops", "approvals", "data", "planning", "security", "lab", "help"].includes(page) ? page : "home", id };
 }
 
 function useRoute() {
@@ -34,9 +37,10 @@ function useRoute() {
 }
 
 const SECTIONS = [
+  { id: "home", label: "Live home", icon: Sparkles },
   { id: "ops", label: "Operations", icon: LayoutDashboard },
   { id: "approvals", label: "Human approval", icon: UserCheck },
-  { id: "data", label: "Tower data", icon: Database },
+  { id: "data", label: "Location data", icon: Database },
   { id: "planning", label: "Network planning", icon: Share2 },
   { id: "security", label: "Quantum security", icon: ShieldCheck },
   { id: "lab", label: "Attack lab", icon: Swords },
@@ -45,7 +49,7 @@ const SECTIONS = [
 
 function Brand() {
   return (
-    <a className="brand" href="#/ops" title="HybridQuantumAI_5g6g_KPI_Prediction_routing">
+    <a className="brand" href="#/home" title="HybridQuantumAI_5g6g_KPI_Prediction_routing">
       <span className="brand-mark"><RadioTower size={20} aria-hidden="true" /></span>
       <span className="brand-text"><strong>Signal Warriors</strong><small>HybridQuantumAI 5G/6G KPI prediction &amp; routing</small></span>
     </a>
@@ -88,17 +92,19 @@ function Sidebar({ route, pending, status, error, open, onClose }) {
         </ul>
       </nav>
       <div className="sidebar-foot">
+        <ThemeSwitch />
         <Connection status={status} error={error} />
         <div className="who">
           {approver ? <><span>Signed in as</span><b>{approver.name}</b></> : <><span>Not signed in</span><a href="#/approvals" onClick={onClose}>Sign in to approve</a></>}
         </div>
-        <p className="demo-note">Demo data from 4 towers. Quantum results are simulated. Plans are advisory.</p>
+        <p className="demo-note">KPI data from 8 locations, replayed. Live feed and quantum results are simulated. Plans are advisory.</p>
       </div>
     </aside>
   );
 }
 
 function App() {
+  useLearnedKpis();
   const route = useRoute();
   const { data: status, error, reload } = usePolling("/api/ops/status", 2000);
   const [chatOpen, setChatOpen] = useState(false);
@@ -120,12 +126,14 @@ function App() {
           <Menu size={22} />
         </button>
         <Brand />
+        <ThemeSwitch compact />
         {pending > 0 && <a className="mobile-pending" href="#/approvals"><UserCheck size={14} aria-hidden="true" /> {pending}<span className="sr-only"> waiting for approval</span></a>}
       </header>
       {navOpen && <button type="button" className="nav-backdrop" aria-label="Close menu" onClick={closeNav} />}
       <Sidebar route={route} pending={pending} status={status} error={error} open={navOpen} onClose={closeNav} />
       <main id="main" tabIndex={-1}>
         {error && <div className="banner-error" role="alert"><b>Cannot reach the API.</b> {error}. Start it with <code>python run.py</code>, then this page reconnects by itself.</div>}
+        {route.page === "home" && <Home status={status} />}
         {route.page === "ops" && <OperationsDashboard status={status} reloadStatus={reload} incidentId={route.id} />}
         {route.page === "approvals" && <ApprovalsPage incidentId={route.id} onChange={reload} />}
         {route.page === "data" && <TowerDataPage />}

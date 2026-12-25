@@ -7,10 +7,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from agents import attack_lab
+from agents.kpi_catalog import KPI_KEYS
 from api.data_sources import TOWERS
 
 router = APIRouter(prefix="/api/lab")
-Kpi = Literal["RSRP", "RSRQ", "SINR", "Latency", "PacketLoss", "Throughput", "CQI", "Congestion"]
+Kpi = Literal[tuple(KPI_KEYS)]
 
 
 def _tower(tower_id: str) -> str:
@@ -20,12 +21,12 @@ def _tower(tower_id: str) -> str:
 
 
 class TowerRequest(BaseModel):
-    tower_id: str = Field(default="tower-2", max_length=20)
+    tower_id: str = Field(default="tokyo", max_length=20)
 
 
 class TamperRequest(TowerRequest):
-    parameter: Kpi = "RSRQ"
-    value: float = Field(default=-9, ge=-1000, le=100000)
+    parameter: Kpi = "Download"
+    value: float = Field(default=700, ge=-1000, le=100000)
 
 
 class FloodRequest(BaseModel):
@@ -78,6 +79,15 @@ def harvest(request: TowerRequest):
 @router.post("/downgrade")
 def downgrade(request: TowerRequest):
     return attack_lab.downgrade(_tower(request.tower_id))
+
+
+class StealRequest(BaseModel):
+    stolen: Literal["noc_shift_manager", "duty_engineer", "rf_engineer"] = "duty_engineer"
+
+
+@router.post("/steal-key")
+def steal_key(request: StealRequest):
+    return attack_lab.steal_key(request.stolen)
 
 
 @router.post("/brute-force")

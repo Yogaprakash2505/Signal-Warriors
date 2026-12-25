@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Check, CheckCircle2, Inbox, Lock, RotateCcw, ShieldCheck, Wrench, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Inbox, Lock, RotateCcw, ShieldCheck, Users, Wrench, X } from "lucide-react";
 import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, useApprover, usePolling, windowTime } from "../api.js";
@@ -8,6 +8,35 @@ import { QiskitCard } from "../ops/QiskitCard.jsx";
 import {
   AnalysisCard, ComparisonCard, DetectionCard, IncidentDetail, incidentTitle, ReviewCard, SeverityPill, SolutionsCard, StatusPill,
 } from "../ops/IncidentParts.jsx";
+
+// High-severity incidents: any 2 of 3 people must each sign the same plan.
+function QuorumBox({ quorum, team, approver }) {
+  const signed = Object.fromEntries(quorum.votes.map((vote) => [vote.role, vote]));
+  const count = quorum.votes.length;
+  return (
+    <div className="qbox">
+      <div className="qbox-head">
+        <span><Users size={15} /> <b>2-of-3 approval group</b> · {count} of {quorum.threshold} signed votes</span>
+        <span className={`vm ${count >= quorum.threshold ? "vm-ok" : "vm-bad"}`} aria-hidden="true">
+          {Array.from({ length: quorum.threshold }, (_, i) => <i key={i} className={i < count ? "on" : ""} />)}
+        </span>
+      </div>
+      <div className="qbox-people">
+        {quorum.members.map((role) => {
+          const vote = signed[role];
+          return (
+            <span key={role} className={`qbox-person ${vote ? "signed" : ""} ${approver?.role === role ? "me" : ""}`}>
+              <b>{quorum.names[role]}</b>
+              <small>{team?.[role]?.title || role}</small>
+              <em>{vote ? <><Check size={11} /> signed the {vote.solution === "ai" ? "AI" : "quantum"} plan · {vote.signature_bytes ?? 3309} B ML-DSA-65</> : "not signed yet"}</em>
+            </span>
+          );
+        })}
+      </div>
+      <p>One stolen code or key gives only one vote. Each vote is an ML-DSA-65 signature tied to this incident and the exact plan; the group list is signed by an ML-DSA-87 root key. Try it in the <a href="#/lab/steal">Attack lab</a>.</p>
+    </div>
+  );
+}
 
 function DecisionForm({ incident, team, onDone }) {
   const recommended = incident.comparison?.recommended || "ai";
@@ -18,9 +47,15 @@ function DecisionForm({ incident, team, onDone }) {
   const approver = useApprover();
   useEffect(() => { setSolution(recommended); setComment(""); setError(""); }, [incident.id, recommended]);
   const role = team?.[incident.approver_role]?.title || "";
-  const allowed = canActAs(approver, incident.approver_role);
-  const who = incident.approver_role === "noc_shift_manager"
-    ? `${incident.approver_name} (NOC Shift Manager)` : `${incident.approver_name} or the NOC Shift Manager`;
+  const quorum = incident.quorum;
+  const voted = quorum?.votes.find((vote) => vote.role === approver?.role);
+  const firstVote = quorum?.votes[0];
+  useEffect(() => { if (firstVote) setSolution(firstVote.solution); }, [firstVote?.solution]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allowed = quorum ? Boolean(approver && quorum.members.includes(approver.role)) : canActAs(approver, incident.approver_role);
+  const who = quorum ? `one of ${quorum.members.map((role) => quorum.names[role]).join(", ")}`
+    : incident.approver_role === "noc_shift_manager"
+      ? `${incident.approver_name} (NOC Shift Manager)` : `${incident.approver_name} or the NOC Shift Manager`;
+  const voteNumber = (quorum?.votes.length || 0) + 1;
   const submit = async (decision) => {
     setBusy(decision); setError("");
     try {
@@ -31,14 +66,17 @@ function DecisionForm({ incident, team, onDone }) {
   return (
     <section className="panel decision-form">
       <SectionTitle eyebrow="Your decision" title={`Decide on ${incident.id}`} />
-      <p className="lead">Routed to <b>{incident.approver_name}</b> ({role}) because severity is <b>{incident.severity}</b>. {incident.approval_reason}</p>
+      {quorum
+        ? <p className="lead">Severity is <b>high</b>, so <b>{incident.approver_name}</b> must each sign. {incident.approval_reason}</p>
+        : <p className="lead">Routed to <b>{incident.approver_name}</b> ({role}) because severity is <b>{incident.severity}</b>. {incident.approval_reason}</p>}
+      {quorum && <QuorumBox quorum={quorum} team={team} approver={approver} />}
       <fieldset className="choice">
         <legend>Solution to carry out</legend>
         {["ai", "quantum"].map((kind) => {
           const plan = kind === "ai" ? incident.ai : incident.quantum;
           return (
             <label key={kind} className={solution === kind ? "chosen" : ""}>
-              <input type="radio" name="solution" checked={solution === kind} onChange={() => setSolution(kind)} />
+              <input type="radio" name="solution" checked={solution === kind} disabled={Boolean(firstVote) && firstVote.solution !== kind} onChange={() => setSolution(kind)} />
               <span>
                 <span className="choice-title"><b>{kind === "ai" ? "AI solution" : "Quantum solution"}</b>{recommended === kind && <span className="badge badge-win">Recommended</span>}</span>
                 <small>{plan.actions.map((a) => a.title).join(", ") || "No action"} · score {plan.evaluation.score} ({plan.evaluation.pct_of_best}% of best)</small>
@@ -48,7 +86,9 @@ function DecisionForm({ incident, team, onDone }) {
         })}
       </fieldset>
       <p className={allowed ? "small ok" : "small bad"}>
-        {allowed ? <><ShieldCheck size={13} /> Deciding as <b>{approver.name}</b>; your decision will be signed with ML-DSA-65.</>
+        {allowed && voted ? <><Check size={13} /> You (<b>{approver.name}</b>) already signed. Another member of the group must add the next vote.</>
+          : allowed && quorum ? <><ShieldCheck size={13} /> Signing as <b>{approver.name}</b>: this is vote {voteNumber} of {quorum.threshold}{firstVote ? ` (same plan as ${firstVote.name})` : ""}, signed with ML-DSA-65.</>
+          : allowed ? <><ShieldCheck size={13} /> Deciding as <b>{approver.name}</b>; your decision will be signed with ML-DSA-65.</>
           : approver ? <><Lock size={13} /> You are signed in as {approver.name}. Only {who} can decide this one.</>
             : <><Lock size={13} /> Sign in at the top of the page as {who} to decide.</>}
       </p>
@@ -58,7 +98,8 @@ function DecisionForm({ incident, team, onDone }) {
       </label>
       {error && <p className="error" role="alert"><AlertTriangle size={16} /> {error}</p>}
       <div className="button-row">
-        <button type="button" className="primary" disabled={Boolean(busy) || !allowed} onClick={() => submit("approve")}><Check size={15} /> {busy === "approve" ? "Signing and saving…" : "Approve and assign"}</button>
+        <button type="button" className="primary" disabled={Boolean(busy) || !allowed || Boolean(voted)} onClick={() => submit("approve")}><Check size={15} /> {busy === "approve" ? "Signing and saving…"
+          : quorum ? (voteNumber >= quorum.threshold ? `Sign vote ${voteNumber} of ${quorum.threshold}, approve and assign` : `Sign vote ${voteNumber} of ${quorum.threshold}`) : "Approve and assign"}</button>
         <button type="button" className="ghost" disabled={Boolean(busy) || !allowed} onClick={() => submit("request_changes")}><RotateCcw size={14} /> {busy === "request_changes" ? "Sending…" : "Request changes"}</button>
         <button type="button" className="danger" disabled={Boolean(busy) || !allowed} onClick={() => submit("reject")}><X size={15} /> {busy === "reject" ? "Rejecting…" : "Reject"}</button>
       </div>

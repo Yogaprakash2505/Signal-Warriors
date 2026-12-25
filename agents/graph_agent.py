@@ -19,6 +19,7 @@ class IncidentState(TypedDict, total=False):
     worst: Any
     detection: Any
     trend: list
+    mix: dict
     problem: Any
     human_feedback: str | None
     analysis: Any
@@ -36,6 +37,7 @@ def build_incident_graph(agents: dict, start: str = "analyzer"):
             "worst": state["worst"],
             "detection": state["detection"],
             "trend": state.get("trend", []),
+            "mix": state.get("mix", {}),
         }, run_id=state["incident_id"])
         return {"analysis": output}
 

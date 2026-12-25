@@ -18,6 +18,7 @@ Honest limits: the DDoS run uses a virtual clock and a gateway that can serve
 crypto checks inside that run are real.
 """
 
+import base64
 import csv
 import hashlib
 import json
@@ -36,7 +37,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from agents.monitor_agent import assess_kpis
+from agents.kpi_catalog import KPI_BY_KEY, KPI_KEYS
+from agents.kpi_model import judge, model
 from agents.pq_crypto import (
     CODE_ALPHABET, ENVELOPE_MAGIC, LOCKOUT_SECONDS, MAX_FAILED_LOGINS, ApproverStore,
     _derive_key, _hash_code, _new_code, canonical, fingerprint, noc_keys, open_envelope, seal,
@@ -44,14 +46,14 @@ from agents.pq_crypto import (
 )
 from api.data_sources import TOWERS
 
-KPI_NAMES = ("RSRP", "RSRQ", "SINR", "Latency", "PacketLoss", "Throughput", "CQI", "Congestion")
+KPI_NAMES = tuple(KPI_KEYS)
 LAB_CONTEXT = b"signal-warriors/lab-report/v1"
 REPORT_MAGIC = b"SWR1"
 CLASSICAL_MAGIC = b"SWQ0"  # what a downgraded, classical-only envelope would carry
 LABEL = "lab/kpi-report"
 FRESH_SECONDS = 300
-HEALTHY = {"RSRP": -78.0, "RSRQ": -9.0, "SINR": 18.0, "Latency": 38.0, "PacketLoss": 0.4,
-           "Throughput": 142.0, "CQI": 11.0, "Congestion": 0.0}
+HEALTHY = {key: round(entry["mean"], 2) for key, entry in model()["window"].items()}  # a normal window
+DEMO_ROWS = 100
 ENVELOPE_OVERHEAD = len(ENVELOPE_MAGIC) + 32 + 1088 + 12 + 16
 
 
@@ -69,13 +71,14 @@ def _short(data: bytes, size: int = 16) -> str:
 
 @lru_cache(maxsize=8)
 def tower_kpis(tower_id: str) -> dict:
-    """The first 15-minute reading of the tower's demo file."""
+    """The location's worst demo window, so an attacker has a real problem to hide."""
     tower = TOWERS[tower_id]
     try:
         with tower["file"].open(encoding="utf-8") as handle:
-            row = next(csv.DictReader(handle))
-        return {name: float(row[name]) for name in KPI_NAMES}
-    except (OSError, StopIteration, KeyError, ValueError):
+            rows = list(csv.DictReader(handle))[-DEMO_ROWS:]
+        readings = [{name: float(row[name]) for name in KPI_NAMES} for row in rows]
+        return max(readings, key=lambda kpis: judge(kpis)["risk"])
+    except (OSError, KeyError, ValueError):
         return dict(HEALTHY)
 
 
@@ -207,8 +210,9 @@ class Gateway:
 
 
 def _health(kpis: dict) -> dict:
-    result = assess_kpis(kpis)
-    return {"severity": result["severity"], "problems": result["flags"]}
+    result = judge(kpis)
+    return {"severity": result["severity"], "risk": result["risk"],
+            "problems": [KPI_BY_KEY[key].label for key in result["bad_kpis"]]}
 
 
 # ---- walkthrough: how one report is locked --------------------------------
@@ -236,7 +240,7 @@ def encryption_walkthrough(tower_id: str) -> dict:
     started = time.perf_counter()
     digest = hashlib.sha3_256(body).digest()
     timings["hash"] = _ms(started)
-    nudged = dict(report, kpis=dict(kpis, RSRQ=kpis["RSRQ"] + 0.1))
+    nudged = dict(report, kpis=dict(kpis, Signal=kpis["Signal"] + 0.1))
     digest_nudged = hashlib.sha3_256(canonical(nudged)).digest()
     changed_bits = sum(bin(a ^ b).count("1") for a, b in zip(digest, digest_nudged))
 
@@ -462,6 +466,91 @@ def brute_force(guesses: int = 30) -> dict:
     return {"attempts": attempts, "possible_codes": codes, "tries_per_year": int(per_year),
             "years_for_half": round(codes / 2 / per_year), "lockout_seconds": LOCKOUT_SECONDS,
             "max_failed": MAX_FAILED_LOGINS}
+
+
+# ---- scenario: steal one approver's key ------------------------------------
+class _LabKey:
+    """An in-memory key for the lab, so the real approver keys are never touched."""
+
+    def __init__(self, level: int = 65):
+        self._key = (mldsa.MLDSA87PrivateKey if level == 87 else mldsa.MLDSA65PrivateKey).generate()
+        self.public_bytes = self._key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        self.fingerprint = fingerprint(self.public_bytes)
+
+    def sign(self, message: bytes, context: bytes) -> bytes:
+        return self._key.sign(message, context)
+
+
+def steal_key(stolen: str = "duty_engineer") -> dict:
+    """The attacker has one approver's key and code. Can they approve a risky plan?"""
+    from agents.quorum import FRESHET_N25, QUORUM_MEMBERS, SIGNATURE_BYTES, cast_vote, check_certificate, make_policy
+
+    names = {"noc_shift_manager": "Meera (shift manager)", "duty_engineer": "Arjun (duty engineer)",
+             "rf_engineer": "Kavya (RF engineer)"}
+    if stolen not in names:
+        stolen = "duty_engineer"
+    root = _LabKey(87)
+    keys = {role: _LabKey() for role in QUORUM_MEMBERS}
+    attacker = _LabKey()
+    members = [(role, names[role], keys[role].public_bytes) for role in QUORUM_MEMBERS]
+    group = make_policy(members, 2, root)
+    single = make_policy(members, 1, root, name="Old rule: one approver")
+
+    incident, solution = "INC-0042", "quantum"
+    plan = hashlib.sha3_256(b"INC-0042|quantum|tilt -2, power +1, reroute backhaul").hexdigest()
+    bad_plan = hashlib.sha3_256(b"INC-0042|quantum|switch off sector 3 (attacker's plan)").hexdigest()
+    honest = [role for role in QUORUM_MEMBERS if role != stolen]
+    vote = lambda role, key=None, inc=incident, digest=plan: cast_vote(  # noqa: E731
+        key or keys[role], role, names[role], inc, solution, digest)
+
+    def attempt(title, how, policy, votes, digest=plan, who=None):
+        started = time.perf_counter()
+        result = check_certificate(policy, root.public_bytes, incident, solution, digest, votes)
+        return {"title": title, "how": how, "accepted": result["ok"], "valid": result["valid"], "needed": result["needed"],
+                "checks": result["checks"], "ms": _ms(started), "bytes": result["certificate_bytes"],
+                "voters": who or [v.role for v in votes]}
+
+    forged = vote(honest[1], key=attacker)  # attacker's own key, claiming to be another member
+    attempts = [
+        attempt("Old rule: one approver is enough",
+                f"Before this change one person approved high-severity plans. The attacker signs with {names[stolen]}'s stolen key.",
+                single, [vote(stolen)]),
+        attempt("Approve with the stolen key alone",
+                "Same attack under the new rule: any 2 of 3 different people must sign.", group, [vote(stolen)]),
+        attempt("Sign twice with the stolen key",
+                "The attacker sends two votes, both made with the stolen key, hoping they count as two.",
+                group, [vote(stolen), vote(stolen)]),
+        attempt("Add a vote from their own key",
+                f"The attacker makes a second vote with their own ML-DSA-65 key ({attacker.fingerprint}) and labels it "
+                f"as {names[honest[1]]}.", group, [vote(stolen), forged]),
+        attempt("Reuse a real vote from another incident",
+                f"{names[honest[0]]} really approved INC-0007 last week. The attacker copies that signed vote into INC-0042.",
+                group, [vote(stolen), vote(honest[0], inc="INC-0007")]),
+        attempt("Swap the plan after a real vote",
+                f"{names[honest[0]]} signed the real plan. The attacker swaps in their own plan, signs it with the stolen key "
+                f"and edits {names[honest[0]].split()[0]}'s vote to point at the new plan.",
+                group, [vote(stolen, digest=bad_plan), vote(honest[0]).model_copy(update={"plan_digest": bad_plan})],
+                digest=bad_plan),
+        attempt("Control: two real people approve",
+                f"{names[honest[0]]} and {names[honest[1]]} each sign the real plan on their own devices.",
+                group, [vote(honest[0]), vote(honest[1])]),
+    ]
+    sig = SIGNATURE_BYTES[65]
+    return {
+        "stolen": stolen, "stolen_name": names[stolen], "members": [{"role": r, "name": names[r], "fingerprint": keys[r].fingerprint}
+                                                                     for r in QUORUM_MEMBERS],
+        "attacker_fingerprint": attacker.fingerprint, "root_fingerprint": root.fingerprint,
+        "policy": {"threshold": 2, "members": 3, "root_algorithm": "ML-DSA-87", "root_signature_bytes": len(base64.b64decode(group.signature))},
+        "attempts": attempts,
+        "sizes": {
+            "real_list": {"label": "Today (real): list of 2 ML-DSA-65 signatures", "bytes": 2 * sig},
+            "threshold_sim": {"label": "Threshold ML-DSA (simulated): one signature", "bytes": sig},
+            "freshet_n25": FRESHET_N25,
+        },
+        "simulated_note": ("Threshold ML-DSA, where shares combine into one standard signature, is research (the Freshet note) "
+                           "and is not in any audited library yet. The size comparison and the 'shares combine' picture are a "
+                           "simulation. Every check in the list above is real ML-DSA-65 / ML-DSA-87."),
+    }
 
 
 # ---- scenario: DDoS flood --------------------------------------------------

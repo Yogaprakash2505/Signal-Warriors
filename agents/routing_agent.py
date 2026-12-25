@@ -1,16 +1,18 @@
 """Congestion-aware traffic routing and congestion control advice.
 
-Each tower's recent throughput is routed to the core over the backhaul graph
-(fiber and microwave links from data/network_topology.json).
+Each location's average download speed stands in for its traffic and is routed
+to the core over an assumed graph of long-distance fiber and subsea links
+(data/network_topology.json). A link's delay comes from the real distance
+between the two cities.
 
 * Baseline: all traffic follows the lowest base-latency path, ignoring load.
 * Optimised: traffic is assigned in small chunks, each placed on the path
   with the lowest load-dependent delay at that moment (incremental traffic
-  assignment). Link delay grows with utilisation like a queue,
-  delay = base / (1 - utilisation), so busy links are avoided.
+  assignment). Queueing grows with utilisation u,
+  delay = base + queue * u / (1 - u), so busy links are avoided.
 
-Congestion control advice covers links that remain overloaded and towers
-whose radio congestion index exceeds the monitor's threshold. All output is
+Congestion control advice covers links that remain overloaded and locations
+whose Congestion KPI is past the limit learned by the anomaly model. All output is
 advisory; nothing is applied to the network.
 """
 
@@ -21,16 +23,16 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 from agents.base import BaseAgent
-from agents.network_model import get_scenario, scenario_state, scenario_topology, tower_layout
+from agents.kpi_model import limit
+from agents.network_model import get_scenario, load_topology, scenario_state, scenario_topology, tower_layout
 from agents.quantum_engine import CostFunction, solve
 from agents.quantum_planning import CompareRow, QuantumPlan, best_indexes
 
 CHUNKS_PER_TOWER = 20
 CONGESTED_UTILISATION = 0.9
 BUSY_UTILISATION = 0.7
-RADIO_CONGESTION_THRESHOLD = 1.0
-MAX_OFFLOAD_SHARE = 0.3
-METHOD = "Incremental congestion-aware traffic assignment with queueing delay (deterministic, no AI)"
+MAX_SHAPED_SHARE = 0.3
+METHOD = "Incremental congestion-aware traffic assignment with distance and queueing delay (deterministic, no AI)"
 
 
 class RoutePath(BaseModel):
@@ -58,6 +60,7 @@ class LinkState(BaseModel):
     target: str
     type: str
     capacity_mbps: float
+    distance_km: float
     base_latency_ms: float
     baseline_load_mbps: float
     baseline_utilisation: float
@@ -67,7 +70,7 @@ class LinkState(BaseModel):
 
 
 class Recommendation(BaseModel):
-    kind: Literal["reroute", "offload", "capacity", "shaping"]
+    kind: Literal["reroute", "capacity", "shaping"]
     priority: Literal["high", "medium", "low"]
     tower_id: str | None = None
     text: str
@@ -98,12 +101,8 @@ def _link_key(a: str, b: str) -> tuple[str, str]:
 
 
 def _delay(base_ms: float, load: float, capacity: float) -> float:
-    """Queue-like delay that rises steeply as a link fills up."""
-    utilisation = load / capacity
-    if utilisation < 0.95:
-        return base_ms / (1 - utilisation)
-    # Past 95% keep the cost finite but very steep so overload is a last resort.
-    return base_ms / 0.05 * (1 + 20 * (utilisation - 0.95))
+    """Distance delay plus queueing that rises steeply as a link fills up."""
+    return float(_link_delays(np.array(load), base_ms, capacity))
 
 
 def _shortest_path(adjacency, source, target, weight) -> list[str]:
@@ -167,7 +166,7 @@ def plan_routing(
         adjacency[link["to"]].append((link["from"], key))
 
     demands = {
-        tower_id: round(state[tower_id]["Throughput"] * traffic_scale, 3)
+        tower_id: round(state[tower_id]["Download"] * traffic_scale, 3)
         for tower_id in layout
     }
 
@@ -236,6 +235,7 @@ def plan_routing(
             target=link["to"],
             type=link["type"],
             capacity_mbps=capacity,
+            distance_km=link["distance_km"],
             base_latency_ms=link["base_latency_ms"],
             baseline_load_mbps=round(baseline_loads[key], 2),
             baseline_utilisation=round(baseline_loads[key] / capacity, 3),
@@ -327,49 +327,21 @@ def _recommendations(routes, link_states, layout, state, demands, topology) -> l
             ),
         ))
 
-    capacity = {tower_id: tower["cell_capacity_mbps"] for tower_id, tower in layout.items()}
-    neighbours = {tower_id: set() for tower_id in layout}
-    for link in topology["links"]:
-        if link["from"] in layout and link["to"] in layout:
-            neighbours[link["from"]].add(link["to"])
-            neighbours[link["to"]].add(link["from"])
+    # Users cannot be handed over from one city to another, so a busy site gets local advice.
+    threshold = limit("Congestion")
     for tower_id in sorted(layout, key=lambda item: -state[item]["Congestion"]):
         congestion = state[tower_id]["Congestion"]
-        if congestion <= RADIO_CONGESTION_THRESHOLD:
+        if congestion <= threshold:
             continue
-        share = min(MAX_OFFLOAD_SHARE, 1 - RADIO_CONGESTION_THRESHOLD / congestion)
-        wanted = demands[tower_id] * share
-        candidates = sorted(
-            (
-                (state[other]["Congestion"], other)
-                for other in neighbours[tower_id]
-                if state[other]["Congestion"] < congestion
-                and capacity[other] - demands[other] > 0
-            ),
-        )
-        name = layout[tower_id]["name"]
-        if not candidates:
-            advice.append(Recommendation(
-                kind="shaping",
-                priority="high",
-                tower_id=tower_id,
-                text=(
-                    f"{name} radio congestion index {congestion:.2f} (> {RADIO_CONGESTION_THRESHOLD:g}) with no "
-                    f"less-loaded neighbour. Apply admission control or QoS shaping to about {wanted:.0f} Mbps."
-                ),
-            ))
-            continue
-        target_congestion, target = candidates[0]
-        spare = capacity[target] - demands[target]
-        moved = min(wanted, spare * 0.5)
+        share = min(MAX_SHAPED_SHARE, 1 - threshold / congestion)
         advice.append(Recommendation(
-            kind="offload",
-            priority="high" if congestion > 2 * RADIO_CONGESTION_THRESHOLD else "medium",
+            kind="shaping",
+            priority="high" if congestion > 0.5 * (threshold + 3) else "medium",  # 3 = the scale's maximum
             tower_id=tower_id,
             text=(
-                f"{name} radio congestion index {congestion:.2f}: enable mobility load balancing to hand "
-                f"over cell-edge users (about {moved:.0f} Mbps) to {layout[target]['name']} "
-                f"(index {target_congestion:.2f}, {spare:.0f} Mbps spare)."
+                f"{layout[tower_id]['name']} cells are busy: congestion {congestion:.1f} of 3 (learned limit "
+                f"{threshold:.1f}). Shape about {demands[tower_id] * share:.0f} Mbps of best-effort traffic, "
+                f"or add a small cell in that city."
             ),
         ))
 
@@ -400,7 +372,9 @@ def _link_delays(loads: np.ndarray, base: np.ndarray, capacity: np.ndarray) -> n
     """Vectorised _delay for arrays of loads (any shape, last axis = links)."""
     utilisation = loads / capacity
     safe = np.minimum(utilisation, 0.95)
-    return np.where(utilisation < 0.95, base / (1 - safe), base / 0.05 * (1 + 20 * (utilisation - 0.95)))
+    # Past 95% keep the cost finite but very steep (same slope), so overload is a last resort.
+    queue = safe / (1 - safe) + 400 * np.maximum(utilisation - 0.95, 0)
+    return base + load_topology()["link_delay"]["queue_ms"] * queue
 
 
 def _quantum_routing(adjacency, links, layout, demands, core, baseline_paths, routes,
@@ -450,7 +424,7 @@ def _quantum_routing(adjacency, links, layout, demands, core, baseline_paths, ro
         best_state = int(np.argmin(avg))
         chosen, report = solve(
             CostFunction(avg, labels),
-            f"Split each tower's traffic over two paths in {levels + 1} levels ({n} qubits)", seed,
+            f"Split each location's traffic over two paths in {levels + 1} levels ({n} qubits)", seed,
         )
         x = np.zeros(n)
         x[chosen] = 1
@@ -494,10 +468,10 @@ def _quantum_routing(adjacency, links, layout, demands, core, baseline_paths, ro
             "{:.0f}%", "Lower is better; above 90% a link is congested."),
         row("Congested links", [baseline_congested, congested, q["congested"], b["congested"]], "{:.0f}"),
         row("Average backhaul delay (ms)", [baseline_avg, optimised_avg, q["avg_ms"], b["avg_ms"]], "{:.1f}",
-            "Traffic-weighted delay from tower to core (queue model)."),
+            "Traffic-weighted delay from location to core (distance + queueing)."),
     ]
     if quantum_eval is None:
-        verdict = "No tower has a second backhaul path in this scenario, so there is nothing to split."
+        verdict = "No location has a second backhaul path in this scenario, so there is nothing to split."
     else:
         gap = quantum_eval["avg_ms"] - best_eval["avg_ms"]
         verdict = (
@@ -505,15 +479,16 @@ def _quantum_routing(adjacency, links, layout, demands, core, baseline_paths, ro
             + (" — the best possible with these split levels (all " f"{2 ** n:,} combinations were checked)."
                if gap < 1e-6 else f"; the best possible with these split levels is {best_eval['avg_ms']:.1f} ms.")
             + f" The classical method, which moves traffic in 20 small steps over any path, gives {optimised_avg:.1f} ms."
-            + (" Quantum is better here." if quantum_eval["avg_ms"] < optimised_avg - 1e-6
-               else " Classical is better or equal here: it can use any path and finer steps.")
+            + (" Quantum is better here." if quantum_eval["avg_ms"] < optimised_avg - 0.05
+               else " Both are equally good here." if quantum_eval["avg_ms"] < optimised_avg + 0.05
+               else " Classical is better here: it can use any path and finer steps.")
         )
     return QuantumPlan(
         tool="routing",
-        question="How much of each tower's traffic should move from its main path to its alternative path?",
+        question="How much of each location's traffic should move from its main path to its alternative path?",
         formulation=(
-            f"For each tower, {bits_per_tower} qubits hold a binary number m = 0…{levels}: the share m/{levels} of its traffic "
-            f"moves from its main path to its best alternative path ({n} qubits). Cost = average delay from the queue model, base/(1 − utilisation) "
+            f"For each location, {bits_per_tower} qubits hold a binary number m = 0…{levels}: the share m/{levels} of its traffic "
+            f"moves from its main path to its best alternative path ({n} qubits). Cost = average delay from distance and queueing "
             "on every link, used exactly (it contains many-qubit terms, not only pairs)."
         ),
         qubits=n,
@@ -532,8 +507,8 @@ class RoutingInput(BaseModel):
 class RoutingAgent(BaseAgent):
     name = "RoutingAgent"
     role = (
-        "Routes each tower's traffic over the backhaul graph with congestion-aware traffic "
-        "assignment and suggests rerouting, offload, shaping or capacity upgrades. Deterministic."
+        "Routes each location's traffic over the long-distance link graph with congestion-aware traffic "
+        "assignment and suggests rerouting, shaping or capacity upgrades. Deterministic."
     )
     input_model = RoutingInput
     output_model = RoutingResult

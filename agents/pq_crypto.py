@@ -6,6 +6,9 @@ Two NIST standards from August 2024, both from the `cryptography` package
 * ML-DSA-65 (FIPS 204) signs every agent plan and every human decision, so
   the audit trail cannot be changed without the change being detected. Each
   tower also signs its own KPI samples (agents/tower_link.py).
+* ML-DSA-87 (FIPS 204, the strongest level) is used for the few long-lived
+  "root" keys: the enrolment root that vouches for the 2-of-3 approval group
+  and the three audit witnesses (agents/quorum.py).
 * ML-KEM-768 (FIPS 203), combined with X25519, protects the 15-minute KPI
   files on their way from a tower to the network operations centre (NOC).
   Using both is the "hybrid" approach recommended during the migration: the
@@ -36,6 +39,9 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from api.data_sources import DATA_DIR
 
 SIGNATURE_ALGORITHM = "ML-DSA-65 (FIPS 204)"
+ROOT_ALGORITHM = "ML-DSA-87 (FIPS 204)"
+WINDOW_SECONDS = 15 * 60
+ROTATE_AFTER_WINDOWS = 1024  # about 10.7 days of 15-minute windows; the Freshet note renews keys at this limit
 KEM_ALGORITHM = "ML-KEM-768 (FIPS 203) + X25519, AES-256-GCM"
 SIGN_CONTEXT = b"signal-warriors/audit/v1"
 ENVELOPE_MAGIC = b"SWQ1"
@@ -75,33 +81,56 @@ def _secret_file(path: Path, size: int) -> bytes:
     return data
 
 
-# ---- signing identities (ML-DSA-65) --------------------------------------
+# ---- signing identities (ML-DSA-65, roots ML-DSA-87) -----------------------
+_LEVELS = {
+    65: (mldsa.MLDSA65PrivateKey, mldsa.MLDSA65PublicKey),
+    87: (mldsa.MLDSA87PrivateKey, mldsa.MLDSA87PublicKey),
+}
+
+
 class Signer:
-    def __init__(self, identity: str):
+    def __init__(self, identity: str, level: int = 65):
         self.identity = identity
-        seed = _secret_file(key_dir() / f"{identity}.mldsa65.key", 32)
-        self._private = mldsa.MLDSA65PrivateKey.from_seed_bytes(seed)
+        self.level = level
+        path = key_dir() / f"{identity}.mldsa{level}.key"
+        seed = _secret_file(path, 32)
+        self._private = _LEVELS[level][0].from_seed_bytes(seed)
         self.public_bytes = self._private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         self.fingerprint = fingerprint(self.public_bytes)
+        self.algorithm = ROOT_ALGORITHM if level == 87 else SIGNATURE_ALGORITHM
+        try:
+            self.created = path.stat().st_mtime
+        except OSError:
+            self.created = time.time()
+        self.uses = 0  # signatures made since the API started
 
     def sign(self, message: bytes, context: bytes = SIGN_CONTEXT) -> bytes:
+        self.uses += 1
         return self._private.sign(message, context)
 
+    def age(self) -> dict:
+        """How old the key is, counted in 15-minute windows, and whether it is due to be renewed."""
+        windows = int(max(0.0, time.time() - self.created) // WINDOW_SECONDS)
+        return {"windows": windows, "limit": ROTATE_AFTER_WINDOWS, "days": round(windows * WINDOW_SECONDS / 86400, 1),
+                "used_pct": min(100, round(100 * windows / ROTATE_AFTER_WINDOWS)),
+                "rotate_due": windows >= ROTATE_AFTER_WINDOWS, "signatures_this_run": self.uses}
 
-_signers: dict[str, Signer] = {}
+
+_signers: dict[tuple[str, int], Signer] = {}
 _signer_lock = threading.Lock()
 
 
-def signer(identity: str) -> Signer:
+def signer(identity: str, level: int = 65) -> Signer:
     with _signer_lock:
-        if identity not in _signers:
-            _signers[identity] = Signer(identity)
-        return _signers[identity]
+        if (identity, level) not in _signers:
+            _signers[(identity, level)] = Signer(identity, level)
+        return _signers[(identity, level)]
 
 
-def verify_signature(public_bytes: bytes, message: bytes, signature: bytes, context: bytes = SIGN_CONTEXT) -> bool:
+def verify_signature(public_bytes: bytes, message: bytes, signature: bytes, context: bytes = SIGN_CONTEXT,
+                     level: int = 65) -> bool:
     try:
-        mldsa.MLDSA65PublicKey.from_public_bytes(public_bytes).verify(signature, message, context)
+        _LEVELS[level][1].from_public_bytes(public_bytes).verify(signature, message, context)
         return True
     except (InvalidSignature, ValueError):
         return False

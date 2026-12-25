@@ -38,10 +38,11 @@ def network_scenarios():
             "name": item["name"],
             "story": item["story"],
             "kpi_file": item.get("kpi_file"),
+            "focus": item["focus"],
             "failed_towers": item.get("failed_towers", []),
             "cut_links": item.get("cut_links", []),
             "jammer": item.get("jammer"),
-            "extra_population": item.get("extra_population", []),
+            "extra_population": item.get("extra_population", {}),
         }
         for item in scenarios().values()
     ]
@@ -69,7 +70,6 @@ def network_topology(scenario: str = Query(default="current")):
     return {
         "scenario": item["id"],
         "note": topology["note"],
-        "area_km": topology["area_km"],
         "core": topology["core"],
         "towers": [
             {**tower, "state": state[tower_id], "failed": tower_id in topology["failed_towers"]}
@@ -77,8 +77,6 @@ def network_topology(scenario: str = Query(default="current")):
         ],
         "links": topology["links"],
         "cut_links": topology["cut_links"],
-        "small_cells": topology.get("small_cells", []),
-        "population_centres": topology["population_centres"],
         "jammer": topology.get("jammer"),
     }
 
@@ -96,8 +94,8 @@ def network_routing(
 @router.get("/placement")
 def network_placement(
     target_coverage: float | None = Query(default=None, ge=0.5, le=1.0),
-    max_new_sites: int = Query(default=6, ge=0, le=12),
-    failed: str = Query(default="", description="Comma-separated failed tower IDs for disaster mode."),
+    max_new_sites: int = Query(default=6, ge=0, le=16),
+    failed: str = Query(default="", description="Comma-separated failed location ids for disaster mode."),
     radius_km: float | None = Query(default=None, ge=1.0, le=10.0),
     scenario: str = Query(default="current"),
     quantum: bool = Query(default=False),
@@ -116,8 +114,13 @@ def network_placement(
 def network_spectrum(
     total_bandwidth_mhz: float | None = Query(default=None, ge=10, le=400),
     subbands: int | None = Query(default=None, ge=1, le=MAX_SUBBANDS),
+    location: str | None = Query(default=None, description="Location id; default is the scenario's main location."),
     scenario: str = Query(default="current"),
     quantum: bool = Query(default=False),
 ):
     _scenario(scenario)
-    return plan_spectrum(total_bandwidth_mhz, subbands, scenario_id=scenario, quantum=quantum).model_dump(mode="json")
+    try:
+        result = plan_spectrum(total_bandwidth_mhz, subbands, scenario_id=scenario, quantum=quantum, location=location)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return result.model_dump(mode="json")

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from fastapi.testclient import TestClient
 
-from agents.network_model import get_scenario, scenario_state, scenario_topology
+from agents.network_model import city_cells, get_scenario, scenario_state, scenario_topology
 from agents.placement_agent import plan_placement
 from agents.quantum_engine import CostFunction, Qubo, _Space, solve, walsh_coefficients
 from agents.routing_agent import plan_routing
@@ -49,12 +49,12 @@ class QuantumEngineTest(unittest.TestCase):
 class ScenarioTest(unittest.TestCase):
     def test_flood_removes_failed_towers_and_their_links(self):
         topology = scenario_topology(get_scenario("flood"))
-        self.assertEqual(topology["failed_towers"], ["tower-2", "tower-4"])
+        self.assertEqual(topology["failed_towers"], ["chennai", "mumbai"])
         for link in topology["links"]:
             self.assertNotIn(link["from"], topology["failed_towers"])
             self.assertNotIn(link["to"], topology["failed_towers"])
         state = scenario_state(get_scenario("flood"))
-        self.assertEqual(state["tower-2"]["Throughput"], 0)
+        self.assertEqual(state["chennai"]["Download"], 0)
 
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -65,8 +65,8 @@ class ScenarioTest(unittest.TestCase):
 
     def test_scenario_endpoint_returns_kpi_rows(self):
         body = TestClient(app).get("/api/network/scenarios/stadium").json()
-        self.assertEqual(len(body["rows"]), 32)
-        self.assertGreater(body["averages"]["tower-3"]["Throughput"], 200)
+        self.assertEqual(len(body["rows"]), 64)
+        self.assertGreater(body["averages"]["mumbai"]["Download"], 1000)
 
 
 class QuantumPlannerTest(unittest.TestCase):
@@ -76,7 +76,7 @@ class QuantumPlannerTest(unittest.TestCase):
 
     def test_flood_routing_quantum_answer_is_the_exact_best(self):
         result = plan_routing(scenario_id="flood", quantum=True)
-        self.assertNotIn("tower-2", [route.tower_id for route in result.routes])
+        self.assertNotIn("chennai", [route.tower_id for route in result.routes])
         plan = result.quantum
         self.assertTrue(plan.report.bfdcqo.optimal)
         quantum, best = plan.rows[2].values[2], plan.rows[2].values[3]
@@ -91,12 +91,12 @@ class QuantumPlannerTest(unittest.TestCase):
 
     def test_spectrum_vectorised_objective_matches_evaluator(self):
         scenario = get_scenario("interference")
-        topology = scenario_topology(scenario)
-        cells = build_cells(topology, scenario_state(scenario))
-        power = received_power_mw(topology, cells)
+        city = city_cells(scenario_topology(scenario), scenario_state(scenario), "new-york")
+        cells = build_cells(city)
+        power = received_power_mw(city, cells)
         demand = np.array([cell["demand"] for cell in cells])
-        evaluate = _Evaluator(power, channel_blocks(100, 3), topology["spectrum"]["noise_figure_db"], demand,
-                              jammer_power_mw(topology, cells), topology["jammer"])
+        evaluate = _Evaluator(power, channel_blocks(100, 3), city["spectrum"]["noise_figure_db"], demand,
+                              jammer_power_mw(city, cells), city["jammer"])
         designated = designated_subbands(cells, evaluate)
         objectives = binary_objectives(evaluate, designated)
         for state in np.random.default_rng(0).integers(0, 2 ** len(cells), 50):
@@ -104,8 +104,8 @@ class QuantumPlannerTest(unittest.TestCase):
             self.assertAlmostEqual(objectives[state], evaluate(assignment)["objective"], places=9)
 
     def test_spectrum_quantum_answer_is_graded_against_the_exact_best(self):
-        plan = plan_spectrum(scenario_id="flood", quantum=True).quantum
-        self.assertEqual(plan.qubits, 12)  # 6 macro cells of the two working towers + 6 small cells
+        plan = plan_spectrum(scenario_id="flood", quantum=True, location="chennai").quantum
+        self.assertEqual(plan.qubits, 12)  # 6 macro cells of the two neighbour sites + 6 small cells
         quantum, best = float(plan.rows[0].values[3]), float(plan.rows[0].values[4])
         self.assertLessEqual(quantum, best + 1e-9)
         self.assertEqual(plan.report.bfdcqo.optimal, abs(quantum - best) < 1e-3)

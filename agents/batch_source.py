@@ -1,8 +1,8 @@
 """Reads the 15-minute KPI capture files in data/batches.
 
-Each file holds the per-minute samples captured for every tower during one
+Each file holds 15 workbook measurements per location, played as one
 15-minute window. The IngestAgent turns one file into one KPIReading per
-tower (the window average) plus the worst value seen in the window.
+location (the window average) plus the worst value seen in the window.
 
 Before the agents read a file it goes over a simulated tower-to-NOC link: the
 towers sign their own samples with ML-DSA-65 (agents/tower_link.py), the file
@@ -20,6 +20,7 @@ import pandas as pd
 from pydantic import BaseModel
 
 from agents.base import BaseAgent, KPIReading, KPIValues
+from agents.kpi_catalog import CONTEXT_COLUMNS, KPIS
 from agents.pq_crypto import KEM_ALGORITHM, SIGNATURE_ALGORITHM, noc_keys, open_envelope, seal
 from agents.tower_link import sign_capture, verify_capture
 from api.data_sources import DATA_DIR, TOWERS
@@ -27,9 +28,9 @@ from api.data_sources import DATA_DIR, TOWERS
 BATCH_DIR = DATA_DIR / "batches"
 BATCH_GLOB = "kpi_*.csv"
 WINDOW_MINUTES = 15
-REQUIRED_COLUMNS = {"timestamp", "tower_id", *KPIValues.model_fields}
+REQUIRED_COLUMNS = {"timestamp", "tower_id", "measured_at", *KPIValues.model_fields, *CONTEXT_COLUMNS}
 # For the "worst value" column: which direction is bad for each KPI.
-LOWER_IS_WORSE = {"RSRP", "RSRQ", "SINR", "Throughput", "CQI"}
+LOWER_IS_WORSE = {kpi.key for kpi in KPIS if kpi.worse == "<"}
 
 
 def list_batch_files(batch_dir: Path = BATCH_DIR) -> list[Path]:
@@ -44,6 +45,9 @@ class TowerWindow(BaseModel):
     minimum: KPIValues
     maximum: KPIValues
     worst: KPIValues
+    mix: dict[str, dict[str, int]] = {}  # network type, carrier, band, device: how many samples each
+    measured_from: str = ""  # original workbook times
+    measured_to: str = ""
 
 
 class SecureTransfer(BaseModel):
@@ -112,13 +116,16 @@ def read_batch(path: Path, seq: int, data: bytes | None = None) -> BatchWindow:
             minimum=KPIValues(**{key: float(low[key]) for key in kpis}),
             maximum=KPIValues(**{key: float(high[key]) for key in kpis}),
             worst=KPIValues(**worst),
+            mix={column: {str(k): int(v) for k, v in rows[column].value_counts().items()} for column in CONTEXT_COLUMNS},
+            measured_from=str(rows["measured_at"].min()),
+            measured_to=str(rows["measured_at"].max()),
         ))
     return BatchWindow(file=path.name, window_start=window_start, rows=len(frame), towers=towers)
 
 
 class IngestAgent(BaseAgent):
     name = "IngestAgent"
-    role = "Reads one 15-minute KPI capture file and averages each tower's samples into one window reading."
+    role = "Reads one 15-minute KPI capture file and averages each location's samples into one window reading."
     input_model = IngestInput
     output_model = BatchWindow
 
@@ -130,9 +137,9 @@ class IngestAgent(BaseAgent):
         return f"Capture file {payload.file} (window #{payload.seq + 1})."
 
     def _output_summary(self, output: BatchWindow) -> str:
-        secure = " Received encrypted (ML-KEM-768 + X25519) and signed by the towers (ML-DSA-65)." if output.transfer else ""
+        secure = " Received encrypted (ML-KEM-768 + X25519) and signed by the sites (ML-DSA-65)." if output.transfer else ""
         return (
-            f"Read {output.rows} samples for {len(output.towers)} towers in the "
+            f"Read {output.rows} samples for {len(output.towers)} locations in the "
             f"{output.window_minutes}-minute window starting {output.window_start:%d %b %H:%M}.{secure}"
         )
 

@@ -10,7 +10,7 @@ import { QiskitCard } from "./QiskitCard.jsx";
 import { BreachBars, CauseMap, FixMatrix, ReportJourney, VersusPanel } from "./IncidentVisuals.jsx";
 
 const WHO = {
-  detection: "Calculation", analyzer: "AI", optimizer: "AI", quantum: "Quantum computer (simulated)",
+  detection: "AI", analyzer: "AI", optimizer: "AI", quantum: "Quantum computer (simulated)",
   comparison: "Calculation", reviewer: "Rules + AI", approval: "Person (approver)", work: "Person (engineer)", brief: "AI",
 };
 const STAGE_STATUS = {
@@ -79,16 +79,23 @@ function ProgressTimeline({ incident }) {
 }
 
 /* ---------- step 1 ---------- */
+function DetectedBy({ detection }) {
+  return detection.generation === "ai"
+    ? <span className="badge badge-ai">{detection.safety_raised ? "AI + safety check" : "Decided by AI"}</span>
+    : <span className="badge" title="The AI could not be reached, so the anomaly model decided">Anomaly model · AI unavailable</span>;
+}
+
 function DetectionCard({ incident }) {
   const d = incident.detection;
   return (
-    <Step number={1} question="What went wrong?" topic="kpi-analysis" badge={<span className="badge">Threshold rules · no AI</span>}
-      explain="Threshold rules flag breaches; a forecast can add early warnings.">
+    <Step number={1} question="What went wrong?" topic="kpi-analysis" badge={<DetectedBy detection={d} />}
+      explain="The AI compares every KPI with what is normal and decides. A forecast can add early warnings.">
+      <p className="detect-reason">{d.reason}</p>
       <div className="facts">
-        <span>Tower <b>{incident.tower_name}</b></span>
+        <span>Location <b>{incident.tower_name}</b></span>
         <span>Window <b>{windowTime(incident.window_start)}</b></span>
         <span><SeverityPill severity={d.severity} /></span>
-        <span>Urgency <b>{d.risk_score}/100</b></span>
+        <span>Unusualness <b>{d.risk_score}/100</b></span>
         {incident.recurrences.length > 0 && <span>Still bad in <b>{incident.recurrences.length} later window(s)</b></span>}
       </div>
       <BreachBars incident={incident} />
@@ -102,7 +109,7 @@ function DetectionCard({ incident }) {
                 <span className="problem-name">{kpi.name} <small>({kpi.short})</small></span>
                 <span className="problem-value bad">{fmt(b.metric, b.value)} {kpi.unit}</span>
                 <span className="problem-rule">{ruleText(b.metric)}</span>
-                <span className="problem-worst">worst minute: {fmt(b.metric, incident.worst[b.metric])} {kpi.unit}</span>
+                <span className="problem-worst">worst phone: {fmt(b.metric, incident.worst[b.metric])} {kpi.unit}</span>
               </li>
             );
           })}
@@ -378,8 +385,8 @@ function BriefCard({ brief, incident }) {
 function incidentTitle(incident) {
   const d = incident.detection;
   const names = d.breaches.map((b) => KPI_BY_KEY[b.metric].name.toLowerCase());
-  if (names.length) return `${incident.tower_name}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} out of limits`;
-  return `${incident.tower_name}: ${d.predicted[0] ? KPI_BY_KEY[d.predicted[0].metric].name.toLowerCase() : "a KPI"} may go out of limits`;
+  if (names.length) return `${incident.tower_name}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} judged bad`;
+  return `${incident.tower_name}: ${d.predicted[0] ? KPI_BY_KEY[d.predicted[0].metric].name.toLowerCase() : "a KPI"} may go bad`;
 }
 
 function StageStrip({ stages }) {
@@ -423,6 +430,7 @@ function IncidentDetail({ incident, showApproval = true }) {
 }
 
 export {
+  DetectedBy,
   AnalysisCard, BriefCard, ComparisonCard, DetectionCard, IncidentDetail, incidentTitle,
   ReviewCard, SeverityPill, SolutionsCard, StatusPill,
 };

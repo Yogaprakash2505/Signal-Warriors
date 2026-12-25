@@ -6,8 +6,8 @@ from typing import Any
 
 import pandas as pd
 
-from agents.base import KPIValues
-from agents.monitor_agent import detect_poor_network
+from agents.kpi_catalog import JUDGED_KEYS, KPI_BY_KEY, KPI_KEYS
+from agents.kpi_model import judge
 from api.data_sources import DATA_DIR, TOWERS
 
 from config.settings import API_ERRORS, describe_status_error, generate_text, get_configured_model, provider_label
@@ -47,7 +47,8 @@ BROAD_FACT_IDS = {
     "agent-pipeline",
     "architecture",
     "telemetry",
-    "kpi-thresholds",
+    "kpi-detection",
+    "live-telemetry",
     "ai-and-routing",
     "project-chatbot",
     "safety-and-limitations",
@@ -60,7 +61,6 @@ GREETING = re.compile(
     r"^(?:hi|hello|hey|hii+|good (?:morning|afternoon|evening)|thanks|thank you|ok|okay)[\s!.?]*$",
     re.IGNORECASE,
 )
-TOWER_MENTION = re.compile(r"\btower[\s_-]*0?([1-4])\b", re.IGNORECASE)
 FALLBACK_SENTENCES = 5
 MIN_FALLBACK_SENTENCES = 3
 
@@ -83,78 +83,41 @@ def load_knowledge_base() -> list[dict[str, Any]]:
 
 def _dataset_facts(tower_id: str | None, selected_row: int | None) -> list[dict[str, Any]]:
     facts = []
-    for current_tower_id, tower in TOWERS.items():
-        frame = pd.read_csv(tower["file"])
-        incidents = detect_poor_network(str(tower["file"]))
+    for location_id, location in TOWERS.items():
+        frame = pd.read_csv(location["file"])
+        verdicts = [judge(row) for row in frame[KPI_KEYS].to_dict("records")]
         means = frame.mean(numeric_only=True)
-        total_rows = len(frame)
-        incident_count = len(incidents)
-        health_score = (
-            max(0, 100 * (1 - incident_count / total_rows))
-            if total_rows
-            else 100
-        )
-        source = tower["file"].relative_to(DATA_DIR.parent).as_posix()
-        timestamp_range = (
-            f"Synthetic schedule timestamps run from {frame['timestamp'].iloc[0]} "
-            f"to {frame['timestamp'].iloc[-1]}; they are not actual measurement times."
-            if "timestamp" in frame.columns and total_rows
-            else "The CSV has no timestamp column."
-        )
+        flagged = sum(bool(verdict["bad_kpis"]) for verdict in verdicts)
+        source = location["file"].relative_to(DATA_DIR.parent).as_posix()
+        averages = ", ".join(f"{KPI_BY_KEY[key].name} {means[key]:.1f} {KPI_BY_KEY[key].unit}".strip() for key in JUDGED_KEYS)
         facts.append({
-            "id": f"snapshot-{current_tower_id}",
-            "title": f"Current CSV summary for {tower['name']}",
-            "keywords": [
-                current_tower_id,
-                tower["name"],
-                tower["area"],
-                "dataset csv snapshot average incidents count records",
-            ],
-            "sources": [source, "agents/monitor_agent.py"],
+            "id": f"snapshot-{location_id}",
+            "title": f"Current CSV summary for {location['name']}",
+            "keywords": [location_id, location["name"], location["area"], "dataset csv snapshot average incidents count records"],
+            "sources": [source, "agents/kpi_model.py"],
             "content": (
-                f"{tower['name']} ({tower['area']}) currently has {total_rows} KPI rows, "
-                f"{incident_count} threshold-flagged rows, and a calculated health score of "
-                f"{health_score:.1f}% using the dashboard formula. "
-                f"CSV averages: latency {means['Latency']:.1f}, packet loss "
-                f"{means['PacketLoss']:.2f}, throughput {means['Throughput']:.1f}, "
-                f"and SINR {means['SINR']:.1f}. {timestamp_range} "
-                "The CSV does not provide subscriber counts, SLA impact, or geographic coordinates."
+                f"{location['name']} ({location['area']}) has {len(frame)} KPI windows, each the average of 15 "
+                f"measurements from the workbook. The anomaly model finds {flagged} of them unusual enough to be a "
+                f"problem. Averages: {averages}. The windows are played on a demo schedule; the original measurement "
+                "times are kept in the capture files. The data has no subscriber counts, SLA impact or coordinates."
             ),
         })
-
-        if current_tower_id == tower_id and selected_row is not None:
-            if selected_row >= total_rows:
-                raise ValueError(f"Selected record {selected_row + 1} does not exist in {tower['name']}.")
-            row = frame.iloc[selected_row]
-            row_issues = next(
-                (item["issues"] for item in incidents if item["row_index"] == selected_row),
-                [],
-            )
-            metrics = ", ".join(
-                f"{key}={row[key]:g}"
-                for key in KPIValues.model_fields
-            )
-            issues_text = ", ".join(row_issues) if row_issues else "No current thresholds were breached"
-            timestamp_text = (
-                f" Its synthetic schedule timestamp is {row['timestamp']}."
-                if "timestamp" in frame.columns
-                else ""
-            )
+        if location_id == tower_id and selected_row is not None:
+            if selected_row >= len(frame):
+                raise ValueError(f"Selected record {selected_row + 1} does not exist in {location['name']}.")
+            row, verdict = frame.iloc[selected_row], verdicts[selected_row]
+            metrics = ", ".join(f"{key}={row[key]:g}" for key in KPI_KEYS)
+            issues = ", ".join(KPI_BY_KEY[key].label for key in verdict["bad_kpis"]) or "nothing unusual enough to act on"
             facts.append({
-                "id": f"selected-record-{current_tower_id}-{selected_row}",
-                "title": f"Selected KPI record {selected_row + 1} from {tower['name']}",
-                "keywords": [
-                    current_tower_id,
-                    tower["name"],
-                    f"record {selected_row + 1}",
-                    f"row {selected_row + 1}",
-                    "selected incident KPI values issue",
-                ],
-                "sources": [source, "agents/monitor_agent.py"],
+                "id": f"selected-record-{location_id}-{selected_row}",
+                "title": f"Selected KPI record {selected_row + 1} from {location['name']}",
+                "keywords": [location_id, location["name"], f"record {selected_row + 1}", f"row {selected_row + 1}",
+                             "selected incident KPI values issue"],
+                "sources": [source, "agents/kpi_model.py"],
                 "content": (
-                    f"{tower['name']} CSV record {selected_row + 1} has {metrics}.{timestamp_text} "
-                    f"The monitor flags: {issues_text}. The record number is its one-based "
-                    "position in the CSV; the API row_index is zero-based."
+                    f"{location['name']} CSV record {selected_row + 1} has {metrics}. The anomaly model rates it worse "
+                    f"than {verdict['risk']}% of past windows and points at: {issues}. The record number is its "
+                    "one-based position in the CSV; the API row_index is zero-based."
                 ),
             })
     return facts
@@ -188,9 +151,9 @@ def retrieve_facts(
     limit: int = 6,
 ) -> list[dict[str, Any]]:
     normalized_question = " ".join(question.casefold().split())
-    mentioned = {f"tower-{number}" for number in TOWER_MENTION.findall(question)}
+    mentioned = {key for key, item in TOWERS.items() if re.search(rf"\b{item['name']}\b", question, re.IGNORECASE)}
     if mentioned:
-        # "Tower 2" should retrieve Tower 02's data, not every tower's.
+        # "Mumbai" should retrieve Mumbai's data, not every location's.
         facts = [
             fact for fact in facts
             if not fact["id"].startswith(("snapshot-", "selected-record-"))
@@ -204,7 +167,7 @@ def retrieve_facts(
             fact for fact in facts
             if fact["id"] in BROAD_FACT_IDS or fact["id"].startswith("snapshot-")
         ]
-        return selected[:13]
+        return selected[:20]
 
     query_terms = _terms(question)
     if not query_terms:
@@ -273,7 +236,7 @@ def answer_project_question(
     if GREETING.match(question.strip()):
         return {
             "answer": (
-                "Hi! Ask me about the use case, KPI thresholds, the tower data, forecasting, "
+                "Hi! Ask me about the use case, AI detection, the location data, forecasting, "
                 "routing, tower placement, spectrum allocation, the AI agents, or how to run the project."
             ),
             "sources": [],
@@ -308,7 +271,7 @@ def answer_project_question(
         return {
             "answer": (
                 "I couldn't find that detail in the project code or knowledge base, so I don't want "
-                "to guess. I can answer questions about the use case, dashboard, KPI thresholds, "
+                "to guess. I can answer questions about the use case, dashboard, AI detection, "
                 "CSV data, APIs, AI provider integration, routing heuristic, setup, and current limitations."
             ),
             "sources": [],
@@ -375,10 +338,10 @@ def _failure_reason(exc: Exception) -> str:
 ASSISTANT_INSTRUCTIONS = (
     "You are the HybridQuantumAI_5g6g_KPI_Prediction_routing project assistant. Use the supplied repository facts "
     "as your only evidence. Conversation history is context, not verified evidence. "
-    "Do not invent project features, KPI thresholds, data, integrations, or operational "
+    "Do not invent project features, KPI limits, data, integrations, or operational "
     "capabilities. If the facts do not contain the answer, say the project does not document "
     "it. Clearly distinguish implemented behavior from suggestions. This is a demo using "
-    "static CSVs and simulated replay, not live network telemetry. Routing is a weighted KPI "
-    "heuristic, not quantum reinforcement learning. Nothing applies changes to a live network. "
+    "CSV windows of supplied measurements and a simulated live feed, not real radio telemetry."
+    " Nothing applies changes to a live network. "
     "Be direct and clear, and cite supporting sources inline using their [S#] labels."
 )

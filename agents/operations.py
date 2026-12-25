@@ -1,8 +1,8 @@
 """OperationsCoordinator: runs the whole use case.
 
 Every 15 minutes (or faster in demo mode, or on demand) it takes the next
-capture file, ingests it, runs detection for each tower and opens an incident
-when a tower breaches or is predicted to breach a KPI threshold. Each new
+capture file and ingests it. The AI DetectionAgent judges all locations in one
+call, and an incident opens where it finds a problem or the forecast expects one. Each new
 incident runs the agent graph (analyzer -> AI + quantum solutions ->
 comparison -> reviewer), then waits for a human decision in the Human
 approval tab. An approved plan is assigned to the responsible engineer, who
@@ -11,7 +11,10 @@ decision and updated as the work progresses.
 
 Every agent plan and human action is signed with ML-DSA-65 into a
 hash-chained audit trail (agents/audit_trail.py). A plan can only be approved
-if it still matches the version the agents signed.
+if it still matches the version the agents signed. A high-severity plan needs
+signed votes from 2 of 3 people (agents/quorum.py), so one stolen code or key
+cannot approve it. After every capture file, 2 of 3 witness keys sign a
+checkpoint of the audit trail.
 
 State is kept in memory: restarting the API starts the demo again. "Start
 over" clears the incidents but never the audit trail.
@@ -41,11 +44,13 @@ from agents.routing_agent import RoutingAgent
 from agents.spectrum_agent import SpectrumAgent
 from agents.optimizer_agent import AISolution, OptimizerAgent, approval_policy, owner_for
 from agents.quantum_agent import QuantumAgent, QuantumSolution
+from agents.quorum import QUORUM_MEMBERS, QUORUM_THRESHOLD, Vote, cast_vote, check_certificate, team_policy
+from agents.pq_crypto import signer
 from agents.reviewer_agent import ReviewerAgent, ReviewerOutput
 from api.data_sources import DATA_DIR, TOWERS
 
 TEAM_FILE = DATA_DIR / "team.json"
-SCHEDULE_SECONDS = {"demo": 20, "real": 15 * 60}
+SCHEDULE_SECONDS = {"demo": 30, "real": 15 * 60}
 SUPERVISOR_ROLE = "noc_shift_manager"  # may act on any incident
 NO_INCIDENT = "-"  # audit records about the whole demo, not one incident
 SYSTEM_IDENTITY = "system"  # key used by the agents and the auto-approval policy
@@ -96,6 +101,16 @@ class Recurrence(BaseModel):
     flags: list[str]
 
 
+class Quorum(BaseModel):
+    """2-of-3 signed approval for high-severity incidents."""
+    members: list[str]
+    names: dict[str, str]
+    threshold: int
+    votes: list[Vote] = Field(default_factory=list)
+    policy_fingerprint: str = ""
+    certificate: dict | None = None
+
+
 class Incident(BaseModel):
     id: str
     tower_id: str
@@ -108,6 +123,7 @@ class Incident(BaseModel):
     reading: KPIReading
     worst: KPIValues
     trend: list[KPIReading] = Field(default_factory=list)
+    mix: dict[str, dict[str, int]] = Field(default_factory=dict)
     detection: DetectionOutput
     problem: Problem
     analysis: AnalyzerOutput | None = None
@@ -119,6 +135,7 @@ class Incident(BaseModel):
     approval_reason: str = ""
     approver_role: str
     approver_name: str
+    quorum: Quorum | None = None
     decision: Decision | None = None
     assignee_key: str | None = None
     brief: BriefOutput | None = None
@@ -174,6 +191,7 @@ class OperationsCoordinator:
         }
         self.brief_agent = BriefAgent(sink)
         self.audit = AuditTrail()
+        self._vote_comments: dict[str, list[str]] = {}
         self.reset_state()
 
     # ---- state -------------------------------------------------------
@@ -193,10 +211,11 @@ class OperationsCoordinator:
     async def reset(self, signer_role: str) -> None:
         """Start again from the first file. The audit trail is kept and records who did it."""
         await self.set_schedule("off")
-        for task in list(self._tasks):
-            task.cancel()
-        cleared, files = len(self.incidents), self.cursor
-        self.reset_state()
+        async with self._lock:  # let a file that is being read finish first
+            for task in list(self._tasks):
+                task.cancel()
+            cleared, files = len(self.incidents), self.cursor
+            self.reset_state()
         name, _ = self._person(signer_role)
         self.audit.append(NO_INCIDENT, "Started over", name, signer_role, signer_role,
                           {"note": f"Cleared {cleared} incident(s) after {files} file(s); incident numbers start again."})
@@ -259,15 +278,17 @@ class OperationsCoordinator:
             path = files[self.cursor]
             seq = self.cursor
             window: BatchWindow = await self.ingest_agent.run({"file": path.name, "seq": seq}, run_id=f"batch:{path.name}")
-            self.cursor += 1
+            batch = await self.detection_agent.run(
+                {"locations": [
+                    {"window": item, "history": self.history[item.tower_id][-(MAX_HISTORY - 1):]} for item in window.towers
+                ]},
+                run_id=f"batch:{path.name}",
+            )
+            self.cursor += 1  # only now: a file paused during the AI call is read again
             tower_states, new_ids = {}, []
-            for tower_window in window.towers:
+            for tower_window, detection in zip(window.towers, batch.locations):
                 tower_id = tower_window.tower_id
                 history = self.history[tower_id]
-                detection = await self.detection_agent.run(
-                    {"window": tower_window, "history": history[-(MAX_HISTORY - 1):]},
-                    run_id=f"batch:{path.name}",
-                )
                 trend = history[-6:]
                 history.append(tower_window.reading)
                 tower_states[tower_id] = detection.status
@@ -294,6 +315,7 @@ class OperationsCoordinator:
                 rows=window.rows, towers=tower_states, new_incidents=new_ids, transfer=window.transfer,
             )
             self.processed.append(processed)
+            self.audit.checkpoint(window=path.name)
             return processed
 
     def _open_incident(self, tower_id: str) -> Incident | None:
@@ -308,8 +330,15 @@ class OperationsCoordinator:
         incident_id = f"INC-{number:04d}"
         approver_role = "noc_shift_manager" if detection.severity == "high" else "duty_engineer"
         approver_name, _ = self._person(approver_role)
+        quorum = None
+        if detection.severity == "high":
+            names = {role: self._person(role)[0] for role in QUORUM_MEMBERS}
+            policy, _ = team_policy(self.team)
+            quorum = Quorum(members=list(QUORUM_MEMBERS), names=names, threshold=QUORUM_THRESHOLD,
+                            policy_fingerprint=policy.root_fingerprint)
+            approver_name = f"any {QUORUM_THRESHOLD} of " + ", ".join(name.split()[0] for name in names.values())
         stages = [Stage(key=key, agent=agent, label=label) for key, agent, label in STAGES]
-        stages[0].status = "done"
+        stages[0].status = "done" if detection.generation == "ai" else "ai_unavailable"
         stages[0].finished_at = _now()
         stages[0].summary = detection.summary
         now = _now()
@@ -325,10 +354,12 @@ class OperationsCoordinator:
             reading=tower_window.reading,
             worst=tower_window.worst,
             trend=trend,
+            mix=tower_window.mix,
             detection=detection,
             problem=build_problem(detection),
             approver_role=approver_role,
             approver_name=approver_name,
+            quorum=quorum,
             stages=stages,
             created_at=now,
             updated_at=now,
@@ -358,6 +389,7 @@ class OperationsCoordinator:
                 "worst": incident.worst,
                 "detection": incident.detection,
                 "trend": incident.trend,
+                "mix": incident.mix,
                 "problem": incident.problem,
                 "human_feedback": feedback,
                 "analysis": incident.analysis,
@@ -377,6 +409,7 @@ class OperationsCoordinator:
         incident.comparison = result["comparison"]
         incident.reviewer = result["reviewer"]
         self._sign_plans(incident)
+        self.audit.checkpoint(window=incident.window_file)  # witnesses cover the new signed plans
         self._route_for_approval(incident)
 
     # ---- signatures --------------------------------------------------
@@ -416,7 +449,11 @@ class OperationsCoordinator:
         if required:
             incident.status = "awaiting_approval"
             approval.status = "waiting"
-            approval.summary = f"Waiting for {incident.approver_name} ({self._person(incident.approver_role)[1]}). {reason}"
+            if incident.quorum:
+                approval.summary = (f"Needs signed votes from {incident.approver_name} "
+                                    f"(0 of {incident.quorum.threshold} so far). {reason}")
+            else:
+                approval.summary = f"Waiting for {incident.approver_name} ({self._person(incident.approver_role)[1]}). {reason}"
             self._log(incident, "ReviewerAgent", "Sent for human approval", reason)
             return
         approval.status = "skipped"
@@ -445,13 +482,16 @@ class OperationsCoordinator:
         incident = self.get(incident_id)
         if incident.status != "awaiting_approval":
             raise ValueError("This incident is not waiting for approval.")
-        self._authorize(incident, signer_role, {incident.approver_role}, "decide on")
+        allowed = set(incident.quorum.members) if incident.quorum else {incident.approver_role}
+        self._authorize(incident, signer_role, allowed, "decide on")
         identity = signer_role or incident.approver_role
         name, role_title = self._person(identity) if signer_role else (approver or incident.approver_name, self._person(incident.approver_role)[1])
         if decision == "request_changes":
             if not comment.strip():
                 raise ValueError("Write what should change in the comment.")
             self.audit.append(incident.id, "Requested changes", name, identity, identity, {"comment": comment.strip()})
+            if incident.quorum:
+                incident.quorum.votes, incident.quorum.certificate = [], None  # the plan will change: votes start again
             incident.rework_count += 1
             incident.status = "analyzing"
             for key in ("optimizer", "comparison", "reviewer", "approval"):
@@ -462,6 +502,18 @@ class OperationsCoordinator:
             return incident
         if decision not in ("approve", "reject"):
             raise ValueError("Unknown decision.")
+        if decision == "approve" and incident.quorum:
+            if not self._quorum_vote(incident, identity, name, solution or incident.comparison.recommended, comment):
+                return incident
+            names = [incident.quorum.names[role] for role in incident.quorum.certificate["signers"]]
+            self._apply_decision(incident, Decision(
+                decision="approved", solution=incident.quorum.votes[0].solution,
+                approver=" + ".join(names),
+                approver_role=f"{incident.quorum.threshold}-of-{len(incident.quorum.members)} approval group",
+                comment=" / ".join(v for v in (self._vote_comments.pop(incident.id, []) or []) if v),
+                decided_at=_now(),
+            ))
+            return incident
         if decision == "approve":
             chosen = solution or incident.comparison.recommended
             digest = self._check_plan_signature(incident, chosen)
@@ -478,6 +530,41 @@ class OperationsCoordinator:
             decided_at=_now(),
         ))
         return incident
+
+    def _quorum_vote(self, incident: Incident, identity: str, name: str, chosen: str, comment: str) -> bool:
+        """Add one signed vote. Returns True once enough different members signed the same plan."""
+        quorum = incident.quorum
+        if identity not in quorum.members:
+            raise PermissionError(f"Only members of the approval group may vote on {incident.id}.")
+        if any(vote.role == identity for vote in quorum.votes):
+            raise ValueError(f"{name} has already signed. Another member of the group must add the next vote.")
+        if quorum.votes and quorum.votes[0].solution != chosen:
+            first = quorum.votes[0]
+            raise ValueError(f"{first.name} approved the {'AI' if first.solution == 'ai' else 'quantum'} solution. "
+                             "Approve the same plan, or ask for changes or reject.")
+        digest = self._check_plan_signature(incident, chosen)
+        vote = cast_vote(signer(identity), identity, name, incident.id, chosen, digest)
+        quorum.votes.append(vote)
+        self._vote_comments.setdefault(incident.id, []).append(comment.strip())
+        policy, root_public = team_policy(self.team)
+        result = check_certificate(policy, root_public, incident.id, chosen, digest, quorum.votes)
+        self.audit.append(incident.id, "Approval vote", name, identity, identity,
+                          {"solution": chosen, "plan_digest": digest, "vote": f"{result['valid']} of {quorum.threshold}",
+                           "comment": comment.strip()})
+        approval = self._stage(incident, "approval")
+        if not result["ok"]:
+            waiting = [quorum.names[role].split()[0] for role in quorum.members if role not in result["signers"]]
+            approval.summary = (f"{result['valid']} of {quorum.threshold} signed votes ({name} signed). "
+                                f"Waiting for one more from {' or '.join(waiting)}.")
+            self._log(incident, name, f"Signed approval vote {result['valid']} of {quorum.threshold}", comment)
+            incident.updated_at = _now()
+            return False
+        quorum.certificate = {key: result[key] for key in ("ok", "valid", "needed", "signers", "certificate_bytes")}
+        self.audit.append(incident.id, "Approved by group", "Approval group", "quorum", SYSTEM_IDENTITY,
+                          {"solution": chosen, "plan_digest": digest, "signers": result["signers"],
+                           "rule": f"{quorum.threshold} of {len(quorum.members)}", "certificate_bytes": result["certificate_bytes"],
+                           "policy_root": policy.root_fingerprint})
+        return True
 
     def _apply_decision(self, incident: Incident, decision: Decision) -> None:
         approval, work = self._stage(incident, "approval"), self._stage(incident, "work")
@@ -575,6 +662,10 @@ class OperationsCoordinator:
             while True:
                 self.next_run_at = datetime.fromtimestamp(_now().timestamp() + seconds, timezone.utc)
                 await asyncio.sleep(seconds)
+                # A free AI plan can need over a minute for a file with many incidents:
+                # wait for them, so the queue cannot grow without end.
+                while any(i.status == "analyzing" for i in self.incidents.values()):
+                    await asyncio.sleep(1)
                 try:
                     await self.process_next_batch()
                 except LookupError:

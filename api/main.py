@@ -9,7 +9,9 @@ from agents.base import KPIValues
 from agents.pq_crypto import approver_store
 from config.settings import CONNECTION_ERRORS, STATUS_ERRORS, TIMEOUT_ERRORS, describe_status_error, provider_label
 from api.data_sources import TOWERS
-from agents.monitor_agent import detect_poor_network
+from agents.kpi_catalog import KPI_BY_KEY
+from agents.kpi_model import judge
+from api.live_routes import router as live_router
 from api.project_assistant import answer_project_question
 from api.operations_routes import coordinator, router as operations_router
 from api.network_routes import router as network_router
@@ -31,6 +33,7 @@ app.include_router(network_router)
 app.include_router(security_router)
 app.include_router(lab_router)
 app.include_router(qiskit_router)
+app.include_router(live_router)
 
 
 class ChatTurn(BaseModel):
@@ -106,25 +109,24 @@ def chat_about_project(request: ProjectChatRequest):
 def tower_snapshot(tower_id: str):
     tower = get_tower(tower_id)
     frame = pd.read_csv(tower["file"])
-    bad_rows = detect_poor_network(str(tower["file"]))
-    issue_by_row = {item["row_index"]: item["issues"] for item in bad_rows}
     records = []
 
     for row_index, row in frame.iterrows():
         data = {key: float(row[key]) for key in KPIValues.model_fields}
         if "timestamp" in row:
             data["timestamp"] = str(row["timestamp"])
-        issues = issue_by_row.get(row_index, [])
+        verdict = judge(data)  # the anomaly model: one AI call per row would be too many
         records.append({
             "row_index": int(row_index),
             "data": data,
-            "issues": issues,
-            "severity": "high" if len(issues) >= 4 else "medium" if issues else "healthy",
+            "issues": [KPI_BY_KEY[key].label for key in verdict["bad_kpis"]],
+            "risk": verdict["risk"],
+            "severity": verdict["severity"],
         })
 
     total = len(records)
     mean = frame.mean(numeric_only=True)
-    incident_count = len(bad_rows)
+    incident_count = sum(bool(record["issues"]) for record in records)
     return {
         "tower": {
             "id": tower_id,
@@ -136,10 +138,10 @@ def tower_snapshot(tower_id: str):
         "incident_count": incident_count,
         "health_score": round(max(0, 100 * (1 - incident_count / total)), 1) if total else 100,
         "averages": {
+            "signal": round(float(mean["Signal"]), 1),
+            "download": round(float(mean["Download"]), 1),
             "latency": round(float(mean["Latency"]), 1),
-            "packet_loss": round(float(mean["PacketLoss"]), 2),
-            "throughput": round(float(mean["Throughput"]), 1),
-            "sinr": round(float(mean["SINR"]), 1),
+            "dropped": round(float(mean["Dropped"]), 1),
         },
         "records": records,
     }

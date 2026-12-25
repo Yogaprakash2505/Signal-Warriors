@@ -2,9 +2,10 @@
 
 For each KPI it fits three small models (damped-trend Holt exponential
 smoothing, a mean-reverting AR(1), and persistence) and keeps whichever has
-the lowest one-step error on the recent history (numpy only, no model calls). For each configured threshold rule it estimates the probability that
-the rule will be breached over the forecast horizon, so operators see a
-predicted breach before the monitor flags it.
+the lowest one-step error on the recent history (numpy only, no model calls).
+For each judged KPI it estimates the probability of going past the limit the
+anomaly model learned from the data (agents/kpi_model.py), so operators see a
+problem coming before it happens.
 """
 
 import math
@@ -17,7 +18,8 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 from agents.base import BaseAgent, KPIReading, KPIValues
-from agents.monitor_agent import THRESHOLD_RULES
+from agents.kpi_catalog import JUDGED, KPI_BY_KEY
+from agents.kpi_model import limit, past_limit
 
 MIN_HISTORY = 12  # fewer readings give overconfident probabilities
 MAX_HISTORY = 96
@@ -29,15 +31,6 @@ ALPHAS = (0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8)
 BETAS = (0.0, 0.05, 0.15, 0.3)
 WARMUP = 2  # skip errors dominated by model initialisation
 VALIDATION = 48  # recent readings used to choose the model
-
-# Physical lower/upper bounds so forecasts stay plausible.
-KPI_BOUNDS = {
-    "PacketLoss": (0.0, 100.0),
-    "Throughput": (0.0, None),
-    "CQI": (0.0, 15.0),
-    "Congestion": (0.0, None),
-    "Latency": (0.0, None),
-}
 
 METHOD = "Per-KPI choice of damped Holt, mean-reverting AR(1) or persistence (deterministic, no AI)"
 
@@ -180,8 +173,7 @@ def forecast_series(values, horizon: int, phi: float = DAMPING) -> dict:
 
 
 def _clip(metric: str, values: np.ndarray) -> np.ndarray:
-    low, high = KPI_BOUNDS.get(metric, (None, None))
-    return np.clip(values, low, high)
+    return np.clip(values, KPI_BY_KEY[metric].low, KPI_BY_KEY[metric].high)  # stay physically plausible
 
 
 def _normal_cdf(value: float) -> float:
@@ -205,7 +197,7 @@ def _step_seconds(timestamps: list[datetime]) -> float:
 def _summary(result_warnings: list[BreachRisk], horizon: int, step_seconds: float) -> str:
     window = _duration_label(horizon * step_seconds)
     if not result_warnings:
-        return f"No elevated risk of a new KPI threshold breach in the next {horizon} readings (~{window})."
+        return f"No elevated risk of a KPI going past its learned limit in the next {horizon} readings (~{window})."
     first = min(result_warnings, key=lambda risk: risk.first_step)
     others = len(result_warnings) - 1
     extra = f" and {others} more" if others else ""
@@ -228,7 +220,7 @@ def forecast_kpis(
     timestamps: list[datetime],
     horizon: int = 6,
 ) -> ForecastResult:
-    """Forecast every KPI and score each threshold rule's breach risk."""
+    """Forecast every KPI and score the risk of going past each learned limit."""
     rows = rows[-MAX_HISTORY:]
     timestamps = timestamps[-MAX_HISTORY:]
     step_seconds = _step_seconds(timestamps)
@@ -268,10 +260,10 @@ def forecast_kpis(
         ))
 
     risks = []
-    for rule in THRESHOLD_RULES:
-        forecast = forecasts[rule.metric]
+    for kpi in JUDGED:
+        forecast, learned = forecasts[kpi.key], limit(kpi.key)
         probabilities = [
-            breach_probability(rule.operator, rule.threshold, float(mean), float(sigma))
+            breach_probability(kpi.worse, learned, float(mean), float(sigma))
             for mean, sigma in zip(forecast["values"], forecast["sigma"])
         ]
         first_index = next(
@@ -279,11 +271,11 @@ def forecast_kpis(
             None,
         )
         risks.append(BreachRisk(
-            label=rule.label,
-            metric=rule.metric,
-            operator=rule.operator,
-            threshold=rule.threshold,
-            currently_breached=rule.matches(rows[-1][rule.metric]),
+            label=kpi.label,
+            metric=kpi.key,
+            operator=kpi.worse,
+            threshold=learned,
+            currently_breached=past_limit(kpi.key, rows[-1][kpi.key]),
             max_probability=round(max(probabilities), 3),
             first_step=None if first_index is None else first_index + 1,
             eta=None if first_index is None else future_times[first_index],
@@ -320,7 +312,7 @@ class ForecastAgent(BaseAgent):
     name = "ForecastAgent"
     role = (
         "Forecasts each KPI with damped Holt exponential smoothing and warns before "
-        "a threshold rule is likely to be breached. Deterministic; no model calls."
+        "a KPI is likely to go past its learned limit. Deterministic; no model calls."
     )
     input_model = ForecastInput
     output_model = ForecastResult

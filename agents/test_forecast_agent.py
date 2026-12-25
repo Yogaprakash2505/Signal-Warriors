@@ -6,6 +6,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 
 from agents.base import KPIReading, KPIValues
+from agents.kpi_model import limit, model
 from agents.forecast_agent import (
     MIN_HISTORY,
     ForecastAgent,
@@ -16,16 +17,8 @@ from agents.forecast_agent import (
 from api.main import tower_forecast
 
 START = datetime(2026, 12, 3, tzinfo=timezone.utc)
-HEALTHY = {
-    "RSRP": -90.0,
-    "RSRQ": -10.0,
-    "SINR": 12.0,
-    "Latency": 50.0,
-    "PacketLoss": 1.0,
-    "Throughput": 60.0,
-    "CQI": 9.0,
-    "Congestion": 0.2,
-}
+HEALTHY = {key: entry["mean"] for key, entry in model()["window"].items()}
+LATENCY_LIMIT = limit("Latency")  # learned from the data, not hand-set
 NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""}
 
 
@@ -54,11 +47,11 @@ class ForecastModelTest(unittest.TestCase):
         self.assertEqual(result.status, "done")
         self.assertEqual(result.early_warnings, [])
         latency = next(kpi for kpi in result.kpis if kpi.metric == "Latency")
-        self.assertEqual(latency.values, [50.0] * 4)
+        self.assertEqual(latency.values, [round(HEALTHY["Latency"], 3)] * 4)
         self.assertIn("No elevated risk", result.forecast_summary)
 
     def test_rising_latency_trend_warns_before_the_threshold_is_crossed(self):
-        rising = [40 + 4 * index for index in range(14)]  # 40 .. 92 ms, rule is > 100
+        rising = [LATENCY_LIMIT - 0.8 - 0.4 * (13 - index) for index in range(14)]  # ends just below the limit
         rows, timestamps = series_rows(14, Latency=rising)
         result = forecast_kpis(rows, timestamps, horizon=6)
         warning = next(risk for risk in result.early_warnings if risk.label == "High Latency")
@@ -66,23 +59,23 @@ class ForecastModelTest(unittest.TestCase):
         # A straight line would cross at step 3; the damped trend is
         # deliberately conservative, so it may warn one reading later.
         self.assertLessEqual(warning.first_step, 4)
-        self.assertGreater(warning.forecast_value, 92)
+        self.assertGreater(warning.forecast_value, rising[-1])
         self.assertEqual(warning.eta, timestamps[-1] + timedelta(minutes=15 * warning.first_step))
         self.assertIn("High Latency", result.forecast_summary)
 
     def test_current_breaches_are_not_reported_as_early_warnings(self):
-        rows, timestamps = series_rows(14, Latency=[150.0] * 14)
+        rows, timestamps = series_rows(14, Latency=[LATENCY_LIMIT + 5] * 14)
         result = forecast_kpis(rows, timestamps)
         risk = next(item for item in result.risks if item.label == "High Latency")
         self.assertTrue(risk.currently_breached)
         self.assertNotIn("High Latency", [item.label for item in result.early_warnings])
 
     def test_forecasts_respect_physical_bounds(self):
-        falling = [10 - index for index in range(12)]  # packet loss heading below 0%
-        rows, timestamps = series_rows(12, PacketLoss=falling)
+        falling = [10 - index for index in range(12)]  # dropped connections heading below 0%
+        rows, timestamps = series_rows(12, Dropped=falling)
         result = forecast_kpis(rows, timestamps, horizon=8)
-        packet_loss = next(kpi for kpi in result.kpis if kpi.metric == "PacketLoss")
-        self.assertGreaterEqual(min(packet_loss.values + packet_loss.lower), 0.0)
+        dropped = next(kpi for kpi in result.kpis if kpi.metric == "Dropped")
+        self.assertGreaterEqual(min(dropped.values + dropped.lower), 0.0)
 
     def test_independent_noise_is_forecast_near_its_mean(self):
         generator = random.Random(3)
@@ -121,7 +114,7 @@ class ForecastAgentTest(unittest.IsolatedAsyncioTestCase):
             KPIReading(
                 seq=index,
                 timestamp=timestamps[index],
-                tower_id="tower-1",
+                tower_id="chennai",
                 source="simulated",
                 scenario="normal",
                 kpis=KPIValues(**row),
@@ -140,12 +133,12 @@ class ForecastAgentTest(unittest.IsolatedAsyncioTestCase):
 
 class ForecastApiTest(unittest.TestCase):
     def test_csv_forecast_starts_after_the_last_row(self):
-        for tower_id in ("tower-1", "tower-2", "tower-3", "tower-4"):
+        for tower_id in ("chennai", "tokyo"):
             with self.subTest(tower=tower_id):
                 result = tower_forecast(tower_id, horizon=8)
                 self.assertEqual(result["status"], "done")
                 self.assertEqual(result["source"], "static_csv")
-                self.assertEqual(len(result["kpis"]), 8)
+                self.assertEqual(len(result["kpis"]), 15)
                 self.assertEqual(len(result["timestamps"]), 8)
                 self.assertEqual(result["step_seconds"], 15 * 60)
                 self.assertNotIn("file", result["tower"])

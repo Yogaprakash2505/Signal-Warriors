@@ -9,7 +9,8 @@ import pandas as pd
 
 from agents.action_plan import ACTIONS, CONFLICTS, KPI_LABELS
 from agents.batch_source import read_batch
-from agents.monitor_agent import assess_kpis
+from agents.kpi_catalog import CONTEXT_COLUMNS, KPI_BY_KEY, KPI_KEYS
+from agents.kpi_model import judge
 from agents.operations import OperationsCoordinator
 from api.approver_auth import require_approver
 
@@ -48,6 +49,7 @@ def _summary(incident) -> dict:
         "detection_status": incident.detection.status,
         "flags": incident.detection.flags,
         "summary": incident.detection.summary,
+        "detected_by": incident.detection.generation,
         "recommended": recommended,
         "winner": incident.comparison.winner if incident.comparison else None,
         "approver_name": incident.approver_name,
@@ -182,12 +184,12 @@ def get_batch(file_name: str):
     window = read_batch(path, 0)
     rows = []
     for _, row in frame.iterrows():
-        values = {key: float(row[key]) for key in ACTION_KPIS}
         rows.append({
             "timestamp": str(row["timestamp"]),
             "tower_id": row["tower_id"],
-            **values,
-            "flags": assess_kpis(values)["flags"],
+            "measured_at": str(row["measured_at"]),
+            **{key: float(row[key]) for key in KPI_KEYS},
+            **{key: str(row[key]) for key in CONTEXT_COLUMNS},
         })
     return {
         "file": path.name,
@@ -195,10 +197,9 @@ def get_batch(file_name: str):
         "rows": rows,
         "averages": [
             {"tower_id": t.tower_id, "tower_name": t.tower_name, "samples": t.samples,
-             **t.reading.kpis.model_dump(), "flags": assess_kpis(t.reading.kpis.model_dump())["flags"]}
+             **t.reading.kpis.model_dump(),
+             "flags": [KPI_BY_KEY[key].label for key in judge(t.reading.kpis.model_dump())["bad_kpis"]]}
             for t in window.towers
         ],
     }
 
-
-ACTION_KPIS = ["RSRP", "RSRQ", "SINR", "Latency", "PacketLoss", "Throughput", "CQI", "Congestion"]

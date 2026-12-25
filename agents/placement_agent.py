@@ -1,8 +1,11 @@
 """Tower and base-station placement for maximum coverage, including disaster mode.
 
-Demand is modelled on a 1 km grid from the population centres in
-data/network_topology.json. Candidate sites sit on a coarser grid. A site
-covers every grid cell within its radius.
+All 8 cities are planned together, side by side as square tiles, so the planner
+also decides which city needs a new site most. Demand is modelled on a 1 km
+grid from the assumed districts in data/network_topology.json, weighted by the
+DataUsed KPI. The reach of each monitored site follows its Signal KPI.
+Candidate sites sit on a coarser grid. A site covers every grid cell within its
+radius, inside its own city only.
 
 * Planning mode: find the fewest new macro sites (on top of the working
   towers) that reach the coverage target.
@@ -22,7 +25,7 @@ from pydantic import BaseModel, Field
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 from agents.base import BaseAgent
-from agents.network_model import get_scenario, scenario_topology, tower_layout
+from agents.network_model import city_tiles, get_scenario, scenario_state, scenario_topology
 from agents.quantum_engine import CostFunction, solve
 from agents.quantum_planning import CompareRow, QuantumPlan, best_indexes
 
@@ -56,6 +59,17 @@ class Hotspot(BaseModel):
     uncovered_share: float
 
 
+class CityCoverage(BaseModel):
+    id: str
+    name: str
+    x: float
+    y: float
+    size: float
+    signal_dbm: float | None = None
+    coverage_before: float
+    coverage_after: float
+
+
 class PlacementResult(BaseModel):
     method: str = METHOD
     scenario: str = "current"
@@ -72,6 +86,7 @@ class PlacementResult(BaseModel):
     new_sites: list[Site]
     grid: list[GridCell]
     uncovered_hotspots: list[Hotspot]
+    cities: list[CityCoverage]
     area_km: list[float]
     summary: str
     population_centres: list[dict] = Field(default_factory=list)
@@ -81,14 +96,15 @@ class PlacementResult(BaseModel):
 
 def demand_grid(topology: dict) -> tuple[np.ndarray, np.ndarray]:
     width, height = topology["area_km"]
-    step = topology["planning"]["grid_step_km"]
+    step, tile = topology["planning"]["grid_step_km"], topology["planning"]["tile_km"]
     xs = np.arange(step / 2, width, step)
     ys = np.arange(step / 2, height, step)
     points = np.array([(x, y) for y in ys for x in xs])
     demand = np.zeros(len(points))
     for centre in topology["population_centres"]:
         distance2 = (points[:, 0] - centre["x"]) ** 2 + (points[:, 1] - centre["y"]) ** 2
-        demand += centre["weight"] * np.exp(-distance2 / (2 * centre["spread_km"] ** 2))
+        inside = _same_tile(points, (centre["x"], centre["y"]), tile)
+        demand += inside * centre["weight"] * np.exp(-distance2 / (2 * centre["spread_km"] ** 2))
     demand[demand < MIN_DEMAND] = 0.0
     return points, demand / demand.sum()
 
@@ -103,8 +119,13 @@ def candidate_sites(topology: dict) -> np.ndarray:
     ])
 
 
-def _covers(points: np.ndarray, site: tuple[float, float], radius: float) -> np.ndarray:
-    return np.hypot(points[:, 0] - site[0], points[:, 1] - site[1]) <= radius + 1e-9
+def _same_tile(points: np.ndarray, site: tuple[float, float], tile_km: float) -> np.ndarray:
+    return (points // tile_km == np.array(site) // tile_km).all(axis=1)
+
+
+def _covers(points: np.ndarray, site: tuple[float, float], radius: float, tile_km: float) -> np.ndarray:
+    near = np.hypot(points[:, 0] - site[0], points[:, 1] - site[1]) <= radius + 1e-9
+    return near & _same_tile(points, site, tile_km)
 
 
 def _solve_max_cover(demand, base_covered, cover_matrix, count) -> tuple[list[int], str]:
@@ -155,7 +176,7 @@ def _solve_max_cover(demand, base_covered, cover_matrix, count) -> tuple[list[in
     return chosen, "greedy"
 
 
-DEFAULT_PLANNING_TARGET = 0.95
+DEFAULT_PLANNING_TARGET = 0.8
 
 
 def plan_placement(
@@ -167,15 +188,16 @@ def plan_placement(
     quantum: bool = False,
 ) -> PlacementResult:
     scenario = get_scenario(scenario_id)
-    topology = scenario_topology(scenario)
-    layout = tower_layout()
-    failed = sorted(set(failed_towers or []) | set(topology["failed_towers"]))
+    base = scenario_topology(scenario)
+    topology = city_tiles(base, scenario_state(scenario))
+    layout = topology["sites"]
+    failed = sorted(set(failed_towers or []) | set(base["failed_towers"]))
     unknown = [tower_id for tower_id in failed if tower_id not in layout]
     if unknown:
-        raise ValueError(f"Unknown tower(s): {', '.join(unknown)}.")
+        raise ValueError(f"Unknown location(s): {', '.join(unknown)}.")
     mode = "disaster" if failed else "planning"
     planning = topology["planning"]
-    macro_radius = planning["macro_radius_km"]
+    macro_radius, tile = planning["macro_radius_km"], planning["tile_km"]
     radius = radius_km or (planning["emergency_radius_km"] if mode == "disaster" else macro_radius)
 
     points, demand = demand_grid(topology)
@@ -183,19 +205,19 @@ def plan_placement(
     working_covered = np.zeros(len(points), dtype=bool)
     sites = []
     for tower_id, tower in layout.items():
-        cover = _covers(points, (tower["x"], tower["y"]), macro_radius)
+        cover = _covers(points, (tower["x"], tower["y"]), tower["radius_km"], tile)
         all_covered |= cover
         is_failed = tower_id in failed
         added = float(demand[cover & ~working_covered].sum()) if not is_failed else 0.0
         if not is_failed:
             working_covered |= cover
         sites.append(Site(
-            id=tower_id, name=tower["name"], x=tower["x"], y=tower["y"], radius_km=macro_radius,
+            id=tower_id, name=tower["name"], x=tower["x"], y=tower["y"], radius_km=tower["radius_km"],
             kind="failed" if is_failed else "existing", covered_share=round(added, 4),
         ))
 
     candidates = candidate_sites(topology)
-    cover_matrix = np.array([_covers(points, tuple(site), radius) for site in candidates])
+    cover_matrix = np.array([_covers(points, tuple(site), radius, tile) for site in candidates])
 
     coverage_before = float(demand[working_covered].sum())
     baseline = float(demand[all_covered].sum())
@@ -215,16 +237,16 @@ def plan_placement(
     final_covered = working_covered.copy()
     new_sites = []
     kind = "emergency" if mode == "disaster" else "new_macro"
-    prefix = "COW" if mode == "disaster" else "Site"
     # Order new sites by the demand each adds, largest first.
     remaining = list(chosen)
     while remaining:
         gains = [float(demand[cover_matrix[j] & ~final_covered].sum()) for j in remaining]
         best = remaining.pop(int(np.argmax(gains)))
         x, y = candidates[best]
+        city = _city_at(topology["tiles"], x, y)
         new_sites.append(Site(
             id=f"{kind}-{len(new_sites) + 1}",
-            name=f"{prefix} {len(new_sites) + 1} ({x:.1f}, {y:.1f} km)",
+            name=f"{city['name']} · {_spot(city, x, y)}",
             x=float(x), y=float(y), radius_km=radius, kind=kind,
             covered_share=round(max(gains), 4),
         ))
@@ -240,6 +262,14 @@ def plan_placement(
         for (x, y), value, before, after in zip(points, demand, working_covered, final_covered)
         if value > 0
     ]
+    cities = []
+    for city in topology["tiles"]:
+        inside = _same_tile(points, (city["x"], city["y"]), tile)
+        total = demand[inside].sum()
+        cities.append(CityCoverage(
+            **city, coverage_before=round(float(demand[inside & working_covered].sum() / total), 4),
+            coverage_after=round(float(demand[inside & final_covered].sum() / total), 4),
+        ))
     target_met = coverage_after >= target_coverage - 1e-9
     summary = _summary(mode, failed, layout, baseline, coverage_before, coverage_after,
                        new_sites, target_coverage, target_met)
@@ -249,7 +279,7 @@ def plan_placement(
             quantum_note = "No new site is needed, so there is nothing for the quantum solver to choose."
         else:
             quantum_plan = _quantum_placement(
-                demand, working_covered, cover_matrix, candidates, chosen, coverage_before,
+                demand, working_covered, cover_matrix, candidates, topology["tiles"], chosen, coverage_before,
                 coverage_after, target_coverage, max_new_sites, mode, seed=len(failed) * 7 + len(scenario["id"]),
             )
     return PlacementResult(
@@ -270,15 +300,28 @@ def plan_placement(
         new_sites=new_sites,
         grid=grid,
         uncovered_hotspots=hotspots,
+        cities=cities,
         area_km=topology["area_km"],
         summary=summary,
     )
+
+
+def _city_at(tiles: list[dict], x: float, y: float) -> dict:
+    return next(t for t in tiles if 0 <= x - t["x"] < t["size"] and 0 <= y - t["y"] < t["size"])
+
+
+def _spot(city: dict, x: float, y: float) -> str:
+    """Position relative to the city's monitored site, for example '4.5 km south, 1.5 km east'."""
+    dx, dy = x - city["x"] - city["size"] / 2, y - city["y"] - city["size"] / 2
+    parts = [(abs(dy), "north" if dy > 0 else "south"), (abs(dx), "east" if dx > 0 else "west")]
+    return ", ".join(f"{value:.1f} km {word}" for value, word in sorted(parts, reverse=True) if value > 0)
 
 
 def _uncovered_hotspots(topology, points, demand, covered) -> list[Hotspot]:
     hotspots = []
     for centre in topology["population_centres"]:
         near = np.hypot(points[:, 0] - centre["x"], points[:, 1] - centre["y"]) <= 2 * centre["spread_km"]
+        near &= _same_tile(points, (centre["x"], centre["y"]), topology["planning"]["tile_km"])
         uncovered = float(demand[near & ~covered].sum())
         if uncovered >= 0.005:
             hotspots.append(Hotspot(
@@ -296,7 +339,7 @@ def _summary(mode, failed, layout, baseline, before, after, new_sites, target, m
             f"{sites} restore it to {after:.0%}"
         )
     else:
-        text = f"Working towers cover {before:.0%} of demand. {sites} raise it to {after:.0%}"
+        text = f"The 8 monitored sites cover {before:.0%} of the assumed demand. {sites} raise it to {after:.0%}"
     if not new_sites and met:
         return f"{text.split('.')[0]}. The {target:.0%} target is already met."
     return f"{text} ({'meets' if met else 'below'} the {target:.0%} target)."
@@ -307,7 +350,7 @@ QUANTUM_CANDIDATES = 14
 EXACT_COUNT_PENALTY = 1.0  # coverage is a share (0..1), so one site too many or too few never pays
 
 
-def _quantum_placement(demand, working_covered, cover_matrix, candidates, classical_chosen,
+def _quantum_placement(demand, working_covered, cover_matrix, candidates, tiles, classical_chosen,
                        coverage_before, classical_after, target, max_sites, mode, seed=0) -> QuantumPlan:
     open_cells = (~working_covered) & (demand > 0)
     gains = (cover_matrix[:, open_cells].astype(float) @ demand[open_cells])
@@ -331,7 +374,8 @@ def _quantum_placement(demand, working_covered, cover_matrix, candidates, classi
     reach = cover_matrix[pool][:, open_cells].astype(np.int8)  # pool x open cells
     coverage = coverage_before + ((bits @ reach) > 0).astype(float) @ demand[open_cells]
     count = bits.sum(axis=1)
-    labels = [f"site({candidates[j][0]:.1f},{candidates[j][1]:.1f})" for j in pool]
+    spots = [(city := _city_at(tiles, *candidates[j]))["name"] + ", " + _spot(city, *candidates[j]) for j in pool]
+    labels = [f"site {spot}" for spot in spots]
     # Same procedure as the classical planner: for k = 1, 2, ... find the k sites with the most
     # coverage; stop at the first k that meets the target. Cost = -coverage + penalty * (count - k)^2.
     report, chosen, runs = None, [], 0
@@ -356,7 +400,7 @@ def _quantum_placement(demand, working_covered, cover_matrix, candidates, classi
     c_sites = len(classical_chosen)
     word = "emergency cell" if mode == "disaster" else "new site"
     columns = [
-        "Classical MILP (all 64 candidates)",
+        f"Classical MILP (all {len(candidates)} candidates)",
         f"Quantum BF-DCQO ({n} screened candidates)",
         f"Best possible from the same {n} candidates",
     ]
@@ -371,14 +415,14 @@ def _quantum_placement(demand, working_covered, cover_matrix, candidates, classi
                                                 "yes" if b_coverage >= target - 1e-9 else "no"]),
     ]
     article = "an" if word[0] in "aeiou" else "a"
-    decisions = [f"Open {article} {word} at ({candidates[pool[q]][0]:.1f}, {candidates[pool[q]][1]:.1f}) km" for q in chosen]
+    decisions = [f"Open {article} {word} in {spots[q]} of the monitored site" for q in chosen]
     same_count = q_sites == c_sites
     quantum_best = q_sites == b_sites and abs(q_coverage - b_coverage) < 1e-9
     verdict = (
         f"The quantum answer uses {q_sites} {word}{'s' if q_sites != 1 else ''} and covers {q_coverage:.1%}"
         + (" — the best possible from its candidates (all " f"{2 ** n:,} subsets were checked)."
            if quantum_best else f"; the best from its candidates is {b_sites} covering {b_coverage:.1%}.")
-        + (f" The classical MILP, which can use all 64 candidate spots, also needs {c_sites}." if same_count
+        + (f" The classical MILP, which can use all {len(candidates)} candidate spots, also needs {c_sites}." if same_count
            else f" The classical MILP needs {c_sites}.")
     )
     return QuantumPlan(
@@ -402,9 +446,9 @@ def _quantum_placement(demand, working_covered, cover_matrix, candidates, classi
 class PlacementInput(BaseModel):
     target_coverage: float | None = Field(
         default=None, ge=0.5, le=1.0,
-        description="Defaults to 95% when planning and to the pre-failure coverage in disaster mode.",
+        description="Defaults to 80% when planning and to the pre-failure coverage in disaster mode.",
     )
-    max_new_sites: int = Field(default=6, ge=0, le=12)
+    max_new_sites: int = Field(default=6, ge=0, le=16)
     failed_towers: list[str] = Field(default_factory=list)
     radius_km: float | None = Field(default=None, ge=1.0, le=10.0)
 
@@ -413,7 +457,7 @@ class PlacementAgent(BaseAgent):
     name = "PlacementAgent"
     role = (
         "Chooses the fewest new or emergency sites that reach a coverage target, solving a "
-        "maximal covering location problem; disaster mode re-plans around failed towers. Deterministic."
+        "maximal covering location problem; disaster mode re-plans around failed sites. Deterministic."
     )
     input_model = PlacementInput
     output_model = PlacementResult

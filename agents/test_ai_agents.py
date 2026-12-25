@@ -17,12 +17,13 @@ NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": ""
 
 
 def sample_window() -> TowerWindow:
-    values = KPIValues(RSRP=-91, RSRQ=-18, SINR=3, Latency=125, PacketLoss=8, Throughput=15, CQI=4, Congestion=2)
+    values = KPIValues(Signal=-98, Download=380, Upload=60, Latency=14.5, Jitter=3.5, Ping=75, Congestion=2.6, Dropped=85,
+                       Handovers=3, Video=2, VoNR=50, Temperature=33, Battery=55, DataUsed=250, Duration=30)
     reading = KPIReading(
-        seq=0, timestamp=datetime(2026, 12, 3, tzinfo=timezone.utc), tower_id="tower-1",
+        seq=0, timestamp=datetime(2026, 12, 3, tzinfo=timezone.utc), tower_id="chennai",
         source="replay", scenario="15_min_capture_file", row_index=0, kpis=values,
     )
-    return TowerWindow(tower_id="tower-1", tower_name="Tower 01", samples=15, reading=reading,
+    return TowerWindow(tower_id="chennai", tower_name="Chennai", samples=15, reading=reading,
                        minimum=values, maximum=values, worst=values)
 
 
@@ -122,24 +123,24 @@ class AnalyzerTest(unittest.IsolatedAsyncioTestCase):
     async def test_uses_ai_answer_when_evidence_matches(self):
         answer = json.dumps({
             "likely_cause": "Likely interference from a neighbour cell.",
-            "evidence": [{"kpi": "SINR", "value": 3, "reason": "Below 5 dB."}],
+            "evidence": [{"kpi": "Signal", "value": -98, "reason": "Much weaker than normal."}],
             "confidence": "medium",
         })
         with patch.dict("os.environ", AI_ENV), patch("agents.base.generate_text", return_value=answer):
             result = await AnalyzerAgent().run(analyzer_payload(), run_id="t")
         self.assertEqual(result.generation, "ai")
-        self.assertEqual(result.evidence[0].kpi, "SINR")
+        self.assertEqual(result.evidence[0].kpi, "Signal")
 
     async def test_invented_values_fall_back_to_rule_based(self):
         answer = json.dumps({
             "likely_cause": "x",
-            "evidence": [{"kpi": "SINR", "value": 99, "reason": "made up"}],
+            "evidence": [{"kpi": "Signal", "value": 99, "reason": "made up"}],
             "confidence": "high",
         })
         with patch.dict("os.environ", AI_ENV), patch("agents.base.generate_text", return_value=answer):
             result = await AnalyzerAgent().run(analyzer_payload(), run_id="t")
         self.assertEqual(result.generation, "rule_based")
-        self.assertIn("interference", result.likely_cause)
+        self.assertTrue(result.likely_cause.startswith("Likely "))
 
     async def test_without_a_key_uses_rule_based_analysis(self):
         with patch.dict("os.environ", NO_AI):

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, MapPin, Network, Radio, RefreshCw, Share2 } from "lucide-react";
 import { HelpTip } from "../help/Help.jsx";
+import { isBad } from "../kpi.js";
 import { QuantumPanel, ScenarioPicker } from "./QuantumPanel.jsx";
 
 const TABS = [
@@ -87,40 +88,40 @@ function Status({ loading, error, onRetry }) {
 
 /* ---------------------------------------------------------------- routing */
 
+// Schematic picture: positions are chosen to be readable, not to scale.
 function RoutingMap({ result, showBaseline }) {
   const nodes = Object.fromEntries(result.nodes.map((node) => [node.id, node]));
-  const map = mapScale([24, 24]);
+  const width = 500; const height = 420;
+  const x = (value) => 20 + (value / 100) * (width - 40);
+  const y = (value) => (value / 100) * height;
   return (
-    <svg className="planning-map" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Backhaul links coloured by utilisation">
-      <rect width={map.width} height={map.height} className="planning-map-bg" />
+    <svg className="planning-map" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Links between the 8 locations and the core, coloured by utilisation">
+      <rect width={width} height={height} className="planning-map-bg" />
       {result.links.map((link) => {
-        const a = nodes[link.source];
-        const b = nodes[link.target];
+        const a = nodes[link.source]; const b = nodes[link.target];
         const utilisation = showBaseline ? link.baseline_utilisation : link.utilisation;
-        const midX = (map.x(a.x) + map.x(b.x)) / 2;
-        const midY = (map.y(a.y) + map.y(b.y)) / 2;
         return (
-          <g key={`${link.source}-${link.target}`}>
-            <line
-              x1={map.x(a.x)} y1={map.y(a.y)} x2={map.x(b.x)} y2={map.y(b.y)}
-              stroke={utilisationColor(utilisation)}
-              strokeWidth={1.5 + link.capacity_mbps / 60}
-              strokeDasharray={link.type === "microwave" ? "6 4" : undefined}
-              strokeLinecap="round"
-              opacity={utilisation > 0.001 ? 0.95 : 0.45}
-            />
-            <text x={midX} y={midY - 4} className="planning-map-label" textAnchor="middle">{pct(utilisation)}</text>
-          </g>
+          <line key={`${link.source}-${link.target}`} x1={x(a.x)} y1={y(a.y)} x2={x(b.x)} y2={y(b.y)}
+            stroke={utilisationColor(utilisation)} strokeWidth={1.5 + link.capacity_mbps / 500}
+            strokeDasharray={link.type === "subsea" ? "7 4" : undefined} opacity={utilisation > 0.001 ? 0.95 : 0.45}>
+            <title>{`${a.name} – ${b.name}: ${link.distance_km.toLocaleString()} km, ${link.base_latency_ms} ms, ${link.capacity_mbps} Mbps`}</title>
+          </line>
+        );
+      })}
+      {result.links.map((link) => {
+        const a = nodes[link.source]; const b = nodes[link.target];
+        return (
+          <text key={`${link.source}-${link.target}`} x={(x(a.x) + x(b.x)) / 2} y={(y(a.y) + y(b.y)) / 2 + 3} className="planning-map-label" textAnchor="middle">
+            {pct(showBaseline ? link.baseline_utilisation : link.utilisation)}
+          </text>
         );
       })}
       {result.nodes.map((node) => (
-        <g key={node.id} transform={`translate(${map.x(node.x)}, ${map.y(node.y)})`}>
+        <g key={node.id} transform={`translate(${x(node.x)}, ${y(node.y)})`}>
           {node.kind === "core"
-            ? <rect x="-9" y="-9" width="18" height="18" rx="4" className="planning-node-core" />
-            : <circle r="9" className={`planning-node-tower ${node.congestion_index > 1 ? "node-congested" : ""}`} />}
-          <text y={node.kind === "core" ? -13 : 21} className="planning-map-node-label" textAnchor="middle">
-            {node.kind === "core" ? "Core" : node.name}
-          </text>
+            ? <rect x="-10" y="-10" width="20" height="20" rx="4" className="planning-node-core" />
+            : <circle r="9" className={`planning-node-tower ${isBad("Congestion", node.congestion_index) ? "node-congested" : ""}`} />}
+          <text y={node.y > 60 || node.kind === "core" ? 24 : -14} className="planning-map-node-label" textAnchor="middle">{node.name}</text>
         </g>
       ))}
     </svg>
@@ -138,7 +139,7 @@ function RoutingTab({ scenario }) {
         <label>
           Traffic level
           <select value={scale} onChange={(event) => setScale(Number(event.target.value))}>
-            <option value={1}>Current (last 2 h of CSV)</option>
+            <option value={1}>Current (last 2 h of KPI data)</option>
             <option value={1.3}>Busy hour ×1.3</option>
             <option value={1.6}>Peak ×1.6</option>
             <option value={2}>Event surge ×2</option>
@@ -157,7 +158,7 @@ function RoutingTab({ scenario }) {
           <div className="planning-stats">
             <Stat label="Busiest link" before={pct(data.baseline_max_utilisation)} after={pct(data.max_utilisation)} better={data.max_utilisation < data.baseline_max_utilisation} />
             <Stat label="Congested links (>90%)" before={data.baseline_congested_links} after={data.congested_links} better={data.congested_links < data.baseline_congested_links} />
-            <Stat label="Avg. backhaul delay" before={`${num(data.baseline_avg_backhaul_ms, 1)} ms`} after={`${num(data.avg_backhaul_ms, 1)} ms`} better={data.avg_backhaul_ms < data.baseline_avg_backhaul_ms} />
+            <Stat label="Avg. delay to core" before={`${num(data.baseline_avg_backhaul_ms, 1)} ms`} after={`${num(data.avg_backhaul_ms, 1)} ms`} better={data.avg_backhaul_ms < data.baseline_avg_backhaul_ms} />
           </div>
           <div className="planning-grid">
             <div>
@@ -166,22 +167,22 @@ function RoutingTab({ scenario }) {
                 <span><i style={{ background: "#2f9e7f" }} /> &lt;70%</span>
                 <span><i style={{ background: "#e0963f" }} /> 70–90%</span>
                 <span><i style={{ background: "#d9543f" }} /> &gt;90%</span>
-                <span>Solid = fiber · dashed = microwave · line width = capacity</span>
+                <span>Solid = land fiber · dashed = sea cable · thicker = more capacity · picture not to scale</span>
               </div>
             </div>
             <div className="planning-side">
               <h4>Traffic routes to the core</h4>
               <table className="planning-table">
-                <thead><tr><th>Tower</th><th>Load</th><th>Paths</th><th>Backhaul delay</th></tr></thead>
+                <thead><tr><th>Location</th><th>Traffic</th><th>Paths</th><th>Delay to core</th></tr></thead>
                 <tbody>
                   {data.routes.map((route) => (
                     <tr key={route.tower_id}>
-                      <td><strong>{route.name}</strong>{route.congestion_index > 1 && <small className="planning-flag">radio congestion {num(route.congestion_index, 2)}</small>}</td>
+                      <td><strong>{route.name}</strong><small className={isBad("Congestion", route.congestion_index) ? "planning-flag" : ""}>congestion {num(route.congestion_index, 1)} of 3</small></td>
                       <td>{num(route.load_mbps)} Mbps</td>
                       <td>
                         {route.paths.map((item) => (
                           <div key={item.path.join(">")} className="planning-path">
-                            {pct(item.share)} · {item.path.slice(1, -1).map((node) => node.replace("tower-", "T")).join(" → ") || "direct"}
+                            {pct(item.share)} · {item.path.slice(1, -1).map((id) => data.nodes.find((node) => node.id === id).name).join(" → ") || "direct"}
                           </div>
                         ))}
                       </td>
@@ -212,10 +213,10 @@ function RoutingTab({ scenario }) {
 /* -------------------------------------------------------------- placement */
 
 function PlacementMap({ result }) {
-  const map = mapScale(result.area_km);
+  const map = mapScale(result.area_km, 720);
   const maxDemand = Math.max(...result.grid.map((cell) => cell.demand));
   return (
-    <svg className="planning-map" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Demand heat map with tower coverage">
+    <svg className="planning-map" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Demand heat map of the 8 cities with site coverage">
       <rect width={map.width} height={map.height} className="planning-map-bg" />
       {result.grid.map((cell) => (
         <rect
@@ -225,9 +226,23 @@ function PlacementMap({ result }) {
           opacity={0.12 + 0.75 * (cell.demand / maxDemand)}
         />
       ))}
+      {result.cities.map((city) => (
+        <g key={city.id}>
+          <rect x={map.x(city.x)} y={map.y(city.y + city.size)} width={map.r(city.size)} height={map.r(city.size)} className="planning-tile" />
+          <text x={map.x(city.x) + 6} y={map.y(city.y + city.size) + 14} className="planning-map-node-label">{city.name} {pct(city.coverage_after)}</text>
+        </g>
+      ))}
+      <defs>
+        {result.cities.map((city) => (
+          <clipPath key={city.id} id={`tile-${city.id}`}>
+            <rect x={map.x(city.x)} y={map.y(city.y + city.size)} width={map.r(city.size)} height={map.r(city.size)} />
+          </clipPath>
+        ))}
+      </defs>
       {result.sites.map((site) => (
         <circle
           key={`cover-${site.id}`}
+          clipPath={`url(#tile-${result.cities.find((c) => site.x >= c.x && site.x < c.x + c.size && site.y >= c.y && site.y < c.y + c.size).id})`}
           cx={map.x(site.x)} cy={map.y(site.y)} r={map.r(site.radius_km)}
           className={`planning-cover cover-${site.kind}`}
         />
@@ -239,16 +254,16 @@ function PlacementMap({ result }) {
           ) : (
             <circle r={site.kind === "existing" ? 6 : 5} className={`planning-site site-${site.kind}`} />
           )}
-          <text y={-9} className="planning-map-node-label" textAnchor="middle">
-            {site.kind === "existing" || site.kind === "failed" ? site.name : site.id.replace("new_macro-", "S").replace("emergency-", "COW ")}
-          </text>
+          {(site.kind === "new_macro" || site.kind === "emergency") && (
+            <text y={-9} className="planning-map-node-label" textAnchor="middle">{site.id.replace("new_macro-", "S").replace("emergency-", "COW ")}</text>
+          )}
         </g>
       ))}
     </svg>
   );
 }
 
-function PlacementTab({ scenario, scenarioFailed }) {
+function PlacementTab({ scenario, scenarioFailed, locations }) {
   const [failed, setFailed] = useState([]);
   const [target, setTarget] = useState("auto");
   const [maxSites, setMaxSites] = useState(6);
@@ -257,7 +272,6 @@ function PlacementTab({ scenario, scenarioFailed }) {
   if (target !== "auto") params.set("target_coverage", target);
   const path = `/api/network/placement?${params.toString()}`;
   const { data, loading, error, reload } = useNetworkData(path);
-  const towers = ["tower-1", "tower-2", "tower-3", "tower-4"];
 
   function toggle(towerId) {
     setFailed((current) => (
@@ -269,20 +283,20 @@ function PlacementTab({ scenario, scenarioFailed }) {
     <div className="planning-tab">
       <div className="planning-controls">
         <fieldset className="planning-failures">
-          <legend>Disaster mode · failed towers</legend>
-          {towers.map((towerId) => (
+          <legend>Disaster mode · failed sites</legend>
+          {locations.map(({ id: towerId, name }) => (
             <label key={towerId}>
               <input type="checkbox" checked={failed.includes(towerId) || scenarioFailed.includes(towerId)}
                 disabled={scenarioFailed.includes(towerId)} onChange={() => toggle(towerId)} />
-              {towerId.replace("tower-", "Tower 0")}
+              {name}
             </label>
           ))}
         </fieldset>
         <label>
           Coverage target
           <select value={target} onChange={(event) => setTarget(event.target.value)}>
-            <option value="auto">{failed.length || scenarioFailed.length ? "Restore pre-failure level" : "95% (default)"}</option>
-            <option value="0.8">80%</option>
+            <option value="auto">{failed.length || scenarioFailed.length ? "Restore pre-failure level" : "80% (default)"}</option>
+            <option value="0.85">85%</option>
             <option value="0.9">90%</option>
             <option value="0.95">95%</option>
             <option value="0.99">99%</option>
@@ -291,7 +305,7 @@ function PlacementTab({ scenario, scenarioFailed }) {
         <label>
           Max new sites
           <select value={maxSites} onChange={(event) => setMaxSites(Number(event.target.value))}>
-            {[2, 4, 6, 8, 10].map((value) => <option key={value} value={value}>{value}</option>)}
+            {[2, 4, 6, 8, 10, 12, 16].map((value) => <option key={value} value={value}>{value}</option>)}
           </select>
         </label>
       </div>
@@ -300,29 +314,39 @@ function PlacementTab({ scenario, scenarioFailed }) {
         <>
           <div className={`planning-summary ${data.target_met ? "" : "planning-summary-warning"}`}>{data.summary}</div>
           <div className="planning-stats">
-            <Stat label="All towers working" before="" after={pct(data.baseline_coverage)} />
+            <Stat label="All 8 sites working" before="" after={pct(data.baseline_coverage)} />
             <Stat label={data.mode === "disaster" ? "After failure → recovered" : "Today → planned"} before={pct(data.coverage_before)} after={pct(data.coverage_after)} better={data.coverage_after > data.coverage_before} />
             <Stat label={data.mode === "disaster" ? "Emergency cells (COW)" : "New macro sites"} before="" after={`${data.new_sites.length} · ${num(data.radius_km, 1)} km radius`} />
           </div>
-          <div className="planning-grid">
+          <div className="planning-grid planning-grid-wide">
             <div>
               <PlacementMap result={data} />
               <div className="planning-legend">
                 <span><i style={{ background: "#2f9e7f" }} /> Covered demand</span>
                 <span><i style={{ background: "#d9543f" }} /> Uncovered demand</span>
-                <span>Darker = more people · {data.solver.replace("_", " ")}</span>
+                <span>Darker = more people · circle = reach of the site, from its measured signal · each square is one city, {data.cities[0].size} km wide</span>
               </div>
             </div>
             <div className="planning-side">
+              <h4>Coverage by location</h4>
+              <table className="planning-table">
+                <thead><tr><th>Location</th><th>Signal now</th><th>Coverage</th></tr></thead>
+                <tbody>
+                  {data.cities.map((city) => (
+                    <tr key={city.id}><td><strong>{city.name}</strong></td><td>{city.signal_dbm == null ? "site down" : `${num(city.signal_dbm, 1)} dBm`}</td>
+                      <td>{pct(city.coverage_before)} → <b>{pct(city.coverage_after)}</b></td></tr>
+                  ))}
+                </tbody>
+              </table>
               <h4>{data.mode === "disaster" ? "Emergency cell deployment" : "Recommended new sites"}</h4>
               <table className="planning-table">
-                <thead><tr><th>Site</th><th>Location</th><th>Demand added</th></tr></thead>
+                <thead><tr><th>Site</th><th>Where (from the monitored site)</th><th>Demand added</th></tr></thead>
                 <tbody>
                   {data.new_sites.length === 0 && <tr><td colSpan="3">No new sites needed.</td></tr>}
                   {data.new_sites.map((site) => (
                     <tr key={site.id}>
                       <td><strong>{site.id.replace("new_macro-", "Site ").replace("emergency-", "COW ")}</strong></td>
-                      <td>{num(site.x, 1)}, {num(site.y, 1)} km</td>
+                      <td>{site.name}</td>
                       <td>+{pct(site.covered_share, 1)}</td>
                     </tr>
                   ))}
@@ -330,8 +354,8 @@ function PlacementTab({ scenario, scenarioFailed }) {
               </table>
               <h4>Still uncovered</h4>
               <ul className="planning-advice">
-                {data.uncovered_hotspots.length === 0 && <li>Every population centre is covered.</li>}
-                {data.uncovered_hotspots.map((spot) => (
+                {data.uncovered_hotspots.length === 0 && <li>Every district is covered.</li>}
+                {data.uncovered_hotspots.slice(0, 5).map((spot) => (
                   <li key={spot.name}><strong>{spot.name}</strong> · {pct(spot.uncovered_share, 1)} of total demand</li>
                 ))}
               </ul>
@@ -357,7 +381,7 @@ function sectorPath(cx, cy, radius, azimuth, spread = 50) {
 }
 
 function SpectrumMap({ result }) {
-  const view = { x0: 2, y0: 8, width: 20, height: 14 };
+  const view = { x0: 0, y0: 0, width: result.area_km[0], height: result.area_km[1] };
   const scale = 400 / view.width;
   const x = (value) => (value - view.x0) * scale;
   const y = (value) => (view.y0 + view.height - value) * scale;
@@ -378,12 +402,18 @@ function SpectrumMap({ result }) {
           <title>{`${cell.id}: ${cell.channel}, SINR ${cell.sinr_db} dB`}</title>
         </circle>
       ))}
+      {result.jammer && (
+        <g transform={`translate(${x(result.jammer.x)}, ${y(result.jammer.y)})`}>
+          <path d="M-6 -6 L6 6 M6 -6 L-6 6" className="planning-failed-mark" />
+          <text x="10" y="4" className="planning-map-node-label">Faulty equipment</text>
+        </g>
+      )}
       {[...new Set(result.cells.filter((cell) => cell.kind === "macro").map((cell) => cell.tower_id))].map((towerId) => {
         const cell = result.cells.find((item) => item.tower_id === towerId);
         return (
           <g key={towerId} transform={`translate(${x(cell.x)}, ${y(cell.y)})`}>
             <circle r="4" className="planning-node-tower" />
-            <text y={-8} className="planning-map-node-label" textAnchor="middle">{towerId.replace("tower-", "Tower 0")}</text>
+            <text y={-8} className="planning-map-node-label" textAnchor="middle">{cell.site_name}</text>
           </g>
         );
       })}
@@ -391,10 +421,13 @@ function SpectrumMap({ result }) {
   );
 }
 
-function SpectrumTab({ scenario }) {
+function SpectrumTab({ scenario, focus, locations }) {
+  const [picked, setPicked] = useState(null);
+  useEffect(() => setPicked(null), [scenario]);
+  const location = picked || focus;
   const [subbands, setSubbands] = useState("auto");
   const [bandwidth, setBandwidth] = useState(100);
-  const params = new URLSearchParams({ total_bandwidth_mhz: String(bandwidth), scenario });
+  const params = new URLSearchParams({ total_bandwidth_mhz: String(bandwidth), scenario, location });
   if (subbands !== "auto") params.set("subbands", subbands);
   const path = `/api/network/spectrum?${params.toString()}`;
   const { data, loading, error, reload } = useNetworkData(path);
@@ -408,6 +441,12 @@ function SpectrumTab({ scenario }) {
   return (
     <div className="planning-tab">
       <div className="planning-controls">
+        <label>
+          Location
+          <select value={location} onChange={(event) => setPicked(event.target.value)}>
+            {locations.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
         <label>
           Spectrum
           <select value={bandwidth} onChange={(event) => setBandwidth(Number(event.target.value))}>
@@ -428,6 +467,9 @@ function SpectrumTab({ scenario }) {
       {data && (
         <>
           <div className="planning-summary">{data.summary}</div>
+          <p className="small muted">{data.site_working
+            ? <>Uses {data.location_name}&apos;s own values: download <b>{num(data.kpis.Download)} Mbps</b>, signal <b>{num(data.kpis.Signal, 1)} dBm</b>, congestion <b>{num(data.kpis.Congestion, 1)} of 3</b>. The two neighbour sites and the small cells are assumed.</>
+            : <>The {data.location_name} site is down in this scenario, so the plan covers only the assumed neighbour sites and small cells.</>}</p>
           <div className="planning-stats">
             <Stat label="Worst cell capacity" before={`${num(reuse1.min_cell_capacity_mbps)} Mbps`} after={`${num(optimised.min_cell_capacity_mbps)} Mbps`} better={optimised.min_cell_capacity_mbps > reuse1.min_cell_capacity_mbps} />
             <Stat label="Mean SINR" before={`${num(reuse1.mean_sinr_db, 1)} dB`} after={`${num(optimised.mean_sinr_db, 1)} dB`} better={optimised.mean_sinr_db > reuse1.mean_sinr_db} />
@@ -506,12 +548,14 @@ function SpectrumTab({ scenario }) {
 function NetworkPlanning() {
   const [tab, setTab] = useState("routing");
   const [scenario, setScenario] = useState("current");
-  const [scenarioFailed, setScenarioFailed] = useState([]);
+  const [items, setItems] = useState([]);
+  const [locations, setLocations] = useState([]);
   useEffect(() => {
-    fetch("/api/network/scenarios").then((r) => r.json())
-      .then((items) => setScenarioFailed(items.find((item) => item.id === scenario)?.failed_towers || []))
-      .catch(() => setScenarioFailed([]));
-  }, [scenario]);
+    getJson("/api/network/scenarios").then(setItems).catch(() => setItems([]));
+    getJson("/api/towers").then(setLocations).catch(() => setLocations([]));
+  }, []);
+  const current = items.find((item) => item.id === scenario);
+  const scenarioFailed = current?.failed_towers || [];
   return (
     <section className="panel planning-section" id="planning">
       <div className="panel-heading">
@@ -534,15 +578,14 @@ function NetworkPlanning() {
         ))}
       </div>
       {tab === "routing" && <RoutingTab scenario={scenario} />}
-      {tab === "placement" && <PlacementTab scenario={scenario} scenarioFailed={scenarioFailed} />}
-      {tab === "spectrum" && <SpectrumTab scenario={scenario} />}
+      {tab === "placement" && <PlacementTab scenario={scenario} scenarioFailed={scenarioFailed} locations={locations} />}
+      {tab === "spectrum" && <SpectrumTab scenario={scenario} focus={current?.focus || "chennai"} locations={locations} />}
       <div className="planning-footnote">
-        <Network size={15} aria-hidden="true" /> <span>Uses a synthetic layout (data/network_topology.json) with the chosen scenario's KPIs
-        (the towers' own CSVs, or a scenario file in data/scenarios), because the CSVs contain no coordinates,
-        links or population data. The quantum answers run on a simulated quantum computer. All results are advisory;
-        nothing is applied to the network. The AI and quantum solutions on the Operations dashboard use
-        these tools through the "Reroute backhaul traffic", "Move to a cleaner sub-band" and "Activate
-        standby small cell" actions.</span>
+        <Network size={15} aria-hidden="true" /> <span><b>From your KPI files:</b> each location's download speed (used as its traffic), congestion, signal and data used, averaged over the last 2 hours,
+        or a scenario file in data/scenarios. <b>Real:</b> the distances between the cities. <b>Assumed</b> (data/network_topology.json), because the KPI
+        files do not have them: the core in Singapore, the links and their capacity, the city districts, neighbour sites and small cells. The quantum answers run on a simulated quantum computer. All results are advisory;
+        nothing is applied to the network. They relate to the "Reroute backhaul traffic", "Move to a cleaner sub-band" and "Activate
+        standby small cell" actions on the Operations page, but the two pages plan separately.</span>
       </div>
     </section>
   );

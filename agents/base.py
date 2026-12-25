@@ -17,14 +17,22 @@ AgentStatus = Literal["idle", "running", "done", "error", "ai_unavailable"]
 class KPIValues(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    RSRP: float
-    RSRQ: float
-    SINR: float
+    # Same keys and order as agents/kpi_catalog.py
+    Signal: float
+    Download: float
+    Upload: float
     Latency: float
-    PacketLoss: float
-    Throughput: float
-    CQI: float
+    Jitter: float
+    Ping: float
     Congestion: float
+    Dropped: float
+    Handovers: float
+    Video: float
+    VoNR: float
+    Temperature: float
+    Battery: float
+    DataUsed: float
+    Duration: float
 
 
 class KPIReading(BaseModel):
@@ -100,7 +108,7 @@ class BaseAgent:
         return (
             f"{tower_label}, reading #{reading.seq} ({source}); "
             f"network latency {reading.kpis.Latency:g} ms, "
-            f"packet loss {reading.kpis.PacketLoss:g}%."
+            f"dropped connections {reading.kpis.Dropped:g}%."
         )
 
     def _input_summary(self, payload: BaseModel) -> str:
@@ -152,7 +160,7 @@ class BaseAgent:
             return (
                 f"Created reading #{reading.seq} for {tower_label} using a {source}; "
                 f"network latency {reading.kpis.Latency:g} ms, "
-                f"packet loss {reading.kpis.PacketLoss:g}%."
+                f"dropped connections {reading.kpis.Dropped:g}%."
             )
 
         new_incident = getattr(output, "new_incident", None)

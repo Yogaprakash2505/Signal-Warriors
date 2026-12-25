@@ -3,7 +3,7 @@ import { HelpTip } from "./help/Help.jsx";
 
 // Honest labels used across pages, so demo data and simulations are always named the same way.
 const LABELS = {
-  demo: { icon: Database, className: "label-demo", text: "Demo CSV data · 4 towers" },
+  demo: { icon: Database, className: "label-demo", text: "Demo CSV data · 8 locations" },
   window: { icon: Info, className: "label-demo", text: "1 file = 15-minute window" },
   quantum: { icon: Atom, className: "label-quantum", text: "Quantum is simulated on a normal computer" },
   advisory: { icon: Lightbulb, className: "label-advisory", text: "Advisory only · no real equipment changed" },

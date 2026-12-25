@@ -4,7 +4,7 @@ import {
   Trophy, UserCheck, Wrench, X,
 } from "lucide-react";
 import { num } from "../api.js";
-import { fmt, KPI_BY_KEY } from "../kpi.js";
+import { fmt, KPI_BY_KEY, learnedFor } from "../kpi.js";
 
 // The 8 candidate fixes, in qubit order (qubit 0 = first bit of the bitstring).
 const FIXES = [
@@ -12,14 +12,10 @@ const FIXES = [
   ["reroute", "Reroute backhaul"], ["qos", "QoS shaping"], ["carrier", "Extra carrier"], ["smallcell", "Small cell"],
 ];
 
-// Display ranges for the bullet bars (only for drawing; the limit comes from kpi.js).
-const RANGE = {
-  RSRP: [-130, -60], RSRQ: [-25, -3], SINR: [-10, 30], Latency: [0, 250], PacketLoss: [0, 20],
-  Throughput: [0, 300], CQI: [0, 15], Congestion: [0, 5],
-};
 const clamp = (v) => Math.max(0, Math.min(100, v));
 const pos = (key, value) => {
-  const [lo, hi] = RANGE[key] || [0, 100];
+  // from the best to the worst single measurement the model has seen
+  const [lo, hi] = learnedFor(key)?.sample_range || [0, 100];
   return clamp(((value - lo) / (hi - lo)) * 100);
 };
 const pct1 = (v) => `${(v * 100).toFixed(1)}%`;
@@ -29,8 +25,8 @@ function BreachBars({ incident }) {
   const breaches = incident.detection.breaches;
   if (!breaches.length) return null;
   return (
-    <figure className="viz breach-viz" aria-label="Each broken KPI compared with its limit">
-      <figcaption><Gauge size={14} aria-hidden="true" /> How far each value is past its limit</figcaption>
+    <figure className="viz breach-viz" aria-label="Each bad KPI compared with what is normal">
+      <figcaption><Gauge size={14} aria-hidden="true" /> How far each value is from normal</figcaption>
       {breaches.map((b) => {
         const kpi = KPI_BY_KEY[b.metric];
         const limitAt = pos(b.metric, b.threshold);
@@ -41,11 +37,11 @@ function BreachBars({ incident }) {
           <div className="bb-row" key={b.label}>
             <div className="bb-name"><b>{kpi.name}</b><small>{kpi.short}</small></div>
             <div className="bb-track" role="img"
-              aria-label={`${kpi.name}: ${fmt(b.metric, b.value)} ${kpi.unit}, limit ${b.threshold}`}>
+              aria-label={`${kpi.name}: ${fmt(b.metric, b.value)} ${kpi.unit}, normally ${fmt(b.metric, b.normal)}`}>
               <span className="bb-zone bb-bad" style={below ? { left: 0, width: `${limitAt}%` } : { left: `${limitAt}%`, right: 0 }} />
               <span className="bb-zone bb-ok" style={below ? { left: `${limitAt}%`, right: 0 } : { left: 0, width: `${limitAt}%` }} />
-              <span className="bb-limit" style={{ left: `${limitAt}%` }}><em>limit {b.threshold}</em></span>
-              {Number.isFinite(worst) && <span className="bb-worst" style={{ left: `${pos(b.metric, worst)}%` }} title={`Worst minute ${fmt(b.metric, worst)}`} />}
+              <span className="bb-limit" style={{ left: `${limitAt}%` }}><em>limit {fmt(b.metric, b.threshold)}</em></span>
+              {Number.isFinite(worst) && <span className="bb-worst" style={{ left: `${pos(b.metric, worst)}%` }} title={`Worst phone ${fmt(b.metric, worst)}`} />}
               <span className="bb-value" style={{ left: `${valueAt}%` }} />
             </div>
             <div className="bb-num bad">{fmt(b.metric, b.value)} <small>{kpi.unit}</small></div>
@@ -53,10 +49,10 @@ function BreachBars({ incident }) {
         );
       })}
       <div className="viz-legend">
-        <span><i className="lg-dot lg-value" /> 15-minute average</span>
-        <span><i className="lg-dot lg-worst" /> worst minute</span>
-        <span><i className="lg-bar lg-bad" /> bad zone</span>
-        <span><i className="lg-bar lg-ok" /> healthy zone</span>
+        <span><i className="lg-dot lg-value" /> average of 15 phones</span>
+        <span><i className="lg-dot lg-worst" /> worst phone</span>
+        <span><i className="lg-bar lg-bad" /> unusual (worst 10%)</span>
+        <span><i className="lg-bar lg-ok" /> normal zone</span>
       </div>
     </figure>
   );
@@ -297,7 +293,7 @@ function ReportJourney({ incident }) {
   const { detection: d, analysis, ai, quantum, comparison, reviewer, decision, brief } = incident;
   const passed = reviewer?.checks?.filter((c) => c.passed).length;
   const steps = [
-    { icon: Radio, label: "Detected", done: true, value: `${d.breaches.length} KPI${d.breaches.length === 1 ? "" : "s"} broken`, sub: `urgency ${d.risk_score}/100`, tone: "bad" },
+    { icon: Radio, label: "Detected", done: true, value: `${d.breaches.length} KPI${d.breaches.length === 1 ? "" : "s"} bad`, sub: `unusualness ${d.risk_score}/100`, tone: "bad" },
     { icon: Brain, label: "Cause found", done: !!analysis, value: analysis ? `${analysis.confidence} confidence` : "waiting", sub: analysis ? (analysis.generation === "ai" ? "by AI" : "by rules") : "" },
     { icon: Bot, label: "AI plan", done: !!ai, value: ai ? `score ${ai.evaluation.score}` : "waiting", sub: ai ? `${ai.evaluation.pct_of_best}% of best` : "" },
     { icon: Atom, label: "Quantum plan", done: !!quantum, value: quantum ? `score ${quantum.evaluation.score}` : "waiting", sub: quantum ? `${quantum.evaluation.pct_of_best}% of best` : "" },

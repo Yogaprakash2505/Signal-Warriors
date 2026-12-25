@@ -75,8 +75,8 @@ def build_sections(payload: BriefInput) -> list[BriefSection]:
     sections = [
         BriefSection(
             heading="1. What happened",
-            body=f"{d.summary} Window starting {ist(payload.window_start)}. Severity: {d.severity}; risk score {d.risk_score}/100.",
-            bullets=[f"{b.label}: {b.value:g} (threshold {b.operator} {b.threshold:g})" for b in d.breaches]
+            body=f"{d.summary} Window starting {ist(payload.window_start)}. Severity: {d.severity}. {d.reason}",
+            bullets=[f"{b.label}: {b.value:g} (normally about {b.normal:g})" for b in d.breaches]
             + [f"Forecast: {p.label} {p.probability:.0%} likely within {p.minutes_ahead} min" for p in d.predicted],
         ),
         BriefSection(

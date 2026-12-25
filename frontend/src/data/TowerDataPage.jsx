@@ -3,14 +3,9 @@ import { AlertTriangle, CloudLightning, Check, ChevronLeft, ChevronRight, FileSp
 import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, windowTime } from "../api.js";
-import { fmt, isBad, KPIS } from "../kpi.js";
+import { fmt, isBad, KPIS, limitOf } from "../kpi.js";
 
-const TOWER_FILES = {
-  "tower-1": "data/telecom_kpi.csv",
-  "tower-2": "data/telecom_kpi - Tower2.csv",
-  "tower-3": "data/telecom_kpi - Tower3.csv",
-  "tower-4": "data/telecom_kpi - Tower4.csv",
-};
+const CONTEXT = [["network_type", "Network"], ["carrier", "Carrier"], ["band", "Band"], ["device", "Phone"]];
 const PAGE = 25;
 
 function useJson(path) {
@@ -25,18 +20,21 @@ function useJson(path) {
   return state;
 }
 
-function KpiHeader() {
-  return KPIS.map((k) => (
-    <th key={k.key} title={k.meaning}>{k.name}<small>{k.short}{k.unit ? ` · ${k.unit}` : ""}{k.rule ? ` · bad ${k.rule[0]} ${k.rule[1]}` : ""}</small></th>
-  ));
-}
-
-function KpiCells({ values }) {
+function KpiHeader({ level = "window" }) {
   return KPIS.map((k) => {
-    const bad = isBad(k.key, values[k.key]);
-    return <td key={k.key} className={bad ? "bad cell-bad" : ""} title={bad ? `${k.name} is outside its limit` : undefined}>{fmt(k.key, values[k.key])}</td>;
+    const limit = limitOf(k.key, level);
+    return <th key={k.key} title={k.meaning}>{k.name}<small>{k.unit}{k.worse && limit != null ? `${k.unit ? " · " : ""}unusual ${k.worse} ${fmt(k.key, limit)}` : ""}</small></th>;
   });
 }
+
+function KpiCells({ values, level = "window" }) {
+  return KPIS.map((k) => {
+    const bad = isBad(k.key, values[k.key], level);
+    return <td key={k.key} className={bad ? "bad cell-bad" : ""} title={bad ? `${k.name} is past its learned limit` : undefined}>{fmt(k.key, values[k.key])}</td>;
+  });
+}
+
+
 
 function Kind({ children, badge }) {
   return <h4 className="data-kind">{children} <span className="badge">{badge}</span></h4>;
@@ -53,7 +51,8 @@ function Pager({ page, pages, setPage }) {
 }
 
 function TowerCsv() {
-  const [tower, setTower] = useState("tower-1");
+  const { data: places } = useJson("/api/towers");
+  const [tower, setTower] = useState("chennai");
   const [onlyBad, setOnlyBad] = useState(false);
   const [page, setPage] = useState(0);
   const { data, error } = useJson(`/api/towers/${tower}/snapshot`);
@@ -62,32 +61,32 @@ function TowerCsv() {
   const pages = Math.ceil(rows.length / PAGE);
   return (
     <section className="panel">
-      <SectionTitle eyebrow="Source data" title="Tower CSV files" />
-      <div className="tower-pick" role="group" aria-label="Choose a tower">
-        {Object.keys(TOWER_FILES).map((id) => (
+      <SectionTitle eyebrow="Source data" title="Location CSV files" />
+      <div className="tower-pick" role="group" aria-label="Choose a location">
+        {(places || []).map(({ id, name }) => (
           <button key={id} type="button" aria-pressed={tower === id} className={tower === id ? "chosen" : ""} onClick={() => setTower(id)}>
-            <RadioTower size={14} /> Tower 0{id.slice(-1)}
+            <RadioTower size={14} /> {name}
           </button>
         ))}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!data && !error && <p className="note" role="status">Loading tower file…</p>}
+      {!data && !error && <p className="note" role="status">Loading location file…</p>}
       {data && (
         <>
           <div className="facts">
-            <span>File <code>{TOWER_FILES[tower]}</code></span>
-            <span>Area <b>{data.tower.area}</b></span>
-            <span>Rows <b>{data.rows_total}</b> (each row = 15 minutes)</span>
+            <span>File <code>data/locations/{tower}.csv</code></span>
+            <span>Country <b>{data.tower.area}</b></span>
+            <span>Rows <b>{data.rows_total}</b> (each row = the average of 15 workbook measurements)</span>
             <span>Rows with a problem <b>{data.incident_count}</b></span>
             <span>Average delay <b>{data.averages.latency} ms</b></span>
-            <span>Average speed <b>{data.averages.throughput} Mbps</b></span>
+            <span>Average speed <b>{data.averages.download} Mbps</b></span>
           </div>
           <label className="check"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} /> Show only rows with a problem ({data.incident_count})</label>
-          <p className="small muted"><AlertTriangle size={13} /> Values marked ▲ in red are outside their limit. Each column title shows the limit.</p>
+          <p className="small muted"><AlertTriangle size={13} /> Values marked ▲ in red are past the limit the anomaly model learned from the data (only about 1 in 10 are this bad). A row counts as a problem when all its KPIs together are worse than 80% of past rows. The AI itself judges the 15-minute files on the Operations page.</p>
           <Kind badge="Source rows">Rows from the CSV ({rows.length})</Kind>
-          <TableScroll label={`Tower 0${tower.slice(-1)} KPI rows`}>
+          <TableScroll label={`${data.tower.name} KPI rows`}>
             <table className="table data-table">
-              <thead><tr><th>Row</th><th>Time (IST)</th><KpiHeader /><th>Problems</th></tr></thead>
+              <thead><tr><th>Row</th><th>Demo time (IST)</th><KpiHeader /><th>Problems</th></tr></thead>
               <tbody>
                 {rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => (
                   <tr key={r.row_index}>
@@ -118,8 +117,8 @@ function CaptureFiles() {
   return (
     <section className="panel">
       <SectionTitle eyebrow="What the agents read" title="15-minute capture files" />
-      <p className="small muted">These are the files the Operations dashboard processes, one every 15 minutes (or every 20 seconds in Fast demo).
-        Each holds one sample per minute for every tower. The agents use the <b>average</b> of each tower's 15 samples.</p>
+      <p className="small muted">These are the files the Operations dashboard processes, one every 15 minutes (or every 30 seconds in Fast demo).
+        Each holds 15 workbook measurements from every location, in time order. The 15-minute clock is a demo schedule: the <b>Measured</b> column shows when each one was recorded. The agents use the <b>average</b> of the 15.</p>
       <div className="file-browser">
         <ul className="file-list" aria-label="Capture files">
           {(files || []).map((f) => (
@@ -136,10 +135,10 @@ function CaptureFiles() {
           {batch && (
             <>
               <h3>{batch.file} <small className="muted">window starting {windowTime(batch.window_start)}</small></h3>
-              <Kind badge="Averaged">Average per tower · what the agents use</Kind>
-              <TableScroll label="Average per tower">
+              <Kind badge="Averaged">Average per location · what the agents use</Kind>
+              <TableScroll label="Average per location">
                 <table className="table data-table">
-                  <thead><tr><th>Tower</th><th>Samples</th><KpiHeader /><th>Problems</th></tr></thead>
+                  <thead><tr><th>Location</th><th>Samples</th><KpiHeader /><th>Problems</th></tr></thead>
                   <tbody>
                     {batch.averages.map((a) => (
                       <tr key={a.tower_id}><td><b>{a.tower_name}</b></td><td>{a.samples}</td><KpiCells values={a} />
@@ -148,20 +147,20 @@ function CaptureFiles() {
                   </tbody>
                 </table>
               </TableScroll>
-              <Kind badge="Source rows">Raw per-minute samples ({samples.length})</Kind>
-              <div className="tower-pick small-pick" role="group" aria-label="Filter samples by tower">
-                {["all", "tower-1", "tower-2", "tower-3", "tower-4"].map((id) => (
+              <Kind badge="Source rows">Every measurement ({samples.length})</Kind>
+              <div className="tower-pick small-pick" role="group" aria-label="Filter by location">
+                {[["all", "All locations"], ...batch.averages.map((a) => [a.tower_id, a.tower_name])].map(([id, name]) => (
                   <button key={id} type="button" aria-pressed={towerFilter === id} className={towerFilter === id ? "chosen" : ""} onClick={() => setTowerFilter(id)}>
-                    {id === "all" ? "All towers" : `Tower 0${id.slice(-1)}`}
+                    {name}
                   </button>
                 ))}
               </div>
-              <TableScroll label="Per-minute samples" tall>
+              <TableScroll label="Every measurement" tall>
                 <table className="table data-table">
-                  <thead><tr><th>Minute</th><th>Tower</th><KpiHeader /></tr></thead>
+                  <thead><tr><th>Measured</th><th>Location</th><KpiHeader level="sample" />{CONTEXT.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
                   <tbody>
                     {samples.map((r, i) => (
-                      <tr key={i}><td>{new Date(r.timestamp).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: false })}</td><td>{r.tower_id.replace("tower-", "Tower 0")}</td><KpiCells values={r} /></tr>
+                      <tr key={i}><td>{r.measured_at.replace("T", " ").slice(0, 16)}</td><td>{batch.averages.find((a) => a.tower_id === r.tower_id)?.tower_name}</td><KpiCells values={r} level="sample" />{CONTEXT.map(([key]) => <td key={key}>{r[key]}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
@@ -176,6 +175,8 @@ function CaptureFiles() {
 
 function ScenarioFiles() {
   const { data: items } = useJson("/api/network/scenarios");
+  const { data: places } = useJson("/api/towers");
+  const nameOf = (id) => places?.find((place) => place.id === id)?.name || id;
   const files = (items || []).filter((item) => item.kpi_file);
   const [selected, setSelected] = useState(null);
   useEffect(() => { if (!selected && files.length) setSelected(files[0].id); }, [files, selected]);
@@ -184,8 +185,8 @@ function ScenarioFiles() {
   return (
     <section className="panel">
       <SectionTitle eyebrow="Planning scenarios" title="Scenario KPI files" />
-      <p className="small muted">The tower CSVs only describe everyday incidents. These files describe bigger events for the
-        <a href="#/planning"> Network planning</a> tab: 2 hours (8 rows of 15 minutes) for every tower, same columns as the tower CSVs.</p>
+      <p className="small muted">Invented events, built from each location's own KPI file, for the
+        <a href="#/planning"> Network planning</a> tab. Each covers 2 hours: 8 rows of 15 minutes per location.</p>
       <div className="tower-pick" role="group" aria-label="Choose a scenario">
         {files.map((item) => (
           <button key={item.id} type="button" aria-pressed={selected === item.id} className={selected === item.id ? "chosen" : ""} onClick={() => setSelected(item.id)}>
@@ -197,14 +198,14 @@ function ScenarioFiles() {
       {data && (
         <>
           <p className="scenario-story">{data.story} File <code>data/scenarios/{data.kpi_file}</code>.</p>
-          <Kind badge="Scenario data · averaged">Average per tower · what the planners use</Kind>
-          <TableScroll label="Scenario average per tower">
+          <Kind badge="Scenario data · averaged">Average per location · what the planners use</Kind>
+          <TableScroll label="Scenario average per location">
             <table className="table data-table">
-              <thead><tr><th>Tower</th><KpiHeader /></tr></thead>
+              <thead><tr><th>Location</th><KpiHeader /></tr></thead>
               <tbody>
                 {Object.entries(data.averages).map(([towerId, values]) => (
                   <tr key={towerId} className={failed.has(towerId) ? "row-failed" : ""}>
-                    <td><b>{towerId.replace("tower-", "Tower 0")}</b>{failed.has(towerId) && <small className="bad">✕ down</small>}</td><KpiCells values={values} />
+                    <td><b>{nameOf(towerId)}</b>{failed.has(towerId) && <small className="bad">✕ down</small>}</td><KpiCells values={values} />
                   </tr>
                 ))}
               </tbody>
@@ -213,11 +214,11 @@ function ScenarioFiles() {
           <Kind badge="Scenario data">All rows ({data.rows.length})</Kind>
           <TableScroll label="All scenario rows" tall>
             <table className="table data-table">
-              <thead><tr><th>Time (IST)</th><th>Tower</th><KpiHeader /></tr></thead>
+              <thead><tr><th>Time (IST)</th><th>Location</th><KpiHeader /></tr></thead>
               <tbody>
                 {data.rows.map((row, index) => (
                   <tr key={index} className={failed.has(row.tower_id) ? "row-failed" : ""}>
-                    <td>{windowTime(row.timestamp)}</td><td>{row.tower_id.replace("tower-", "Tower 0")}</td><KpiCells values={row} />
+                    <td>{windowTime(row.timestamp)}</td><td>{nameOf(row.tower_id)}</td><KpiCells values={row} />
                   </tr>
                 ))}
               </tbody>
@@ -233,12 +234,12 @@ function TowerDataPage() {
   const [view, setView] = useState("towers");
   return (
     <div className="page">
-      <PageHeader eyebrow="Data" title="Tower data" topic="kpi-analysis" labels={["demo", "window"]}>
-        The demo KPI files behind the dashboard: each tower's CSV, the 15-minute capture files the agents read, and the
+      <PageHeader eyebrow="Data" title="Location data" topic="kpi-analysis" labels={["demo", "window"]}>
+        The KPI files behind the dashboard: one CSV per location, the 15-minute capture files the agents read, and the
         scenario files used for network planning.
       </PageHeader>
       <div className="subtabs" role="group" aria-label="Data view">
-        {[["towers", RadioTower, "Tower CSV files"], ["files", FileSpreadsheet, "15-minute capture files"], ["scenarios", CloudLightning, "Scenario files"]].map(([id, Icon, label]) => (
+        {[["towers", RadioTower, "Location CSV files"], ["files", FileSpreadsheet, "15-minute capture files"], ["scenarios", CloudLightning, "Scenario files"]].map(([id, Icon, label]) => (
           <button key={id} type="button" aria-pressed={view === id} className={view === id ? "chosen" : ""} onClick={() => setView(id)}><Icon size={15} /> {label}</button>
         ))}
       </div>

@@ -1,8 +1,10 @@
 """Spectrum allocation for dense networks: channel assignment against interference.
 
-The network has 12 macro cells (three sectors per tower) and a dense layer of
-small cells in the city centre (data/network_topology.json). For every cell
-we estimate the signal at a service point it serves and the interference each
+Radio interference only happens inside one city, so one location is planned at
+a time: its monitored site (three sectors), two assumed neighbour sites and a
+dense layer of six assumed small cells. The monitored site's traffic, signal
+and congestion come from its KPIs. For every cell we estimate the signal at a
+service point it serves and the interference each
 other cell causes there, using a 3GPP-style sector antenna pattern (omni for
 small cells) and log-distance path loss.
 
@@ -29,7 +31,8 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 from agents.base import BaseAgent
-from agents.network_model import get_scenario, scenario_state, scenario_topology, tower_layout
+from agents.network_model import city_cells, get_scenario, scenario_state, scenario_topology
+from api.data_sources import TOWERS
 from agents.quantum_engine import CostFunction, solve
 from agents.quantum_planning import CompareRow, QuantumPlan, best_indexes
 
@@ -49,6 +52,7 @@ class CellPlan(BaseModel):
     id: str
     kind: Literal["macro", "small"]
     tower_id: str | None
+    site_name: str | None
     sector: str | None
     azimuth_deg: float | None
     x: float
@@ -93,6 +97,10 @@ class PlanTotals(BaseModel):
 class SpectrumResult(BaseModel):
     method: str = METHOD
     scenario: str = "current"
+    location: str
+    location_name: str
+    site_working: bool
+    kpis: dict[str, float] = Field(description="The KPI values of the location used in this plan.")
     failed_towers: list[str] = Field(default_factory=list)
     jammer: dict | None = None
     band: str
@@ -118,36 +126,35 @@ def _bearing(from_xy, to_xy) -> float:
     return math.degrees(math.atan2(dx, dy)) % 360  # clockwise from north
 
 
-def build_cells(topology: dict, state: dict) -> list[dict]:
-    spectrum = topology["spectrum"]
-    macro, small = spectrum["macro"], spectrum["small_cell"]
-    failed = set(topology.get("failed_towers", []))
+def build_cells(city: dict) -> list[dict]:
+    macro, small = city["spectrum"]["macro"], city["spectrum"]["small_cell"]
     cells = []
-    for tower_id, tower in tower_layout().items():
-        if tower_id in failed:
-            continue
-        azimuths = tower["sector_azimuths"]
+    for site in city["sites"]:
+        azimuths = site["sector_azimuths"]
         for index, azimuth in enumerate(azimuths):
             radians = math.radians(azimuth)
             reach = macro["service_distance_km"]
             cells.append({
-                "id": f"{tower_id}-{SECTOR_NAMES[index]}",
+                "id": f"{site['name']} {SECTOR_NAMES[index]}",
                 "kind": "macro",
-                "tower_id": tower_id,
+                "tower_id": site["id"],
+                "site_name": site["name"],
                 "sector": SECTOR_NAMES[index],
                 "sector_index": index,
                 "azimuth": azimuth,
-                "site": (tower["x"], tower["y"]),
-                "service": (tower["x"] + reach * math.sin(radians), tower["y"] + reach * math.cos(radians)),
-                "demand": state[tower_id]["Throughput"] / len(azimuths),
+                "site": (site["x"], site["y"]),
+                "service": (site["x"] + reach * math.sin(radians), site["y"] + reach * math.cos(radians)),
+                "demand": site["traffic"] / len(azimuths),
                 "radio": macro,
+                "offset_db": site["signal_offset_db"],
             })
-    for index, cell in enumerate(topology.get("small_cells", [])):
+    for index, cell in enumerate(city["small_cells"]):
         reach = small["service_distance_km"]
         cells.append({
-            "id": cell["id"],
+            "id": f"Small cell {index + 1}",
             "kind": "small",
             "tower_id": None,
+            "site_name": None,
             "sector": None,
             "sector_index": index,
             "azimuth": None,
@@ -155,13 +162,14 @@ def build_cells(topology: dict, state: dict) -> list[dict]:
             "service": (cell["x"] + reach, cell["y"]),
             "demand": float(cell["demand_mbps"]),
             "radio": small,
+            "offset_db": 0.0,
         })
     return cells
 
 
-def received_power_mw(topology: dict, cells: list[dict]) -> np.ndarray:
+def received_power_mw(city: dict, cells: list[dict]) -> np.ndarray:
     """power[i, j]: power (mW) from cell j at cell i's service point."""
-    spectrum = topology["spectrum"]
+    spectrum = city["spectrum"]
     n = len(cells)
     power = np.zeros((n, n))
     for i, target in enumerate(cells):
@@ -173,7 +181,7 @@ def received_power_mw(topology: dict, cells: list[dict]) -> np.ndarray:
                 off_axis = _bearing(source["site"], target["service"]) - source["azimuth"]
                 gain += _gain_db(off_axis, radio["sector_beamwidth_deg"], radio["front_to_back_db"])
             loss = spectrum["reference_loss_db"] + 10 * spectrum["path_loss_exponent"] * math.log10(distance)
-            power[i, j] = 10 ** ((radio["tx_power_dbm"] + gain - loss) / 10)
+            power[i, j] = 10 ** ((radio["tx_power_dbm"] + source["offset_db"] + gain - loss) / 10)
     return power
 
 
@@ -195,12 +203,12 @@ def _overlap_matrix(blocks) -> np.ndarray:
     return overlap
 
 
-def jammer_power_mw(topology: dict, cells: list[dict]) -> np.ndarray:
+def jammer_power_mw(city: dict, cells: list[dict]) -> np.ndarray:
     """Power (mW) an external interferer puts at each cell's service point (omni antenna)."""
-    jammer = topology.get("jammer")
+    jammer = city["jammer"]
     if not jammer:
         return np.zeros(len(cells))
-    spectrum = topology["spectrum"]
+    spectrum = city["spectrum"]
     values = []
     for cell in cells:
         distance = max(math.dist((jammer["x"], jammer["y"]), cell["service"]), 0.02)
@@ -295,18 +303,23 @@ def plan_spectrum(
     state: dict | None = None,
     scenario_id: str | None = None,
     quantum: bool = False,
+    location: str | None = None,
 ) -> SpectrumResult:
     scenario = get_scenario(scenario_id)
+    location = location or scenario["focus"]
+    if location not in TOWERS:
+        raise ValueError(f"Unknown location {location!r}.")
     topology = scenario_topology(scenario)
     spectrum = topology["spectrum"]
     bandwidth = float(total_bandwidth_mhz or spectrum["total_bandwidth_mhz"])
     state = state or scenario_state(scenario)
-    cells = build_cells(topology, state)
-    power = received_power_mw(topology, cells)
+    city = city_cells(topology, state, location)
+    cells = build_cells(city)
+    power = received_power_mw(city, cells)
     demand = np.array([cell["demand"] for cell in cells])
     noise_figure = spectrum["noise_figure_db"]
-    jammer = topology.get("jammer")
-    jam = jammer_power_mw(topology, cells)
+    jammer = city["jammer"]
+    jam = jammer_power_mw(city, cells)
     evaluator = lambda blocks: _Evaluator(power, blocks, noise_figure, demand, jam, jammer)  # noqa: E731
 
     options, plans_by_count = [], {}
@@ -341,6 +354,7 @@ def plan_spectrum(
             id=cell["id"],
             kind=cell["kind"],
             tower_id=cell["tower_id"],
+            site_name=cell["site_name"],
             sector=cell["sector"],
             azimuth_deg=cell["azimuth"],
             x=cell["site"][0],
@@ -389,7 +403,7 @@ def plan_spectrum(
     reuse_1, reuse_3, optimised = plans
     moved = [plan.id for plan in cell_plans if plan.channel != "Full band"]
     summary = (
-        f"Worst cell {reuse_1.min_cell_capacity_mbps:.0f} → {optimised.min_cell_capacity_mbps:.0f} Mbps and "
+        f"{TOWERS[location]['name']}: worst cell {reuse_1.min_cell_capacity_mbps:.0f} → {optimised.min_cell_capacity_mbps:.0f} Mbps and "
         f"demand served {reuse_1.demand_served:.0%} → {optimised.demand_served:.0%} versus reuse-1; "
         f"total capacity {optimised.total_capacity_mbps:.0f} Mbps (reuse-1 {reuse_1.total_capacity_mbps:.0f}, "
         f"reuse-3 {reuse_3.total_capacity_mbps:.0f}). "
@@ -404,6 +418,10 @@ def plan_spectrum(
                                          best, seed=len(cells) + len(scenario["id"]))
     return SpectrumResult(
         scenario=scenario["id"],
+        location=location,
+        location_name=TOWERS[location]["name"],
+        site_working=location not in topology["failed_towers"],
+        kpis={key: state[location][key] for key in ("Download", "Signal", "Congestion")},
         failed_towers=topology["failed_towers"],
         jammer=jammer,
         quantum=quantum_plan,
@@ -415,7 +433,7 @@ def plan_spectrum(
         options=options,
         plans=plans,
         strongest_interference=strongest,
-        area_km=topology["area_km"],
+        area_km=city["area_km"],
         summary=summary,
     )
 
@@ -538,16 +556,17 @@ def _quantum_spectrum(cells, power, demand, bandwidth, evaluator, classical, reu
 class SpectrumInput(BaseModel):
     total_bandwidth_mhz: float | None = Field(default=None, ge=10, le=400)
     subbands: int | None = Field(default=None, ge=1, le=MAX_SUBBANDS)
+    location: str | None = Field(default=None, description="Location id, for example tokyo.")
 
 
 class SpectrumAgent(BaseAgent):
     name = "SpectrumAgent"
     role = (
-        "Assigns each macro or small cell the full band or a sub-band to limit co-channel "
+        "For one location, assigns each macro or small cell the full band or a sub-band to limit co-channel "
         "interference while maximising proportional-fair capacity. Deterministic."
     )
     input_model = SpectrumInput
     output_model = SpectrumResult
 
     async def process(self, payload: SpectrumInput) -> SpectrumResult:
-        return plan_spectrum(payload.total_bandwidth_mhz, payload.subbands, quantum=False)
+        return plan_spectrum(payload.total_bandwidth_mhz, payload.subbands, quantum=False, location=payload.location)

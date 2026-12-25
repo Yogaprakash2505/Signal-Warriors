@@ -19,23 +19,23 @@ NO_AI = {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "GROQ_API_KEY": ""
 
 def first_incident_detection():
     window = read_batch(list_batch_files()[0], 0)
-    return detect(window.towers[0], [])
+    return next(d for d in (detect(item, []) for item in window.towers) if d.severity == "high")
 
 
 class BatchFileTest(unittest.TestCase):
-    def test_every_file_is_one_15_minute_window_for_all_towers(self):
+    def test_every_file_is_one_15_minute_window_for_all_locations(self):
         files = list_batch_files()
         self.assertGreaterEqual(len(files), 96)
         window = read_batch(files[0], 0)
-        self.assertEqual(len(window.towers), 4)
+        self.assertEqual(len(window.towers), 8)
         self.assertTrue(all(item.samples == 15 for item in window.towers))
 
     def test_window_average_equals_the_source_csv_row(self):
         import pandas as pd
         from api.data_sources import TOWERS
-        source = pd.read_csv(TOWERS["tower-2"]["file"]).iloc[3]
+        source = pd.read_csv(TOWERS["mumbai"]["file"]).tail(len(list_batch_files())).iloc[3]
         window = read_batch(list_batch_files()[3], 3)
-        tower = next(item for item in window.towers if item.tower_id == "tower-2")
+        tower = next(item for item in window.towers if item.tower_id == "mumbai")
         for key, value in tower.reading.kpis.model_dump().items():
             self.assertAlmostEqual(value, float(source[key]), places=2)
 
@@ -114,6 +114,9 @@ class OperationsFlowTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(stages[key], "done")
 
             await coordinator.decide(incident.id, "approve", "quantum", "Go ahead tonight.", None)
+            if incident.quorum:  # high severity: a second member of the 2-of-3 group must sign too
+                self.assertEqual(incident.status, "awaiting_approval")
+                await coordinator.decide(incident.id, "approve", "quantum", "", None, signer_role="duty_engineer")
             await coordinator.wait_idle()
             self.assertEqual(incident.status, "approved")
             self.assertEqual(incident.decision.solution, "quantum")
@@ -134,10 +137,13 @@ class OperationsFlowTest(unittest.IsolatedAsyncioTestCase):
     async def test_open_incident_absorbs_repeat_breaches(self):
         coordinator = OperationsCoordinator()
         with patch.dict("os.environ", NO_AI):
-            await coordinator.process_next_batch()
+            first = await coordinator.process_next_batch()
+            await coordinator.wait_idle()
+            busy = {coordinator.get(i).tower_id for i in first.new_incidents if coordinator.get(i).status == "awaiting_approval"}
             second = await coordinator.process_next_batch()
             await coordinator.wait_idle()
-        self.assertEqual(second.new_incidents, [])
+        self.assertTrue(busy)
+        self.assertFalse(busy & {coordinator.get(i).tower_id for i in second.new_incidents})
         self.assertTrue(any(item.recurrences for item in coordinator.incidents.values()))
 
     async def test_request_changes_reruns_the_solutions(self):
@@ -174,11 +180,29 @@ class OperationsApiTest(unittest.TestCase):
             self.assertEqual(client.post("/api/ops/reset").status_code, 200)
             status = client.get("/api/ops/status").json()
             self.assertEqual(status["files_processed"], 0)
-            self.assertEqual(len(status["towers"]), 4)
+            self.assertEqual(len(status["towers"]), 8)
             self.assertEqual(client.post("/api/ops/schedule", json={"mode": "hourly"}).status_code, 422)
             self.assertEqual(client.get("/api/ops/incidents/INC-9999").status_code, 404)
             self.assertEqual(len(client.get("/api/ops/actions").json()["actions"]), len(ACTIONS))
             self.assertIn("noc_shift_manager", client.get("/api/ops/team").json())
+
+
+class SchedulerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_schedule_waits_for_running_analysis(self):
+        import asyncio
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+        from agents.operations import OperationsCoordinator
+        center = OperationsCoordinator()
+        incident = SimpleNamespace(status="analyzing")
+        center.incidents = {"INC-X": incident}
+        center.process_next_batch = AsyncMock(side_effect=LookupError)
+        task = asyncio.create_task(center._scheduler(0))
+        await asyncio.sleep(0.2)
+        center.process_next_batch.assert_not_called()
+        incident.status = "awaiting_approval"
+        await asyncio.wait_for(task, 5)
+        center.process_next_batch.assert_awaited_once()
 
 
 if __name__ == "__main__":

@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  Activity, AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Clock, FileSpreadsheet, Lock, Pause, Play,
-  Radio, RotateCcw, SkipForward, UserCheck, Wrench,
+  AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Clock, FileSpreadsheet, Lock, Pause, Play,
+  RotateCcw, SkipForward, UserCheck, Wrench,
 } from "lucide-react";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, num, useApprover, usePolling, windowTime } from "../api.js";
-import { fmt, isBad, KPIS, ruleText } from "../kpi.js";
+import { fmt, isBad, JUDGED, ruleText } from "../kpi.js";
 import { PageHeader, TableScroll } from "../ui.jsx";
-import { IncidentDetail, SeverityPill, StatusPill } from "./IncidentParts.jsx";
-import { LiveChart, LiveFeed, networkSeries, Sparkline, TowerMap, UrgencyBars, useKpiHistory } from "./live.jsx";
+import { DetectedBy, IncidentDetail, SeverityPill, StatusPill } from "./IncidentParts.jsx";
+import { LiveFeed, TowerMap, UrgencyBars } from "./live.jsx";
+import { LiveTelemetry, LiveTiles, useLiveTelemetry } from "./LiveTelemetry.jsx";
 
 const MODES = [
   { mode: "off", title: "Manual", text: "Nothing happens until you press “Process next file”." },
-  { mode: "demo", title: "Fast demo", text: "Processes one file every 20 seconds, so an hour of demo data plays in about a minute." },
-  { mode: "real", title: "Real time", text: "Processes one file every 15 minutes, the same pace as the 15-minute windows. Still demo data, not live radio telemetry." },
+  { mode: "demo", title: "Fast demo", text: "Processes one file every 30 seconds, or as soon as the AI has finished the last file." },
+  { mode: "real", title: "Real time", text: "Processes one file every 15 minutes, the same pace as the 15-minute windows. Still recorded data, not live radio telemetry." },
 ];
 
 function useCountdown(target) {
@@ -53,10 +54,10 @@ function LiveHeader({ status, onChange }) {
         <p className="eyebrow">Network operations centre</p>
         <h1>Signal Warriors NOC
           <span className={`live-pill ${live ? "on" : "off"}`} role="status">
-            {live ? <><span className="live-dot" /> LIVE · {status.schedule_mode === "demo" ? "Fast demo" : "Real time"}</> : <><Pause size={12} /> {done ? "All files played" : "Paused"}</>}
+            {live ? <><span className="live-dot" /> PLAYING · {status.schedule_mode === "demo" ? "Fast demo" : "Real time"}</> : <><Pause size={12} /> {done ? "All files played" : "Paused"}</>}
           </span>
         </h1>
-        <p className="noc-sub">Replaying demo CSV data from 4 towers · one file = one 15-minute window · quantum results are simulated on a normal computer</p>
+        <p className="noc-sub">{status.towers.length} locations · AI checks each 15-minute file of your KPI data · the live feed and the quantum computer are simulated</p>
       </div>
       <div className="noc-actions">
         {live && countdown && <span className="next-in"><Clock size={14} /> Next file in <b>{countdown}</b></span>}
@@ -68,42 +69,10 @@ function LiveHeader({ status, onChange }) {
   );
 }
 
-function KpiTiles({ minutes, status }) {
-  const latest = minutes[minutes.length - 1];
-  const tiles = [
-    { key: "Throughput", title: "Network throughput", reduce: "sum", unit: "Mbps", digits: 0, icon: Activity },
-    { key: "Latency", title: "Average delay", reduce: "avg", unit: "ms", digits: 0, icon: Clock },
-    { key: "PacketLoss", title: "Average packet loss", reduce: "avg", unit: "%", digits: 1, icon: AlertTriangle },
-    { key: "SINR", title: "Average interference (SINR)", reduce: "avg", unit: "dB", digits: 1, icon: Radio },
-  ];
+function KpiTiles({ ticks, status }) {
   return (
-    <section className="noc-kpis" aria-label="Network KPIs, latest minute">
-      {tiles.map((tile) => {
-        const series = networkSeries(minutes, tile.key, tile.reduce);
-        const value = series[series.length - 1];
-        const before = series.length > 15 ? series[series.length - 16] : series[0];
-        const change = Number.isFinite(value) && Number.isFinite(before) ? value - before : null;
-        const rows = latest ? Object.values(latest.towers) : [];
-        const breaking = rows.filter((row) => isBad(tile.key, row[tile.key])).length;
-        const Icon = tile.icon;
-        return (
-          <article key={tile.key} className="kpi-tile">
-            <div className="kt-top">
-              <span><Icon size={14} aria-hidden="true" /> {tile.title}</span>
-              {change != null && <em className="kt-change">{change >= 0 ? "+" : ""}{change.toFixed(tile.digits)} <small>vs 15 min ago</small></em>}
-            </div>
-            <div className="kt-main">
-              <b>{Number.isFinite(value) ? value.toFixed(tile.digits) : "—"}<small> {tile.unit}</small></b>
-              <Sparkline values={series.slice(-45)} label={`${tile.title} trend over the last ${Math.min(series.length, 45)} minutes`} />
-            </div>
-            <small className={`kt-foot ${breaking ? "bad" : "ok"}`}>
-              {!rows.length ? "Waiting for data" : breaking
-                ? <><AlertTriangle size={12} aria-hidden="true" /> {breaking} of {rows.length} towers {ruleText(tile.key)}</>
-                : <><CheckCircle2 size={12} aria-hidden="true" /> All towers within limit</>}
-            </small>
-          </article>
-        );
-      })}
+    <section className="noc-kpis" aria-label="Live averages over all locations (simulated)">
+      <LiveTiles ticks={ticks} />
       <StatusStrip status={status} />
     </section>
   );
@@ -117,7 +86,7 @@ function StatusStrip({ status }) {
     <ul className="status-strip" aria-label="Summary">
       <li><FileSpreadsheet size={14} aria-hidden="true" /> Files <b>{status.files_processed}/{status.files_total}</b>
         <span className="meter" role="img" aria-label={`${share}% of demo files processed`}><i style={{ width: `${share}%` }} /></span></li>
-      <li className={open ? "ss-bad" : ""}><AlertOctagon size={14} aria-hidden="true" /> Towers with an issue <b>{open}/{status.towers.length}</b></li>
+      <li className={open ? "ss-bad" : ""}><AlertOctagon size={14} aria-hidden="true" /> Locations with an issue <b>{open}/{status.towers.length}</b></li>
       <li className={status.pending_approvals ? "ss-warn" : ""}><UserCheck size={14} aria-hidden="true" /> Waiting for approval <b>{status.pending_approvals}</b>
         {status.pending_approvals > 0 && <a href="#/approvals">Review <ArrowRight size={12} /></a>}</li>
       <li><Wrench size={14} aria-hidden="true" /> Work in progress <b>{working}</b></li>
@@ -140,7 +109,7 @@ function DataPanel({ status, onChange }) {
   return (
     <section className="panel">
       <SectionTitle eyebrow="Controls" title="Load network data" topic="kpi-analysis" />
-      <p className="small muted">Each demo file holds 15 minutes of samples from all 4 towers (one per minute). Browse them in <a href="#/data">Tower data</a>.</p>
+      <p className="small muted">Each file holds 15 workbook measurements from every location, played as one 15-minute window. Browse them in <a href="#/data">Location data</a>.</p>
       <div className="data-row">
         <div className="data-now">
           <span>Next file</span><b>{status.next_file || "All files processed"}</b>
@@ -185,7 +154,7 @@ const TOWER_STATE = {
 function TowerCards({ towers, onOpen }) {
   return (
     <section className="panel">
-      <SectionTitle eyebrow="Towers" title="Tower health · latest 15-minute window" topic="kpi-analysis" />
+      <SectionTitle eyebrow="Your KPI data, judged by AI" title="Location health · latest 15-minute window" topic="kpi-analysis" />
       <div className="tower-cards">
         {towers.map((tower) => {
           const d = tower.detection;
@@ -198,19 +167,20 @@ function TowerCards({ towers, onOpen }) {
                 <div><strong>{tower.tower_name}</strong><small>{tower.area}</small></div>
                 <span className="tc-state"><StateIcon size={13} aria-hidden="true" /> {label}</span>
               </header>
-              {!kpis ? <p className="note">Process a file to see this tower.</p> : (
+              {!kpis ? <p className="note">Process a file to see this location.</p> : (
                 <>
-                  <div className="tc-urgency"><span>Urgency</span>
-                    <div className="bar" role="img" aria-label={`Urgency ${d.risk_score} out of 100`}><i style={{ width: `${d.risk_score}%` }} /></div>
+                  <div className="tc-urgency"><span title="How unusual this window is compared with past windows">Unusual</span>
+                    <div className="bar" role="img" aria-label={`Unusualness ${d.risk_score} out of 100`}><i style={{ width: `${d.risk_score}%` }} /></div>
                     <b>{d.risk_score}<small className="muted">/100</small></b></div>
+                  <p className="tc-reason"><DetectedBy detection={d} /> {d.reason}</p>
                   <ul className="tc-kpis">
-                    {KPIS.filter((k) => k.rule).map((k) => {
-                      const bad = isBad(k.key, kpis[k.key]);
+                    {JUDGED.map((k) => {
+                      const bad = d.breaches.some((b) => b.metric === k.key);
+                      const odd = !bad && isBad(k.key, kpis[k.key]);
                       return (
-                        <li key={k.key} className={bad ? "bad-row" : ""} title={k.meaning}>
-                          {bad ? <AlertTriangle size={14} aria-label="Out of limit" /> : <CheckCircle2 size={14} aria-label="Within limit" />}
+                        <li key={k.key} className={bad ? "bad-row" : odd ? "odd-row" : ""} title={`${k.meaning} ${ruleText(k.key)}.`}>
+                          {bad || odd ? <AlertTriangle size={14} aria-label={bad ? "Judged bad" : "A little unusual"} /> : <CheckCircle2 size={14} aria-label="Fine" />}
                           <span>{k.name}</span><b>{fmt(k.key, kpis[k.key])} <small>{k.unit}</small></b>
-                          <em>{ruleText(k.key)}</em>
                         </li>
                       );
                     })}
@@ -285,7 +255,7 @@ function OperationsDashboard({ status, reloadStatus, incidentId }) {
   const { data: incidents, reload: reloadIncidents } = usePolling("/api/ops/incidents", 2500);
   const { data: events } = usePolling("/api/ops/events?limit=25", 3000);
   const [selected, setSelected] = useState(incidentId || null);
-  const { minutes, streaming } = useKpiHistory(status);
+  const telemetry = useLiveTelemetry();
   const refresh = useCallback(() => { reloadStatus(); reloadIncidents(); }, [reloadStatus, reloadIncidents]);
   useAutoplay(status, refresh);
   useEffect(() => { if (incidentId) setSelected(incidentId); }, [incidentId]);
@@ -299,13 +269,13 @@ function OperationsDashboard({ status, reloadStatus, incidentId }) {
   return (
     <div className="page noc">
       <LiveHeader status={status} onChange={refresh} />
-      <KpiTiles minutes={minutes} status={status} />
+      <KpiTiles ticks={telemetry.ticks} status={status} />
+      <LiveTelemetry live={telemetry} towers={status.towers} />
       <div className="noc-grid">
-        <LiveChart minutes={minutes} streaming={streaming} />
+        <UrgencyBars towers={status.towers} />
         <TowerMap towers={status.towers} transfer={status.processed[0]?.transfer} live={live} />
       </div>
-      <div className="noc-grid even">
-        <UrgencyBars towers={status.towers} />
+      <div className="noc-grid single">
         <LiveFeed events={events} incidents={incidents} pending={status.pending_approvals} />
       </div>
       <TowerCards towers={status.towers} onOpen={open} />

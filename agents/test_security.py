@@ -52,14 +52,14 @@ class HybridLinkTest(unittest.TestCase):
         self.assertNotEqual(pq_crypto.seal(b"same", "a"), pq_crypto.seal(b"same", "a"))
 
 
-CAPTURE = (b"timestamp,tower_id,SINR\n2026-12-03T00:00:00,tower-1,9\n"
-           b"2026-12-03T00:00:00,tower-2,8\n2026-12-03T00:01:00,tower-1,7\n")
+CAPTURE = (b"timestamp,tower_id,Signal\n2026-12-03T00:00:00,delhi,9\n"
+           b"2026-12-03T00:00:00,mumbai,8\n2026-12-03T00:01:00,delhi,7\n")
 
 
 class TowerSignatureTest(unittest.TestCase):
     def test_each_tower_signs_its_own_rows(self):
         raw, signed_by = tower_link.verify_capture(tower_link.sign_capture(CAPTURE, "kpi_x.csv"), "kpi_x.csv")
-        self.assertEqual((raw, signed_by), (CAPTURE, ["tower-1", "tower-2"]))
+        self.assertEqual((raw, signed_by), (CAPTURE, ["delhi", "mumbai"]))
 
     def test_unsigned_file_is_refused_even_when_sealed_for_the_noc(self):
         forged = pq_crypto.seal(CAPTURE, "kpi_x.csv")  # needs only the NOC's public key
@@ -68,7 +68,7 @@ class TowerSignatureTest(unittest.TestCase):
 
     def test_changed_value_moved_row_and_other_file_are_refused(self):
         package = tower_link.sign_capture(CAPTURE, "kpi_x.csv")
-        for old, new in ((b"tower-1,9", b"tower-1,1"), (b"tower-1,7", b"tower-2,7"), (b"SINR", b"RSRQ")):
+        for old, new in ((b"delhi,9", b"delhi,1"), (b"delhi,7", b"mumbai,7"), (b"Signal", b"Upload")):
             with self.assertRaisesRegex(ValueError, "refused"):
                 tower_link.verify_capture(package.replace(old, new), "kpi_x.csv")
         with self.assertRaisesRegex(ValueError, "refused"):
@@ -76,9 +76,9 @@ class TowerSignatureTest(unittest.TestCase):
 
     def test_one_tower_cannot_sign_for_another(self):
         real = pq_crypto.signer
-        with patch.object(tower_link, "signer", lambda tower_id: real("tower-1")):
+        with patch.object(tower_link, "signer", lambda tower_id: real("delhi")):
             forged = tower_link.sign_capture(CAPTURE, "kpi_x.csv")
-        with self.assertRaisesRegex(ValueError, "Tower 02 was not signed"):
+        with self.assertRaisesRegex(ValueError, "Mumbai was not signed"):
             tower_link.verify_capture(forged, "kpi_x.csv")
 
     def test_damaged_packages_and_unknown_towers_are_refused(self):
@@ -87,7 +87,7 @@ class TowerSignatureTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tower_link.verify_capture(package[:size], "kpi_x.csv")
         with self.assertRaisesRegex(ValueError, "unknown tower"):
-            tower_link.sign_capture(CAPTURE.replace(b"tower-2", b"tower-9"), "kpi_x.csv")
+            tower_link.sign_capture(CAPTURE.replace(b"mumbai", b"atlantis"), "kpi_x.csv")
 
 
 class AuditTrailTest(unittest.TestCase):
@@ -139,25 +139,56 @@ class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
             processed = await self.coordinator.process_next_batch()
             await self.coordinator.wait_idle()
         self.processed = processed
-        self.incident = self.coordinator.get(processed.new_incidents[0])
+        self.incident = next(i for i in self.coordinator.incidents.values() if i.severity == "high")
 
     async def test_capture_file_arrives_encrypted_and_plans_are_signed(self):
         transfer = self.processed.transfer
         self.assertTrue(transfer.verified)
-        self.assertGreater(transfer.overhead_bytes, 1088 + 4 * tower_link.SIGNATURE_BYTES)
-        self.assertEqual(transfer.signed_by, ["tower-1", "tower-2", "tower-3", "tower-4"])
+        self.assertGreater(transfer.overhead_bytes, 1088 + 8 * tower_link.SIGNATURE_BYTES)
+        self.assertCountEqual(transfer.signed_by, ["chennai", "delhi", "kolkata", "mumbai", "berlin", "new-york", "san-francisco", "tokyo"])
         actions = [record.action for record in self.coordinator.audit.for_incident(self.incident.id)]
         self.assertEqual(actions.count("Plan signed"), 2)
 
-    async def test_only_the_routed_approver_or_shift_manager_may_decide(self):
-        wrong = "rf_engineer"
+    async def test_only_the_approval_group_may_decide(self):
+        self.assertEqual(self.incident.severity, "high")
         with self.assertRaises(PermissionError):
-            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role=wrong)
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role="field_engineer")
         with patch.dict("os.environ", NO_AI):
             await self.coordinator.decide(self.incident.id, "approve", "quantum", "Go", None, signer_role="noc_shift_manager")
-            await self.coordinator.wait_idle()
         record = self.coordinator.audit.records[-1]
-        self.assertEqual((record.action, record.signer, record.detail["solution"]), ("Approved", "noc_shift_manager", "quantum"))
+        self.assertEqual((record.action, record.signer, record.detail["solution"]), ("Approval vote", "noc_shift_manager", "quantum"))
+        self.assertEqual(self.incident.status, "awaiting_approval")  # one vote is not enough
+        self.assertTrue(self.coordinator.audit.verify()["ok"])
+
+    async def test_two_of_three_signed_votes_approve_a_high_severity_plan(self):
+        with self.assertRaisesRegex(ValueError, "same plan"):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role="noc_shift_manager")
+            await self.coordinator.decide(self.incident.id, "approve", "ai", "", None, signer_role="rf_engineer")
+        with self.assertRaisesRegex(ValueError, "already signed"):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role="noc_shift_manager")
+        with patch.dict("os.environ", NO_AI):
+            await self.coordinator.decide(self.incident.id, "approve", "quantum", "OK", None, signer_role="rf_engineer")
+            await self.coordinator.wait_idle()
+        self.assertEqual(self.incident.status, "approved")
+        self.assertEqual(sorted(self.incident.quorum.certificate["signers"]), ["noc_shift_manager", "rf_engineer"])
+        self.assertEqual(self.incident.quorum.certificate["certificate_bytes"], 2 * 3309)
+        self.assertEqual(self.coordinator.audit.records[-1].action, "Approved by group")
+        self.assertTrue(self.coordinator.audit.verify()["ok"])
+
+    async def test_request_changes_clears_the_votes(self):
+        await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role="duty_engineer")
+        with patch.dict("os.environ", NO_AI):
+            await self.coordinator.decide(self.incident.id, "request_changes", None, "Less risk.", None, signer_role="rf_engineer")
+            await self.coordinator.wait_idle()
+        self.assertEqual(self.incident.quorum.votes, [])
+
+    async def test_witness_checkpoint_catches_deletion_with_a_stolen_head_key(self):
+        self.assertTrue(self.coordinator.audit.checkpoints)
+        result = self.coordinator.audit.tamper_test()["stolen_key"]
+        self.assertTrue(result["done"])
+        self.assertTrue(result["without_witnesses"]["ok"])  # the head alone is fooled by the stolen key
+        self.assertFalse(result["with_witnesses"]["ok"])
+        self.assertIn("witness checkpoint", " ".join(p["reason"] for p in result["with_witnesses"]["problems"]))
         self.assertTrue(self.coordinator.audit.verify()["ok"])
 
     async def test_plan_changed_after_signing_cannot_be_approved(self):
@@ -167,6 +198,7 @@ class SignedApprovalFlowTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.coordinator.decide(self.incident.id, "approve", "quantum", "", None, signer_role=self.incident.approver_role)
         self.assertEqual(self.incident.status, "awaiting_approval")
+        self.assertEqual(self.incident.quorum.votes, [])  # no vote was signed for a changed plan
 
 
     async def test_changed_steps_or_reason_cannot_be_approved(self):

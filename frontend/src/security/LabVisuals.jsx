@@ -4,9 +4,10 @@ import {
   Lock, Mail, Pause, Play, Radio, RefreshCw, Server, ShieldCheck, Shuffle, TriangleAlert, X, Zap,
 } from "lucide-react";
 import { api } from "../api.js";
+import { KPIS } from "../kpi.js";
 
 const fmt = (value, digits = 0) => (Number.isFinite(value) ? value.toLocaleString("en-IN", { maximumFractionDigits: digits }) : "—");
-const LABELS = { RSRP: "Signal strength", RSRQ: "Signal quality", SINR: "Signal vs noise", Latency: "Delay", PacketLoss: "Lost data", Throughput: "Speed", CQI: "Phone's rating", Congestion: "How busy" };
+const LABELS = Object.fromEntries(KPIS.map((kpi) => [kpi.key, kpi.name]));
 const PART_STYLE = {
   "Label": "p-label", "X25519 public part": "p-x", "ML-KEM-768 capsule": "p-kem", "Nonce": "p-nonce",
   "Encrypted report + signature": "p-ct", "AES-GCM tag": "p-tag", "Encrypted report": "p-ct",
@@ -108,7 +109,7 @@ function ByteCloud({ hex, bytes, tone }) {
 function ReportText({ text }) {
   const parts = [];
   const rest = text;
-  const regex = /"(RSRP|RSRQ|SINR|Latency|PacketLoss|Throughput|CQI|Congestion)":(-?[\d.]+)/g;
+  const regex = /"([A-Z][A-Za-z]+)":(-?[\d.]+)/g;
   let last = 0; let match;
   while ((match = regex.exec(rest)) !== null) {
     parts.push(rest.slice(last, match.index));
@@ -135,7 +136,7 @@ function StepBody({ step, w }) {
     case 0:
       return (
         <>
-          <p className="wt-say">{w.tower} measured these 8 values in the last 15 minutes. Right now anyone on the cable could read and change them.</p>
+          <p className="wt-say">{w.tower} measured these 15 values in the last 15 minutes. Right now anyone on the cable could read and change them.</p>
           <div className="kpi-tiles">
             {Object.entries(w.kpis).map(([k, v], i) => <span key={k} style={{ "--i": i }}><small>{LABELS[k]}</small><b>{fmt(v, 2)}</b><em>{k}</em></span>)}
           </div>
@@ -153,7 +154,7 @@ function StepBody({ step, w }) {
         <>
           <p className="wt-say"><b>SHA3-256</b> turns the report into a 64-character fingerprint. Change the report even a little and the fingerprint is completely different.</p>
           <code className="big-hash">{w.hash.hex.match(/.{1,16}/g).join(" ")}</code>
-          <BitGrid a={w.hash.hex} b={w.hash.nudged_hex} label={`when Signal quality changes by only 0.1 (${fmt(w.kpis.RSRQ, 1)} → ${fmt(w.kpis.RSRQ + 0.1, 1)})`} />
+          <BitGrid a={w.hash.hex} b={w.hash.nudged_hex} label={`when Signal strength changes by only 0.1 (${fmt(w.kpis.Signal, 1)} → ${fmt(w.kpis.Signal + 0.1, 1)})`} />
         </>
       );
     case 3:
@@ -238,7 +239,7 @@ function Timings({ t }) {
 }
 
 function EncryptionWalkthrough({ towers }) {
-  const [tower, setTower] = useState("tower-2");
+  const [tower, setTower] = useState("tokyo");
   const [w, setW] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -266,7 +267,7 @@ function EncryptionWalkthrough({ towers }) {
         </div>
         <div className="wt-controls">
           <select value={tower} onChange={(e) => { setTower(e.target.value); load(e.target.value); }} aria-label="Tower">
-            {(towers || [{ id: "tower-2", name: "Tower 02" }]).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {(towers || [{ id: "tokyo", name: "Tokyo" }]).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           <button type="button" className="ghost" onClick={() => load()} disabled={busy}><RefreshCw size={14} className={busy ? "spin" : ""} /> Lock a new report</button>
           <button type="button" className="primary" onClick={() => { if (step === STEPS.length - 1) setStep(0); setPlaying(!playing); }} disabled={!w}>{playing ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Play all steps</>}</button>
@@ -363,8 +364,17 @@ const SCORES = {
       { shield: "ML-DSA-65 on every record", odds: "A changed record no longer fits its signature.", bits: 192, qsafe: true },
       { shield: "SHA3-256 chain", odds: "Each record holds the fingerprint of the one before; changing or removing one breaks the chain.", bits: 128, qsafe: true },
       { shield: "Signed record count", odds: "Deleting the newest record is caught too.", rule: true },
+      { shield: "2-of-3 witness checkpoints (ML-DSA-87)", odds: "Even with the stolen system key, records under a checkpoint cannot be deleted.", bits: 256, qsafe: true },
     ],
-    weak: "The trail is kept in memory. A real system would store it and keep a copy of the signed count on a second machine.",
+    weak: "Records added after the latest witness checkpoint are protected only by the system key's signed count until the next checkpoint (one window). In this demo the witness keys sit on the same server; a real NOC would run each witness on its own machine.",
+  },
+  steal: {
+    rows: [
+      { shield: "2 of 3 different people", odds: "One stolen key or code gives 1 vote. The plan needs 2 votes from 2 different members.", rule: true },
+      { shield: "ML-DSA-65 on every vote", odds: "A vote cannot be forged, copied to another incident or moved to another plan.", bits: 192, qsafe: true },
+      { shield: "ML-DSA-87 root signs the group", odds: "Only the 3 keys the root signed are counted. The attacker's own key is ignored.", bits: 256, qsafe: true },
+    ],
+    weak: "If an attacker steals 2 of the 3 keys, they can approve. Keep each key on a separate device, and renew keys on a schedule. The 'one combined signature' picture is a simulation: no audited threshold ML-DSA library exists yet.",
   },
 };
 
@@ -395,4 +405,72 @@ function Scorecard({ attackId }) {
   );
 }
 
-export { BitGrid, classicalParts, EncryptionWalkthrough, EnvelopeMap, hybridParts, Scorecard };
+/* Simulation: how threshold ML-DSA would merge the votes into one standard signature. */
+function ThresholdSim({ sizes, signed = ["noc_shift_manager", "rf_engineer"], members }) {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const timer = setInterval(() => setStep((s) => (s + 1) % 4), 1600);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const people = members || [
+    { role: "noc_shift_manager", name: "Meera (shift manager)" },
+    { role: "duty_engineer", name: "Arjun (duty engineer)" },
+    { role: "rf_engineer", name: "Kavya (RF engineer)" },
+  ];
+  const list = sizes?.real_list?.bytes || 6618;
+  const one = sizes?.threshold_sim?.bytes || 3309;
+  const n25 = sizes?.freshet_n25 || { signers: 25, needed: 17, threshold_cert_bytes: 3357, list_cert_bytes: 56259 };
+  const bars = [
+    { label: "Today (real): a list of 2 signatures", bytes: list, tone: "tq-list" },
+    { label: "Threshold ML-DSA: 1 combined signature", bytes: one, tone: "tq-one", sim: true },
+    { label: `Large group, ${n25.needed} of ${n25.signers}: a list`, bytes: n25.list_cert_bytes, tone: "tq-list" },
+    { label: `Large group, ${n25.needed} of ${n25.signers}: 1 combined signature`, bytes: n25.threshold_cert_bytes, tone: "tq-one", sim: true },
+  ];
+  const max = Math.max(...bars.map((b) => b.bytes));
+  const captions = [
+    "1. Each person holds only a SHARE of the group key. Nobody holds the whole key.",
+    "2. Two people use their shares to sign the same plan fingerprint.",
+    "3. The two partial signatures are combined.",
+    "4. Out comes ONE normal ML-DSA-65 signature. Any standard FIPS 204 checker accepts it.",
+  ];
+  return (
+    <div className="tq">
+      <div className="tq-head">
+        <span className="tq-sim">SIMULATION</span>
+        <h3>Next step: merge the votes into one signature</h3>
+        <button type="button" className="ghost small-btn" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause animation" : "Play animation"}>
+          {playing ? <Pause size={13} /> : <Play size={13} />} {playing ? "Pause" : "Play"}
+        </button>
+      </div>
+      <div className={`tq-stage tq-s${step}`} aria-live="polite">
+        <div className="tq-people">
+          {people.map((p) => {
+            const on = signed.includes(p.role);
+            return (
+              <span key={p.role} className={`tq-person ${on ? "on" : "off"}`}>
+                <KeyRound size={16} /><b>{p.name.split(" ")[0]}</b><small>share {people.indexOf(p) + 1} of 3</small>
+                <i className="tq-partial">{on ? "partial signature" : "not needed"}</i>
+              </span>
+            );
+          })}
+        </div>
+        <div className="tq-merge"><Shuffle size={18} /><small>combine</small></div>
+        <div className="tq-result"><Fingerprint size={18} /><b>1 signature</b><small>{fmt(one)} bytes · ML-DSA-65</small></div>
+      </div>
+      <p className="tq-caption">{captions[step]}</p>
+      <div className="tq-bars">
+        {bars.map((b) => (
+          <div key={b.label} className="tq-bar">
+            <small>{b.label}{b.sim && <em> (simulated)</em>}</small>
+            <div><i className={b.tone} style={{ width: `${Math.max(2, (100 * b.bytes) / max)}%` }} /><b>{fmt(b.bytes)} B</b></div>
+          </div>
+        ))}
+      </div>
+      <p className="tq-note"><TriangleAlert size={14} /> Threshold ML-DSA comes from research (the "Freshet" note on threshold ML-DSA). It is not in any audited library yet, so this picture and the large-group sizes ({n25.signers} signers, from that note) are simulated. Every vote check in the attack above is real.</p>
+    </div>
+  );
+}
+
+export { BitGrid, classicalParts, EncryptionWalkthrough, EnvelopeMap, hybridParts, Scorecard, ThresholdSim };

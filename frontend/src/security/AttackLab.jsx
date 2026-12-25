@@ -2,22 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, AlertTriangle, ArrowRight, Atom, Check, ClipboardX, Clock, FileLock2, Fingerprint, Gauge,
   KeyRound, Lock, LockOpen, Pause, Play, Radio, RefreshCw, Repeat, Server, ShieldAlert, ShieldCheck,
-  ShieldOff, Swords, TowerControl, UserX, X, Zap,
+  ShieldOff, Swords, TowerControl, UserX, Users, X, Zap,
 } from "lucide-react";
 import { api } from "../api.js";
-import { BitGrid, classicalParts, EncryptionWalkthrough, EnvelopeMap, hybridParts, Scorecard } from "./LabVisuals.jsx";
+import { fmt as fmtKpi, KPIS, learnedFor } from "../kpi.js";
+import { BitGrid, classicalParts, EncryptionWalkthrough, EnvelopeMap, hybridParts, Scorecard, ThresholdSim } from "./LabVisuals.jsx";
 import "./lab.css";
 
-const KPI_INFO = {
-  RSRP: { label: "Signal strength", unit: "dBm" },
-  RSRQ: { label: "Signal quality", unit: "dB" },
-  SINR: { label: "Signal vs noise", unit: "dB" },
-  Latency: { label: "Delay", unit: "ms" },
-  PacketLoss: { label: "Lost data", unit: "%" },
-  Throughput: { label: "Speed", unit: "Mbps" },
-  CQI: { label: "Phone's rating", unit: "" },
-  Congestion: { label: "How busy", unit: "" },
-};
+const KPI_INFO = Object.fromEntries(KPIS.map((kpi) => [kpi.key, { label: kpi.name, unit: kpi.unit }]));
 
 const ATTACKS = [
   {
@@ -31,7 +23,7 @@ const ATTACKS = [
   {
     id: "tamper", icon: ClipboardX, name: "Change a value", short: "Edit a KPI to hide a problem",
     scenario: "An attacker wants the NOC to think a broken tower is healthy, so nobody repairs it.",
-    attack: "Change any of the 8 values in a report on its way to the NOC, in three different ways.",
+    attack: "Change any of the 15 values in a report on its way to the NOC, in three different ways.",
     defence: "AES-256-GCM notices any changed byte. The ML-DSA-65 signature breaks if any value changes after the tower signed.",
     pqc: "ML-KEM-768 protects the key for AES-GCM; ML-DSA-65 is the tower's quantum-safe signature.",
     tone: "amber",
@@ -45,7 +37,7 @@ const ATTACKS = [
     tone: "blue",
   },
   {
-    id: "impersonate", icon: UserX, name: "Fake tower", short: "Pretend to be Tower 02",
+    id: "impersonate", icon: UserX, name: "Fake tower", short: "Pretend to be Tokyo",
     scenario: "The attacker builds their own report and claims it comes from a real tower.",
     attack: "Lock the report with the NOC's public key (anyone can) and sign it with the attacker's own ML-DSA key.",
     defence: "The NOC checks the signature only against the key registered for that tower.",
@@ -75,6 +67,14 @@ const ATTACKS = [
     defence: "Codes are stored as slow scrypt fingerprints. After 5 wrong codes the role is locked for 60 seconds.",
     pqc: "Approvals are then signed with ML-DSA-65, so a decision cannot be faked later either.",
     tone: "red",
+  },
+  {
+    id: "steal", icon: Users, name: "Steal an approver's key", short: "One stolen key tries to approve",
+    scenario: "The attacker steals one engineer's laptop with their signing key and code, and wants to approve a dangerous plan on a high-severity incident.",
+    attack: "Approve with the stolen key alone, vote twice, add a vote from their own key, reuse an old vote, or swap the plan.",
+    defence: "High-severity plans need signed votes from 2 of 3 different people. Only keys in the group list signed by the ML-DSA-87 root count, and each vote is tied to one incident and one plan.",
+    pqc: "Idea from threshold ML-DSA research: no single key can approve. Votes are real ML-DSA-65; merging them into one signature is shown as a simulation.",
+    tone: "purple",
   },
   {
     id: "audit", icon: FileLock2, name: "Rewrite history", short: "Change or delete an audit record",
@@ -189,7 +189,7 @@ function TowerSelect({ towers, value, onChange }) {
     <label className="field">
       <span>Tower</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {(towers || [{ id: "tower-2", name: "Tower 02" }]).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        {(towers || [{ id: "tokyo", name: "Tokyo" }]).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
     </label>
   );
@@ -509,13 +509,13 @@ function FloodSummary({ result }) {
 /* ---------------- value tampering ---------------- */
 function TamperLab({ towers }) {
   const lab = useLab("/api/lab/tamper");
-  const [tower, setTower] = useState("tower-2");
-  const [parameter, setParameter] = useState("RSRQ");
+  const [tower, setTower] = useState("tokyo");
+  const [parameter, setParameter] = useState("Download");
   const current = towers?.find((t) => t.id === tower)?.kpis;
-  const [value, setValue] = useState(-9);
+  const [value, setValue] = useState(700);
   const pick = (p) => {
     setParameter(p);
-    const suggestion = { RSRP: -70, RSRQ: -9, SINR: 20, Latency: 30, PacketLoss: 0.2, Throughput: 150, CQI: 12, Congestion: 0 }[p];
+    const suggestion = Number(fmtKpi(p, learnedFor(p)?.normal ?? 0)); // what a normal location would report
     setValue(suggestion);
   };
   const r = lab.data;
@@ -580,7 +580,7 @@ function Verdict({ ok, children }) {
 /* ---------------- replay ---------------- */
 function ReplayLab({ towers }) {
   const lab = useLab("/api/lab/replay");
-  const [tower, setTower] = useState("tower-2");
+  const [tower, setTower] = useState("tokyo");
   const r = lab.data;
   return (
     <div className="lab-body">
@@ -624,7 +624,7 @@ function ReplayLab({ towers }) {
 /* ---------------- fake tower ---------------- */
 function ImpersonateLab({ towers }) {
   const lab = useLab("/api/lab/impersonate");
-  const [tower, setTower] = useState("tower-2");
+  const [tower, setTower] = useState("tokyo");
   const r = lab.data;
   return (
     <div className="lab-body">
@@ -654,7 +654,7 @@ function ImpersonateLab({ towers }) {
 /* ---------------- harvest now, decrypt later ---------------- */
 function HarvestLab({ towers }) {
   const lab = useLab("/api/lab/harvest");
-  const [tower, setTower] = useState("tower-2");
+  const [tower, setTower] = useState("tokyo");
   const r = lab.data;
   return (
     <div className="lab-body">
@@ -702,7 +702,7 @@ function HarvestLab({ towers }) {
 /* ---------------- downgrade ---------------- */
 function DowngradeLab({ towers }) {
   const lab = useLab("/api/lab/downgrade");
-  const [tower, setTower] = useState("tower-2");
+  const [tower, setTower] = useState("tokyo");
   const r = lab.data;
   return (
     <div className="lab-body">
@@ -770,6 +770,112 @@ function BruteLab() {
   );
 }
 
+/* ---------------- steal one approver's key ---------------- */
+const QUORUM_PEOPLE = [
+  { role: "noc_shift_manager", name: "Meera", title: "Shift manager" },
+  { role: "duty_engineer", name: "Arjun", title: "Duty engineer" },
+  { role: "rf_engineer", name: "Kavya", title: "RF engineer" },
+];
+
+function VoteMeter({ valid, needed }) {
+  return (
+    <span className={`vm ${valid >= needed ? "vm-ok" : "vm-bad"}`} aria-label={`${valid} of ${needed} valid votes`}>
+      {Array.from({ length: needed }, (_, i) => <i key={i} className={i < valid ? "on" : ""} />)}
+      <b>{valid} / {needed}</b>
+    </span>
+  );
+}
+
+function QuorumAttempt({ attempt, index }) {
+  const [open, setOpen] = useState(false);
+  const votes = attempt.checks.filter((c) => c.check.startsWith("Vote from"));
+  return (
+    <article className={`attempt ${attempt.accepted ? "attempt-ok" : "attempt-bad"}`} style={{ "--d": `${index * 350}ms` }}>
+      <header>
+        <span className="attempt-n">{index + 1}</span>
+        <div><h4>{attempt.title}</h4><p>{attempt.how}</p></div>
+        {attempt.accepted ? <span className="lab-tag tag-pass"><Check size={13} /> Approved</span>
+          : <span className="lab-tag tag-stop"><ShieldCheck size={13} /> Refused</span>}
+      </header>
+      <div className="qa-row">
+        <div className="qa-votes">
+          {votes.map((v, i) => (
+            <span key={i} className={`qa-vote ${v.ok ? "ok" : "bad"}`} title={v.detail}>
+              {v.ok ? <Check size={12} /> : <X size={12} />} {v.check.replace("Vote from ", "")}
+            </span>
+          ))}
+        </div>
+        <VoteMeter valid={attempt.valid} needed={attempt.needed} />
+      </div>
+      {!attempt.accepted && <p className="why">{(votes.find((v) => !v.ok) || attempt.checks.find((c) => !c.ok))?.detail}</p>}
+      <button type="button" className="link small" onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"} every check</button>
+      {open && <CheckList checks={attempt.checks.map((c) => ({ ...c, ms: attempt.ms / attempt.checks.length }))} />}
+    </article>
+  );
+}
+
+function StealKeyLab() {
+  const lab = useLab("/api/lab/steal-key");
+  const [stolen, setStolen] = useState("duty_engineer");
+  const r = lab.data;
+  const oldRule = r?.attempts[0];
+  const attempts = r?.attempts.slice(1) || [];
+  const blocked = attempts.filter((a) => !a.accepted && !a.title.startsWith("Control")).length;
+  return (
+    <div className="lab-body">
+      <div className="lab-controls">
+        <label className="field">
+          <span>Whose key is stolen?</span>
+          <select value={stolen} onChange={(e) => setStolen(e.target.value)}>
+            {QUORUM_PEOPLE.map((p) => <option key={p.role} value={p.role}>{p.name} ({p.title})</option>)}
+          </select>
+        </label>
+        <StartButton busy={lab.busy} onClick={() => lab.run({ stolen })} />
+      </div>
+      <div className="qg">
+        <div className="qg-root"><KeyRound size={16} /><b>Root key</b><small>ML-DSA-87 · signs the group list and the rule "2 of 3"</small></div>
+        <div className="qg-people">
+          {QUORUM_PEOPLE.map((p) => (
+            <span key={p.role} className={`qg-person ${p.role === stolen ? "stolen" : ""}`}>
+              {p.role === stolen ? <UserX size={18} /> : <Fingerprint size={18} />}
+              <b>{p.name}</b><small>{p.title}</small>
+              <em>{p.role === stolen ? "key stolen" : "own device"}</em>
+            </span>
+          ))}
+          <span className="qg-person attacker"><Swords size={18} /><b>Attacker</b><small>own ML-DSA-65 key</small><em>not in the group</em></span>
+        </div>
+      </div>
+      <ErrorLine error={lab.error} />
+      {r && (
+        <div key={lab.runId} className="lab-result">
+          <div className="hndl">
+            <div className="hndl-col bad">
+              <h4><ShieldOff size={16} /> Old rule: 1 approver</h4>
+              <p className="big-verdict">{oldRule.accepted ? "Approved" : "Refused"}</p>
+              <small>The stolen key alone approved the plan. One laptop was enough.</small>
+            </div>
+            <div className="hndl-col good">
+              <h4><ShieldCheck size={16} /> New rule: 2 of 3</h4>
+              <p className="big-verdict">{blocked} of {attempts.length - 1} blocked</p>
+              <small>Only two real people, each with their own key, could approve.</small>
+            </div>
+          </div>
+          {attempts.map((a, i) => <QuorumAttempt key={a.title} attempt={a} index={i} />)}
+          <div className="flood-stats">
+            <Stat label="Votes needed" value="2 of 3" tone="blue" sub="different people" />
+            <Stat label="Group list signature" value={`${fmt(r.policy.root_signature_bytes)} B`} tone="green" sub="ML-DSA-87 root" />
+            <Stat label="Approval today" value={`${fmt(r.sizes.real_list.bytes)} B`} tone="amber" sub="2 × ML-DSA-65 (real)" />
+          </div>
+          <Verdict ok>
+            With {r.stolen_name}'s key the attacker gets <b>one</b> vote. Every trick to make it count twice was caught by a real ML-DSA check. The same 2-of-3 rule now protects every high-severity incident on the Human approval page.
+          </Verdict>
+          <ThresholdSim sizes={r.sizes} signed={attempts[attempts.length - 1]?.voters} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- audit trail ---------------- */
 function AuditLab() {
   const [state, setState] = useState({ busy: false, data: null, error: "" });
@@ -793,6 +899,29 @@ function AuditLab() {
           </div>
           <article className="attempt attempt-bad"><header><span className="attempt-n">1</span><div><h4>Change a record</h4><p>{d.changed}</p></div><span className="lab-tag tag-stop"><ShieldCheck size={13} /> Detected</span></header><p className="why">{d.result.problems[0]?.reason}</p></article>
           <article className="attempt attempt-bad" style={{ "--d": "450ms" }}><header><span className="attempt-n">2</span><div><h4>Delete the newest record</h4><p>{d.deletion.changed}</p></div><span className={`lab-tag ${d.deletion.result.ok ? "tag-miss" : "tag-stop"}`}>{d.deletion.result.ok ? "Not detected" : <><ShieldCheck size={13} /> Detected</>}</span></header><p className="why">{d.deletion.result.problems[0]?.reason}</p></article>
+          {d.stolen_key?.done && (
+            <article className={`attempt ${d.stolen_key.with_witnesses.ok ? "attempt-ok" : "attempt-bad"}`} style={{ "--d": "900ms" }}>
+              <header>
+                <span className="attempt-n">3</span>
+                <div><h4>Steal the system key, delete records, sign a new count</h4><p>{d.stolen_key.changed}.</p></div>
+                <span className={`lab-tag ${d.stolen_key.with_witnesses.ok ? "tag-miss" : "tag-stop"}`}>{d.stolen_key.with_witnesses.ok ? "Not detected" : <><ShieldCheck size={13} /> Detected</>}</span>
+              </header>
+              <div className="hndl">
+                <div className={`hndl-col ${d.stolen_key.without_witnesses.ok ? "bad" : "good"}`}>
+                  <h4>Signed count only</h4>
+                  <p className="big-verdict">{d.stolen_key.without_witnesses.ok ? "Fooled" : "Caught"}</p>
+                  <small>The attacker holds the key, so the new count looks genuine.</small>
+                </div>
+                <div className={`hndl-col ${d.stolen_key.with_witnesses.ok ? "bad" : "good"}`}>
+                  <h4>+ 2-of-3 witness checkpoint</h4>
+                  <p className="big-verdict">{d.stolen_key.with_witnesses.ok ? "Fooled" : "Caught"}</p>
+                  <small>{d.stolen_key.checkpoint.witnesses.length} ML-DSA-87 witnesses signed {d.stolen_key.checkpoint.count} records.</small>
+                </div>
+              </div>
+              <p className="why">{d.stolen_key.with_witnesses.problems.find((p) => p.reason.includes("witness"))?.reason}</p>
+            </article>
+          )}
+          {d.stolen_key && !d.stolen_key.done && <p className="note">{d.stolen_key.message}</p>}
           <Verdict ok>The real audit trail was not touched. <a href="#/security">See it on the Quantum security page.</a></Verdict>
         </div>
       )}
@@ -800,11 +929,11 @@ function AuditLab() {
   );
 }
 
-const PANELS = { ddos: DdosLab, tamper: TamperLab, replay: ReplayLab, impersonate: ImpersonateLab, harvest: HarvestLab, downgrade: DowngradeLab, brute: BruteLab, audit: AuditLab };
+const PANELS = { ddos: DdosLab, tamper: TamperLab, replay: ReplayLab, impersonate: ImpersonateLab, harvest: HarvestLab, downgrade: DowngradeLab, brute: BruteLab, steal: StealKeyLab, audit: AuditLab };
 
 function Pipeline() {
   const steps = [
-    { icon: TowerControl, title: "Tower", sub: "measures 8 values" },
+    { icon: TowerControl, title: "Tower", sub: "measures 15 values" },
     { icon: Fingerprint, title: "Signs", sub: "ML-DSA-65" },
     { icon: Lock, title: "Locks", sub: "ML-KEM-768 + X25519" },
     { icon: Gauge, title: "Shields", sub: "rate limit, quick check" },
@@ -837,14 +966,14 @@ function AttackLab({ attackId }) {
           <span className="eyebrow light"><Swords size={13} /> ATTACK LAB</span>
           <h1>Try to break it.</h1>
           <p>Pick an attack and press start. Each one runs against a copy of the tower-to-NOC link with the project's <b>real</b> ML-KEM-768, ML-DSA-65, AES-256-GCM and SHA3 code, and shows which shield stopped it.</p>
-          <div className="hero-chips"><span><ShieldCheck size={13} /> 8 attacks</span><span><Lock size={13} /> real crypto checks</span><span><Pause size={13} /> live data untouched</span></div>
+          <div className="hero-chips"><span><ShieldCheck size={13} /> {ATTACKS.length} attacks</span><span><Lock size={13} /> real crypto checks</span><span><Pause size={13} /> live data untouched</span></div>
         </div>
         <Pipeline />
       </section>
 
       <EncryptionWalkthrough towers={towers} />
 
-      <h2 className="lab-section-title"><Swords size={20} /> Now attack it: pick one of 8 attacks</h2>
+      <h2 className="lab-section-title"><Swords size={20} /> Now attack it: pick one of {ATTACKS.length} attacks</h2>
       <nav className="attack-picker" ref={tabsRef} aria-label="Attacks">
         {ATTACKS.map(({ id, icon: Icon, name, short, tone }) => (
           <a key={id} href={`#/lab/${id}`} className={`pick tone-${tone} ${id === selected.id ? "active" : ""}`} aria-current={id === selected.id ? "true" : undefined}>

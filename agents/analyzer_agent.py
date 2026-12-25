@@ -10,12 +10,12 @@ from agents.detection_agent import DetectionOutput
 
 # Rule-based cause families, used when the AI is unavailable.
 CAUSE_FAMILIES = (
-    ("radio interference or poor coverage", {"RSRQ", "SINR", "CQI"},
-     "Low SINR/RSRQ/CQI together usually mean neighbour-cell interference or overshooting coverage."),
-    ("backhaul (transport link) degradation", {"Latency", "PacketLoss"},
-     "High latency with packet loss usually points at a congested or faulty backhaul link."),
-    ("cell congestion (too many users for the capacity)", {"Congestion", "Throughput"},
-     "A high congestion index with falling throughput means demand exceeds the cell capacity."),
+    ("poor coverage or interference", {"Signal", "Dropped", "Handovers"},
+     "Weak signal with dropped connections or many handovers usually means phones sit at the cell edge or see interference."),
+    ("backhaul (transport link) degradation", {"Latency", "Jitter", "Ping"},
+     "High latency, jitter or internet ping usually points at a congested or faulty backhaul link."),
+    ("cell congestion (too many users for the capacity)", {"Congestion", "Download", "Upload", "Video"},
+     "Slow speeds or poor video on a busy cell mean demand exceeds the cell capacity."),
 )
 
 
@@ -25,6 +25,7 @@ class AnalyzerInput(BaseModel):
     worst: KPIValues
     detection: DetectionOutput
     trend: list[KPIReading] = Field(default_factory=list, max_length=8)
+    mix: dict[str, dict[str, int]] = Field(default_factory=dict)
 
 
 class KPIEvidence(BaseModel):
@@ -63,12 +64,12 @@ def rule_based_analysis(payload: AnalyzerInput, message: str | None) -> Analyzer
         names = " and ".join(name for name, _, _ in causes[:2])
         likely = f"Likely {names}. {causes[0][2]}"
     else:
-        likely = "No single cause stands out; the KPIs are close to their thresholds."
+        likely = "No single cause stands out; the KPIs are close to normal."
     evidence = [
         KPIEvidence(
             kpi=item.metric,
             value=kpis[item.metric],
-            reason=f"{item.label}: {kpis[item.metric]:g} vs threshold {item.operator} {item.threshold:g}.",
+            reason=f"{item.label}: {kpis[item.metric]:g}, normally about {item.normal:g}.",
         )
         for item in payload.detection.breaches[:4]
     ]
@@ -84,7 +85,7 @@ def rule_based_analysis(payload: AnalyzerInput, message: str | None) -> Analyzer
 
 class AnalyzerAgent(LLMBaseAgent):
     name = "AnalyzerAgent"
-    role = "AI: explains the likely cause of the incident from the window KPIs, breaches and recent trend."
+    role = "AI: explains the likely cause of the incident from the window KPIs, the bad KPIs and the recent trend."
     input_model = AnalyzerInput
     output_model = AnalyzerOutput
 
@@ -94,10 +95,12 @@ class AnalyzerAgent(LLMBaseAgent):
     async def process(self, payload: AnalyzerInput) -> AnalyzerOutput:
         kpis = payload.reading.kpis.model_dump()
         prompt = json.dumps({
-            "tower": payload.detection.tower_name,
+            "location": payload.detection.tower_name,
             "window_average_kpis": kpis,
             "worst_value_in_window": payload.worst.model_dump(),
-            "threshold_breaches": [item.model_dump() for item in payload.detection.breaches],
+            "kpis_judged_bad": [item.model_dump() for item in payload.detection.breaches],
+            "detector_reason": payload.detection.reason,
+            "phones_in_window": payload.mix,
             "forecast_warnings": [item.model_dump() for item in payload.detection.predicted],
             "previous_windows": [item.kpis.model_dump() for item in payload.trend],
         }, default=str)

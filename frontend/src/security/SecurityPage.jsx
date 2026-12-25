@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, Bot, Check, FileLock2, FlaskConical, Link2, Loader2, LockKeyhole, PenLine, RadioTower, ShieldCheck, UserCheck, X } from "lucide-react";
+import { AlertTriangle, Bot, Check, FileLock2, FlaskConical, KeyRound, Link2, Loader2, LockKeyhole, PenLine, RadioTower, ShieldCheck, UserCheck, Users, X } from "lucide-react";
 import { PageHeader, TableScroll } from "../ui.jsx";
 import { SectionTitle } from "../help/Help.jsx";
 import { api, clock, usePolling } from "../api.js";
@@ -96,7 +96,8 @@ function AuditTrail() {
           {result.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
           <div>
             {check.kind === "tamper-test" && <><b>Changed:</b> {check.data.changed}. {check.data.message}<br />
-              <b>Also tried:</b> {check.data.deletion.changed}: {check.data.deletion.result.ok ? "not detected" : `detected (${check.data.deletion.result.problems[0].reason})`}.<br /></>}
+              <b>Also tried:</b> {check.data.deletion.changed}: {check.data.deletion.result.ok ? "not detected" : `detected (${check.data.deletion.result.problems[0].reason})`}.<br />
+              {check.data.stolen_key?.done && <><b>With the stolen system key:</b> {check.data.stolen_key.changed}: {check.data.stolen_key.with_witnesses.ok ? "not detected" : `detected by the witness checkpoint (${check.data.stolen_key.with_witnesses.problems.find((p) => p.reason.includes("witness"))?.reason})`}.<br /></>}</>}
             <b>{result.summary}</b>
             {result.problems.length > 0 && <ul className="plain-list">{result.problems.map((p, i) => <li key={i}>Record #{p.seq}: {p.reason}</li>)}</ul>}
           </div>
@@ -128,19 +129,60 @@ function AuditTrail() {
   );
 }
 
+function GroupChecks() {
+  const { data } = usePolling("/api/security/quorum", 5000);
+  if (!data) return null;
+  const latest = data.checkpoints[0];
+  return (
+    <section className="panel">
+      <SectionTitle eyebrow="ML-DSA-87 root · ML-DSA-65 votes" title="No single key can approve or rewrite history" topic="post-quantum-crypto" />
+      <p className="small muted">Idea from threshold ML-DSA research: split trust between several people and machines. Both checks below are real FIPS 204 signatures.</p>
+      <div className="two-col">
+        <div className="qbox">
+          <div className="qbox-head"><span><Users size={15} /> <b>Approval group</b> · {data.rule} for high-severity incidents</span></div>
+          <div className="qbox-people">
+            {data.policy.members.map((m) => (
+              <span key={m.role} className="qbox-person"><b>{m.name}</b><small>{m.role.replaceAll("_", " ")}</small><em><code>{m.fingerprint}</code></em></span>
+            ))}
+          </div>
+          <p><KeyRound size={12} /> The member list and the rule are signed by the root key <code>{data.policy.root_fingerprint}</code> ({data.policy.root_algorithm}, {data.policy.signature_bytes.toLocaleString()}-byte signature). A key that is not on the list is never counted.</p>
+        </div>
+        <div className="qbox">
+          <div className="qbox-head"><span><FileLock2 size={15} /> <b>Witness checkpoints</b> · {data.witnesses.threshold} of {data.witnesses.names.length} ({data.witnesses.algorithm})</span></div>
+          {latest ? (
+            <>
+              <p>Latest: <b>{latest.count}</b> of {data.records} records covered, signed {clock(latest.at)} by {latest.witnesses.length} witnesses ({latest.signature_bytes.toLocaleString()} bytes) after <code>{latest.window}</code>.</p>
+              <div className="qbox-people">
+                {data.witnesses.names.map((w) => (
+                  <span key={w} className={`qbox-person ${latest.witnesses.includes(w) ? "signed" : ""}`}><b>{w === "witness-noc" ? "NOC" : w.replace("witness-", "").replace(/^./, (c) => c.toUpperCase())}</b><small>witness</small><em>{latest.witnesses.includes(w) ? <><Check size={11} /> signed</> : "missing"}</em></span>
+                ))}
+              </div>
+              <p>Someone who steals the agents' key still cannot delete records under a checkpoint. Records added since then wait for the next one (one 15-minute window).</p>
+            </>
+          ) : <p>No checkpoint yet. Process a capture file on the Operations page.</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Keys() {
   const { data } = usePolling("/api/security/keys", 60000);
   if (!data) return null;
   return (
     <section className="panel">
       <SectionTitle eyebrow="Who signs" title="Signing keys" topic="post-quantum-crypto" />
-      <p className="small muted">One ML-DSA-65 key pair per person and per tower, plus one for the agents. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code.</p>
+      <p className="small muted">One ML-DSA-65 key pair per person and per tower, plus one for the agents. The long-lived root and witness keys use the stronger ML-DSA-87. Private keys stay on the server in <code>data/keys/</code> (never uploaded to git); people unlock theirs with their approver code. Each key should be renewed after {data.signers[0]?.age?.limit?.toLocaleString() ?? "1,024"} fifteen-minute windows (about 10.7 days).</p>
       <TableScroll label="Signing keys">
         <table className="table">
-          <thead><tr><th>Name</th><th>Role</th><th>Public key fingerprint</th><th>Public key size</th></tr></thead>
+          <thead><tr><th>Name</th><th>Role</th><th>Algorithm</th><th>Public key fingerprint</th><th>Public key size</th><th>Key age</th></tr></thead>
           <tbody>
-            {data.signers.map((s) => <tr key={s.role}><td><b>{s.name}</b></td><td>{s.title}</td><td><code>{s.fingerprint}</code></td><td>{s.public_key_bytes.toLocaleString()} bytes</td></tr>)}
-            <tr><td><b>NOC receiver</b></td><td>Decrypts tower KPI files (ML-KEM-768 + X25519)</td><td><code>{data.noc.fingerprint}</code></td><td>{data.noc.public_key_bytes.toLocaleString()} bytes</td></tr>
+            {data.signers.map((s) => (
+              <tr key={s.role}><td><b>{s.name}</b></td><td>{s.title}</td><td><small>{s.algorithm}</small></td><td><code>{s.fingerprint}</code></td><td>{s.public_key_bytes.toLocaleString()} bytes</td>
+                <td>{s.age && <span className={`key-age ${s.age.rotate_due ? "due" : ""}`} title={`${s.age.signatures_this_run} signatures since the API started`}>
+                  <i style={{ width: `${Math.max(3, s.age.used_pct)}%` }} /><small>{s.age.rotate_due ? "renew now" : `${s.age.windows.toLocaleString()} of ${s.age.limit.toLocaleString()} windows`}</small></span>}</td></tr>
+            ))}
+            <tr><td><b>NOC receiver</b></td><td>Decrypts tower KPI files</td><td><small>ML-KEM-768 + X25519</small></td><td><code>{data.noc.fingerprint}</code></td><td>{data.noc.public_key_bytes.toLocaleString()} bytes</td><td>—</td></tr>
           </tbody>
         </table>
       </TableScroll>
@@ -165,7 +207,7 @@ function TowerLink() {
                   <td><FileLock2 size={12} /> {t.file}</td><td>{clock(t.processed_at)}</td>
                   <td>{t.plaintext_bytes.toLocaleString()} B</td><td>{t.envelope_bytes.toLocaleString()} B</td><td>+{t.overhead_bytes.toLocaleString()} B</td>
                   <td>{t.seal_ms} ms</td><td>{t.open_ms} ms</td>
-                  <td>{t.signed_by.map((id) => id.replace("tower-", "T")).join(", ")}</td>
+                  <td>{t.signed_by.length} sites</td>
                   <td>{t.verified ? <span className="ok"><Check size={12} /> intact</span> : <span className="bad"><X size={12} /> refused</span>}</td>
                 </tr>
               ))}
@@ -253,6 +295,7 @@ function SecurityPage() {
     <div className="page">
       <SecurityIntro />
       <AuditTrail />
+      <GroupChecks />
       <TowerLink />
       <RiskCheck />
       <Keys />

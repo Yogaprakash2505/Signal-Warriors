@@ -1,175 +1,419 @@
 {
-  "note": "Synthetic demo layout. The KPI CSVs have no coordinates, links, sectors or population data, so this file supplies a plausible layout for the routing, placement and spectrum planners. Replace it with real network inventory and demand data before relying on the results.",
-  "area_km": [
-    24,
-    24
-  ],
+  "note": "The city coordinates are real. Everything else here is ASSUMED, because the KPI workbooks have no links, sites or population data: the core in Singapore, the links and their capacities, the city districts, the neighbour sites and the small cells. x and y are positions on a schematic picture, not a map to scale. Replace this file with real network inventory before relying on the results.",
   "core": {
     "id": "core",
-    "name": "Core network",
-    "x": 12,
-    "y": 13
+    "name": "Core (Singapore)",
+    "lat": 1.35,
+    "lon": 103.82,
+    "x": 66,
+    "y": 58
   },
   "towers": [
     {
-      "id": "tower-1",
-      "x": 12,
-      "y": 11,
-      "cell_capacity_mbps": 220,
+      "id": "chennai",
+      "lat": 13.08,
+      "lon": 80.27,
+      "x": 40,
+      "y": 64,
+      "tile": [
+        0,
+        1
+      ],
       "sector_azimuths": [
         0,
         120,
         240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0.5,
+          "dy": 0.5,
+          "weight": 1,
+          "spread_km": 2.0
+        },
+        {
+          "name": "south",
+          "dx": 1.5,
+          "dy": -4.2,
+          "weight": 0.5,
+          "spread_km": 1.3
+        },
+        {
+          "name": "west",
+          "dx": -4.5,
+          "dy": 1,
+          "weight": 0.35,
+          "spread_km": 1.2
+        }
       ]
     },
     {
-      "id": "tower-2",
-      "x": 12,
-      "y": 19,
-      "cell_capacity_mbps": 220,
+      "id": "delhi",
+      "lat": 28.61,
+      "lon": 77.21,
+      "x": 30,
+      "y": 18,
+      "tile": [
+        0,
+        0
+      ],
       "sector_azimuths": [
         0,
         120,
         240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": -0.5,
+          "dy": 0,
+          "weight": 1,
+          "spread_km": 2.2
+        },
+        {
+          "name": "south-west",
+          "dx": -3.8,
+          "dy": -3.8,
+          "weight": 0.5,
+          "spread_km": 1.4
+        },
+        {
+          "name": "east",
+          "dx": 4.4,
+          "dy": 1.5,
+          "weight": 0.4,
+          "spread_km": 1.2
+        }
       ]
     },
     {
-      "id": "tower-3",
-      "x": 19,
-      "y": 12,
-      "cell_capacity_mbps": 220,
+      "id": "kolkata",
+      "lat": 22.57,
+      "lon": 88.36,
+      "x": 50,
+      "y": 32,
+      "tile": [
+        1,
+        1
+      ],
       "sector_azimuths": [
         0,
         120,
         240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0,
+          "dy": 0.5,
+          "weight": 1,
+          "spread_km": 2.0
+        },
+        {
+          "name": "north-east",
+          "dx": 3.8,
+          "dy": 3.6,
+          "weight": 0.5,
+          "spread_km": 1.3
+        },
+        {
+          "name": "west",
+          "dx": -4.4,
+          "dy": -0.5,
+          "weight": 0.3,
+          "spread_km": 1.1
+        }
       ]
     },
     {
-      "id": "tower-4",
-      "x": 5,
-      "y": 12,
-      "cell_capacity_mbps": 220,
+      "id": "mumbai",
+      "lat": 19.08,
+      "lon": 72.88,
+      "x": 24,
+      "y": 48,
+      "tile": [
+        1,
+        0
+      ],
       "sector_azimuths": [
         0,
         120,
         240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0.3,
+          "dy": -0.5,
+          "weight": 1,
+          "spread_km": 2.0
+        },
+        {
+          "name": "north",
+          "dx": 0.5,
+          "dy": 4.5,
+          "weight": 0.6,
+          "spread_km": 1.3
+        },
+        {
+          "name": "east",
+          "dx": 4.4,
+          "dy": -3.2,
+          "weight": 0.35,
+          "spread_km": 1.2
+        }
+      ]
+    },
+    {
+      "id": "berlin",
+      "lat": 52.52,
+      "lon": 13.4,
+      "x": 8,
+      "y": 24,
+      "tile": [
+        2,
+        0
+      ],
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0,
+          "dy": 0,
+          "weight": 1,
+          "spread_km": 2.2
+        },
+        {
+          "name": "south",
+          "dx": -0.5,
+          "dy": -4.4,
+          "weight": 0.35,
+          "spread_km": 1.3
+        },
+        {
+          "name": "north-west",
+          "dx": -3.9,
+          "dy": 3.5,
+          "weight": 0.35,
+          "spread_km": 1.3
+        }
+      ]
+    },
+    {
+      "id": "new-york",
+      "lat": 40.71,
+      "lon": -74.01,
+      "x": 20,
+      "y": 90,
+      "tile": [
+        2,
+        1
+      ],
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": -0.5,
+          "dy": 0.5,
+          "weight": 1,
+          "spread_km": 2.1
+        },
+        {
+          "name": "east",
+          "dx": 4.3,
+          "dy": -1.5,
+          "weight": 0.6,
+          "spread_km": 1.4
+        },
+        {
+          "name": "north",
+          "dx": 1.5,
+          "dy": 4.5,
+          "weight": 0.35,
+          "spread_km": 1.2
+        }
+      ]
+    },
+    {
+      "id": "san-francisco",
+      "lat": 37.77,
+      "lon": -122.42,
+      "x": 64,
+      "y": 90,
+      "tile": [
+        3,
+        1
+      ],
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0.5,
+          "dy": 1.0,
+          "weight": 1,
+          "spread_km": 1.9
+        },
+        {
+          "name": "south",
+          "dx": 0.5,
+          "dy": -4.4,
+          "weight": 0.45,
+          "spread_km": 1.3
+        },
+        {
+          "name": "east",
+          "dx": 4.5,
+          "dy": 2.5,
+          "weight": 0.35,
+          "spread_km": 1.1
+        }
+      ]
+    },
+    {
+      "id": "tokyo",
+      "lat": 35.68,
+      "lon": 139.69,
+      "x": 90,
+      "y": 40,
+      "tile": [
+        3,
+        0
+      ],
+      "sector_azimuths": [
+        0,
+        120,
+        240
+      ],
+      "districts": [
+        {
+          "name": "centre",
+          "dx": 0,
+          "dy": 0,
+          "weight": 1,
+          "spread_km": 2.3
+        },
+        {
+          "name": "west",
+          "dx": -4.4,
+          "dy": 0.8,
+          "weight": 0.5,
+          "spread_km": 1.4
+        },
+        {
+          "name": "south",
+          "dx": 0.8,
+          "dy": -4.4,
+          "weight": 0.4,
+          "spread_km": 1.3
+        }
       ]
     }
   ],
   "links": [
     {
-      "from": "tower-1",
+      "from": "chennai",
       "to": "core",
+      "type": "subsea",
+      "capacity_mbps": 2000
+    },
+    {
+      "from": "mumbai",
+      "to": "core",
+      "type": "subsea",
+      "capacity_mbps": 1500
+    },
+    {
+      "from": "kolkata",
+      "to": "core",
+      "type": "subsea",
+      "capacity_mbps": 1200
+    },
+    {
+      "from": "tokyo",
+      "to": "core",
+      "type": "subsea",
+      "capacity_mbps": 2000
+    },
+    {
+      "from": "san-francisco",
+      "to": "core",
+      "type": "subsea",
+      "capacity_mbps": 1200
+    },
+    {
+      "from": "delhi",
+      "to": "mumbai",
       "type": "fiber",
-      "capacity_mbps": 150,
-      "base_latency_ms": 1.0
+      "capacity_mbps": 1000
     },
     {
-      "from": "tower-2",
-      "to": "core",
+      "from": "delhi",
+      "to": "kolkata",
       "type": "fiber",
-      "capacity_mbps": 300,
-      "base_latency_ms": 2.0
+      "capacity_mbps": 1000
     },
     {
-      "from": "tower-3",
-      "to": "core",
+      "from": "kolkata",
+      "to": "chennai",
       "type": "fiber",
-      "capacity_mbps": 300,
-      "base_latency_ms": 2.0
+      "capacity_mbps": 1000
     },
     {
-      "from": "tower-4",
-      "to": "core",
-      "type": "microwave",
-      "capacity_mbps": 200,
-      "base_latency_ms": 3.0
+      "from": "chennai",
+      "to": "mumbai",
+      "type": "fiber",
+      "capacity_mbps": 1000
     },
     {
-      "from": "tower-1",
-      "to": "tower-2",
-      "type": "microwave",
-      "capacity_mbps": 150,
-      "base_latency_ms": 2.0
+      "from": "berlin",
+      "to": "mumbai",
+      "type": "subsea",
+      "capacity_mbps": 1500
     },
     {
-      "from": "tower-1",
-      "to": "tower-3",
-      "type": "microwave",
-      "capacity_mbps": 150,
-      "base_latency_ms": 2.0
+      "from": "berlin",
+      "to": "new-york",
+      "type": "subsea",
+      "capacity_mbps": 800
     },
     {
-      "from": "tower-1",
-      "to": "tower-4",
-      "type": "microwave",
-      "capacity_mbps": 100,
-      "base_latency_ms": 2.5
+      "from": "new-york",
+      "to": "san-francisco",
+      "type": "fiber",
+      "capacity_mbps": 1000
     },
     {
-      "from": "tower-2",
-      "to": "tower-3",
-      "type": "microwave",
-      "capacity_mbps": 100,
-      "base_latency_ms": 3.0
-    },
-    {
-      "from": "tower-2",
-      "to": "tower-4",
-      "type": "microwave",
-      "capacity_mbps": 100,
-      "base_latency_ms": 3.0
+      "from": "san-francisco",
+      "to": "tokyo",
+      "type": "subsea",
+      "capacity_mbps": 1000
     }
   ],
-  "population_centres": [
-    {
-      "name": "City centre",
-      "x": 12,
-      "y": 12,
-      "weight": 1.0,
-      "spread_km": 3.0
-    },
-    {
-      "name": "North suburb",
-      "x": 11,
-      "y": 19,
-      "weight": 0.55,
-      "spread_km": 2.5
-    },
-    {
-      "name": "East industrial park",
-      "x": 19,
-      "y": 11,
-      "weight": 0.45,
-      "spread_km": 2.0
-    },
-    {
-      "name": "West town",
-      "x": 5,
-      "y": 13,
-      "weight": 0.35,
-      "spread_km": 2.0
-    },
-    {
-      "name": "South new development",
-      "x": 13,
-      "y": 4,
-      "weight": 0.45,
-      "spread_km": 2.5
-    },
-    {
-      "name": "North-east village",
-      "x": 20,
-      "y": 20,
-      "weight": 0.25,
-      "spread_km": 1.5
-    }
-  ],
-  "planning": {
+  "link_delay": {
+    "route_factor": 1.3,
+    "km_per_ms": 200,
+    "queue_ms": 2.0
+  },
+  "placement": {
+    "tile_km": 12,
     "grid_step_km": 1.0,
     "candidate_step_km": 3.0,
-    "macro_radius_km": 4.5,
-    "emergency_radius_km": 3.0
+    "macro_radius_km": 4.0,
+    "emergency_radius_km": 3.5,
+    "signal_exponent": 3.5
   },
   "spectrum": {
     "band": "n78 (3.5 GHz)",
@@ -190,42 +434,60 @@
       "service_distance_km": 0.15
     }
   },
-  "small_cells": [
-    {
-      "id": "small-1",
-      "x": 11.2,
-      "y": 11.8,
-      "demand_mbps": 35
-    },
-    {
-      "id": "small-2",
-      "x": 12.8,
-      "y": 11.8,
-      "demand_mbps": 35
-    },
-    {
-      "id": "small-3",
-      "x": 12.0,
-      "y": 12.7,
-      "demand_mbps": 40
-    },
-    {
-      "id": "small-4",
-      "x": 11.3,
-      "y": 13.3,
-      "demand_mbps": 30
-    },
-    {
-      "id": "small-5",
-      "x": 12.7,
-      "y": 13.3,
-      "demand_mbps": 30
-    },
-    {
-      "id": "small-6",
-      "x": 12.4,
-      "y": 10.2,
-      "demand_mbps": 25
-    }
-  ]
+  "city_cells": {
+    "area_km": 12,
+    "neighbour_traffic_share": 0.7,
+    "neighbours": [
+      {
+        "id": "n1",
+        "name": "Neighbour 1",
+        "dx": -4.0,
+        "dy": 2.0
+      },
+      {
+        "id": "n2",
+        "name": "Neighbour 2",
+        "dx": 3.6,
+        "dy": -2.6
+      }
+    ],
+    "small_cells": [
+      {
+        "id": "small-1",
+        "dx": -0.8,
+        "dy": 0.8,
+        "traffic_share": 0.07
+      },
+      {
+        "id": "small-2",
+        "dx": 0.8,
+        "dy": 0.8,
+        "traffic_share": 0.07
+      },
+      {
+        "id": "small-3",
+        "dx": 0,
+        "dy": 1.7,
+        "traffic_share": 0.08
+      },
+      {
+        "id": "small-4",
+        "dx": -0.7,
+        "dy": 2.3,
+        "traffic_share": 0.06
+      },
+      {
+        "id": "small-5",
+        "dx": 0.7,
+        "dy": 2.3,
+        "traffic_share": 0.06
+      },
+      {
+        "id": "small-6",
+        "dx": 0.4,
+        "dy": -0.8,
+        "traffic_share": 0.05
+      }
+    ]
+  }
 }

@@ -5,7 +5,15 @@ from collections import defaultdict
 import numpy as np
 from fastapi.testclient import TestClient
 
-from agents.network_model import load_topology, recent_tower_state
+from agents.network_model import (
+    city_tiles,
+    distance_km,
+    get_scenario,
+    load_topology,
+    recent_tower_state,
+    scenario_topology,
+    tower_layout,
+)
 from agents.placement_agent import (
     _covers,
     _solve_max_cover,
@@ -15,15 +23,37 @@ from agents.placement_agent import (
 )
 from agents.routing_agent import CONGESTED_UTILISATION, plan_routing
 from agents.spectrum_agent import _Evaluator, channel_blocks, plan_spectrum
+from api.data_sources import TOWERS
 from api.main import app
 
 
-def calm_state(throughput: float = 10.0) -> dict:
+def calm_state(download: float = 10.0) -> dict:
     state = recent_tower_state()
     return {
-        tower_id: {**values, "Throughput": throughput, "Congestion": 0.2}
+        tower_id: {**values, "Download": download, "Congestion": 1.2}
         for tower_id, values in state.items()
     }
+
+
+class LocationDataTest(unittest.TestCase):
+    def test_planning_uses_the_eight_locations_and_their_current_kpis(self):
+        self.assertEqual(list(tower_layout()), list(TOWERS))
+        state = recent_tower_state()
+        loads = {route.tower_id: route.load_mbps for route in plan_routing().routes}
+        self.assertEqual(loads, {tower_id: state[tower_id]["Download"] for tower_id in TOWERS})
+
+    def test_link_delay_follows_the_real_distance(self):
+        layout = tower_layout()
+        self.assertAlmostEqual(distance_km(layout["berlin"], layout["new-york"]), 6385, delta=30)
+        links = {(link["from"], link["to"]): link for link in load_topology()["links"]}
+        self.assertGreater(links["berlin", "new-york"]["base_latency_ms"], 4 * links["delhi", "mumbai"]["base_latency_ms"])
+
+    def test_weaker_signal_shrinks_the_reach_of_a_site(self):
+        state = recent_tower_state()
+        topology = scenario_topology(get_scenario("current"))
+        before = city_tiles(topology, state)["sites"]["tokyo"]["radius_km"]
+        state["tokyo"]["Signal"] -= 6
+        self.assertLess(city_tiles(topology, state)["sites"]["tokyo"]["radius_km"], before)
 
 
 class RoutingTest(unittest.TestCase):
@@ -48,11 +78,11 @@ class RoutingTest(unittest.TestCase):
             key = tuple(sorted((link.source, link.target)))
             self.assertAlmostEqual(loads[key], link.load_mbps, delta=0.1)
 
-    def test_congested_tower_gets_offload_and_reroute_advice(self):
-        result = plan_routing()
+    def test_congested_location_gets_shaping_and_reroute_advice(self):
+        result = plan_routing(scenario_id="stadium")
         kinds = {(item.kind, item.tower_id) for item in result.recommendations}
-        self.assertIn(("reroute", "tower-1"), kinds)
-        self.assertIn(("offload", "tower-1"), kinds)
+        self.assertIn(("reroute", "mumbai"), kinds)
+        self.assertIn(("shaping", "mumbai"), kinds)
         self.assertEqual(result.recommendations[0].priority, "high")
 
     def test_light_traffic_stays_on_shortest_paths_without_advice(self):
@@ -63,12 +93,12 @@ class RoutingTest(unittest.TestCase):
 
 class PlacementTest(unittest.TestCase):
     def test_planning_reaches_target_with_the_fewest_sites(self):
-        result = plan_placement(target_coverage=0.95)
+        result = plan_placement(target_coverage=0.8)
         self.assertEqual(result.mode, "planning")
         self.assertTrue(result.target_met)
-        self.assertGreaterEqual(result.coverage_after, 0.95)
+        self.assertGreaterEqual(result.coverage_after, 0.8)
         self.assertTrue(result.solver.startswith("milp"))
-        fewer = plan_placement(target_coverage=0.95, max_new_sites=len(result.new_sites) - 1)
+        fewer = plan_placement(target_coverage=0.8, max_new_sites=len(result.new_sites) - 1)
         self.assertFalse(fewer.target_met)
 
     def test_new_sites_are_listed_largest_contribution_first(self):
@@ -76,26 +106,32 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(shares, sorted(shares, reverse=True))
 
     def test_disaster_mode_restores_pre_failure_coverage(self):
-        result = plan_placement(failed_towers=["tower-1"])
+        result = plan_placement(failed_towers=["tokyo"])
         self.assertEqual(result.mode, "disaster")
         self.assertLess(result.coverage_before, result.baseline_coverage)
         self.assertAlmostEqual(result.target_coverage, result.baseline_coverage, delta=0.001)
         self.assertTrue(result.target_met)
         self.assertTrue(all(site.kind == "emergency" for site in result.new_sites))
-        failed = next(site for site in result.sites if site.id == "tower-1")
+        failed = next(site for site in result.sites if site.id == "tokyo")
         self.assertEqual(failed.kind, "failed")
-        self.assertEqual(result.radius_km, load_topology()["planning"]["emergency_radius_km"])
+        self.assertEqual(result.radius_km, load_topology()["placement"]["emergency_radius_km"])
+
+    def test_a_site_never_covers_another_city(self):
+        result = plan_placement(failed_towers=["tokyo"], max_new_sites=0)
+        by_city = {city.id: city.coverage_after for city in result.cities}
+        self.assertEqual(by_city["tokyo"], 0)
+        self.assertGreater(by_city["berlin"], 0.5)
 
     def test_unknown_failed_tower_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Unknown tower"):
+        with self.assertRaisesRegex(ValueError, "Unknown location"):
             plan_placement(failed_towers=["tower-9"])
 
     def test_milp_is_at_least_as_good_as_greedy(self):
-        topology = load_topology()
+        topology = city_tiles(scenario_topology(get_scenario("current")), recent_tower_state())
         points, demand = demand_grid(topology)
         candidates = candidate_sites(topology)
         radius = topology["planning"]["macro_radius_km"]
-        matrix = np.array([_covers(points, tuple(site), radius) for site in candidates])
+        matrix = np.array([_covers(points, tuple(site), radius, topology["planning"]["tile_km"]) for site in candidates])
         base = np.zeros(len(points), dtype=bool)
         chosen, solver = _solve_max_cover(demand, base, matrix, 3)
         optimal = float(demand[matrix[chosen].any(axis=0)].sum())
@@ -115,6 +151,15 @@ class SpectrumTest(unittest.TestCase):
         self.assertGreaterEqual(optimised.demand_served, reuse1.demand_served)
         chosen = next(option for option in result.options if option.subbands == result.subbands)
         self.assertEqual(chosen.objective, max(option.objective for option in result.options))
+
+    def test_each_location_is_planned_with_its_own_values(self):
+        state = recent_tower_state()
+        for location in TOWERS:
+            result = plan_spectrum(location=location)
+            self.assertEqual(result.kpis["Download"], state[location]["Download"])
+            self.assertEqual({cell.tower_id for cell in result.cells} - {None}, {location, "n1", "n2"})
+        with self.assertRaisesRegex(ValueError, "Unknown location"):
+            plan_spectrum(location="paris")
 
     def test_single_band_plan_is_reuse_1(self):
         result = plan_spectrum(subbands=1)
@@ -153,8 +198,8 @@ class NetworkApiTest(unittest.TestCase):
         for path in (
             "/api/network/topology",
             "/api/network/routing?traffic_scale=1.3",
-            "/api/network/placement?failed=tower-2",
-            "/api/network/spectrum?subbands=2",
+            "/api/network/placement?failed=delhi",
+            "/api/network/spectrum?subbands=2&location=tokyo",
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
@@ -163,6 +208,7 @@ class NetworkApiTest(unittest.TestCase):
         self.assertEqual(self.client.get("/api/network/placement?failed=tower-9").status_code, 404)
         self.assertEqual(self.client.get("/api/network/routing?traffic_scale=9").status_code, 422)
         self.assertEqual(self.client.get("/api/network/spectrum?subbands=9").status_code, 422)
+        self.assertEqual(self.client.get("/api/network/spectrum?location=paris").status_code, 404)
 
     def test_planners_appear_in_the_agent_catalog(self):
         names = {agent["name"] for agent in self.client.get("/api/ops/agents").json()}

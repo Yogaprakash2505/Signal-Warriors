@@ -7,9 +7,14 @@ in verify(). A signed head (record count + newest hash) is renewed with every
 record, so deleting records from the end is caught too. "Start over" does not
 clear the trail; it adds a record saying who did it.
 
-The trail and its head are kept in memory, like the rest of the demo. In a real
-system the head would also be sent to a separate machine, because someone who
-controls this server could put back an older trail together with its older head.
+The head is signed by one key (the "system" key). Someone who steals that key
+could delete the newest records and sign a new head. So every 15-minute
+window, 2 of 3 ML-DSA-87 witness keys also sign a checkpoint (agents/quorum.py):
+records covered by a checkpoint cannot be removed or changed without two
+witness keys as well.
+
+The trail, its head and checkpoints are kept in memory, like the rest of the
+demo. In a real system each witness would run on a separate machine.
 """
 
 import base64
@@ -21,8 +26,10 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 
 from agents.pq_crypto import SIGNATURE_ALGORITHM, canonical, signer, verify_signature
+from agents.quorum import WITNESS_THRESHOLD, Checkpoint, checkpoint_witnesses, make_checkpoint, witness_keys
 
 GENESIS = "0" * 64
+_KEEP = object()  # "use the trail's own head / checkpoint"
 HEAD_IDENTITY = "system"
 HEAD_CONTEXT = b"signal-warriors/audit-head/v1"
 
@@ -81,6 +88,7 @@ class AuditTrail:
     def __init__(self):
         self.records: list[AuditRecord] = []
         self.head: TrailHead | None = None
+        self.checkpoints: list[Checkpoint] = []
         self.public_keys: dict[str, tuple[str, bytes]] = {}  # key fingerprint -> (owner, public key)
         self._lock = threading.Lock()
 
@@ -108,6 +116,33 @@ class AuditTrail:
             self.records.append(record)
             self.head = head
             return record
+
+    def checkpoint(self, window: str = "") -> Checkpoint | None:
+        """Witnesses sign the current record count and newest hash (once per 15-minute window)."""
+        with self._lock:
+            if not self.records:
+                return None
+            if self.checkpoints and self.checkpoints[-1].count == len(self.records):
+                return self.checkpoints[-1]
+            count, last_hash = len(self.records), self.records[-1].hash
+        checkpoint = make_checkpoint(count, last_hash, window)
+        with self._lock:
+            self.checkpoints.append(checkpoint)
+            del self.checkpoints[:-50]
+        return checkpoint
+
+    def _check_checkpoint(self, records: list[AuditRecord], checkpoint: Checkpoint | None) -> str | None:
+        if checkpoint is None:
+            return None
+        good = checkpoint_witnesses(checkpoint, witness_keys())
+        if len(good) < WITNESS_THRESHOLD:
+            return f"the witness checkpoint has {len(good)} valid witness signature(s); {WITNESS_THRESHOLD} are needed"
+        if len(records) < checkpoint.count:
+            return (f"{checkpoint.count - len(records)} record(s) deleted below a witness checkpoint: "
+                    f"{WITNESS_THRESHOLD} witnesses signed {checkpoint.count} records, {len(records)} are left")
+        if records[checkpoint.count - 1].hash != checkpoint.last_hash:
+            return f"record #{checkpoint.count} is not the one the witnesses signed (history was rewritten)"
+        return None
 
     def for_incident(self, incident_id: str) -> list[AuditRecord]:
         return [record for record in self.records if record.incident_id == incident_id]
@@ -143,9 +178,11 @@ class AuditTrail:
             return "the newest record is not the one that was signed last"
         return None
 
-    def verify(self, records: list[AuditRecord] | None = None) -> dict:
+    def verify(self, records: list[AuditRecord] | None = None, head=_KEEP, checkpoint=_KEEP) -> dict:
         with self._lock:
-            records, head = list(self.records if records is None else records), self.head
+            records = list(self.records if records is None else records)
+            head = self.head if head is _KEEP else head
+            checkpoint = (self.checkpoints[-1] if self.checkpoints else None) if checkpoint is _KEEP else checkpoint
         problems, previous = [], GENESIS
         for index, record in enumerate(records):
             if record.seq != index + 1:
@@ -159,9 +196,13 @@ class AuditTrail:
         reason = self._check_head(records, head)
         if reason:
             problems.append({"seq": head.count if head else len(records), "reason": reason})
+        reason = self._check_checkpoint(records, checkpoint)
+        if reason:
+            problems.append({"seq": checkpoint.count, "reason": reason})
         return {
             "ok": not problems, "checked": len(records), "problems": problems,
             "algorithm": SIGNATURE_ALGORITHM,
+            "checkpoint": checkpoint.public() if checkpoint else None,
             "summary": (f"All {len(records)} records are signed correctly, the chain is unbroken and none are missing."
                         if not problems else f"{len(problems)} problem(s) found in {len(records)} records."),
         }
@@ -186,4 +227,28 @@ class AuditTrail:
             change = f"record #{target.seq} ({target.action}): actor {before} → Someone else"
         result = self.verify(trail)
         return {"done": True, "changed": change, "result": result, "deletion": deletion,
+                "stolen_key": self._stolen_key_test(),
                 "message": "The real trail was not changed; this test edits a copy."}
+
+    def _stolen_key_test(self) -> dict:
+        """The attacker has the system key: they delete records and sign a new, matching head themselves."""
+        with self._lock:
+            trail = copy.deepcopy(self.records)
+            checkpoint = self.checkpoints[-1] if self.checkpoints else None
+        if checkpoint is None or checkpoint.count < 1:
+            return {"done": False, "message": "No witness checkpoint yet. Process a capture file first."}
+        kept = trail[:checkpoint.count - 1]
+        if not kept:
+            return {"done": False, "message": "Not enough records yet."}
+        head_key = signer(HEAD_IDENTITY)  # what the attacker stole
+        forged = TrailHead(count=len(kept), last_hash=kept[-1].hash, fingerprint=head_key.fingerprint)
+        forged.signature = base64.b64encode(head_key.sign(forged.signed_part(), HEAD_CONTEXT)).decode("ascii")
+        removed = len(trail) - len(kept)
+        return {
+            "done": True,
+            "changed": (f"record #{len(trail)} deleted" if removed == 1 else f"{removed} records deleted (#{len(kept) + 1} to #{len(trail)})")
+                       + " and a new record count signed with the stolen system key",
+            "without_witnesses": self.verify(copy.deepcopy(kept), head=forged, checkpoint=None),
+            "with_witnesses": self.verify(copy.deepcopy(kept), head=forged, checkpoint=checkpoint),
+            "checkpoint": checkpoint.public(),
+        }

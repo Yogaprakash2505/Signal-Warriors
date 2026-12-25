@@ -1,25 +1,32 @@
 const HELP_TOPICS = {
   "kpi-analysis": {
     title: "How KPI issues are analyzed",
-    short: "Threshold rules detect breaches; an optional forecast flags likely breaches. The Analyzer explains the KPI pattern.",
+    short: "AI compares each location's KPIs with what is normal and decides if there is a problem. A forecast looks one hour ahead.",
     sections: [
       {
-        title: "Detection",
-        body: "Each demo window contains 15 per-minute samples per tower. The system averages each KPI, then applies these strict rules:",
+        title: "Learning what is normal",
+        body: "There are no hand-written limits. An anomaly model learned from 2,512 older windows of your KPI data: the average of each KPI, how much it varies, and the point that only the worst 10% of windows go past (the learned limit).",
         bullets: [
-          "RSRQ < -15, SINR < 5, CQI < 5",
-          "Latency > 100 ms, packet loss > 5%",
-          "Throughput < 20 Mbps, congestion > 1",
-          "RSRP is displayed but has no detection threshold in this demo.",
+          "Bad when low: signal strength, download speed, upload speed, video quality",
+          "Bad when high: delay, jitter, internet ping, congestion, dropped connections, handovers",
+          "For information only: voice over 5G, phone temperature, battery, data used, connected time",
         ],
       },
       {
-        title: "Cause analysis",
-        body: "The Analyzer receives the breached and forecast KPIs as evidence. Related symptoms help suggest causes—for example, low SINR/RSRQ/CQI can suggest interference; high latency and packet loss can suggest backhaul problems. These are hypotheses, not proof.",
+        title: "The AI decides",
+        body: "For every 15-minute file the AI gets the evidence for all 8 locations in one call. It returns healthy, medium or high, which KPIs are bad, and why. Two checks keep it honest: it can only name KPIs that really are worse than normal, and it cannot lower a window that the anomaly model rates high. If the AI cannot be reached, the anomaly model decides and the page says so.",
       },
       {
-        title: "Forecast and limits",
-        body: "After enough history, a statistical forecast can flag a KPI with at least a 40% chance of breaching within the next hour. The supplied data is static demo data, not live telemetry.",
+        title: "Unusualness score",
+        body: "A score of 90 means this window is worse than 90% of the past windows. It is not a percentage of broken equipment.",
+      },
+      {
+        title: "Cause analysis",
+        body: "The Analyzer receives the bad KPIs as evidence. Weak signal with dropped connections suggests poor coverage; high delay, jitter and ping suggest a slow transport link; congestion with slow speed suggests too many users. These are hypotheses, not proof.",
+      },
+      {
+        title: "Recorded data and the live feed",
+        body: "The 15-minute files hold unchanged rows from your KPI workbooks, played on a demo schedule. The live telemetry panel is simulated around the same averages. It is not radio telemetry, it is checked by the anomaly model only, and it does not open incidents.",
       },
     ],
   },
@@ -33,7 +40,7 @@ const HELP_TOPICS = {
       },
       {
         title: "Incident agents",
-        body: "The Analyzer receives the incident's KPI readings, breaches, forecast warnings, and recent windows. The Optimizer receives the incident and the catalog of eight permitted actions. It is instructed to return a structured plan. There is no web-search tool or RAG retrieval in this incident workflow.",
+        body: "The DetectionAgent receives how far each KPI is from normal and decides which locations have a problem. The Analyzer receives the incident's KPI readings, bad KPIs, forecast warnings, and recent windows. The Optimizer receives the incident and the catalog of eight permitted actions. It is instructed to return a structured plan. There is no web-search tool or RAG retrieval in this incident workflow.",
       },
       {
         title: "Where model knowledge comes from",
@@ -54,7 +61,7 @@ const HELP_TOPICS = {
         title: "What the formula means",
         bullets: [
           "xᵢ is 1 if action i is selected, otherwise 0.",
-          "weightₖ is larger for more serious KPI breaches; forecast-only risks receive a smaller weight.",
+          "weightₖ is larger for KPIs that are further from normal; forecast-only risks receive a smaller weight.",
           "Each action earns benefit for the KPIs it helps and pays its fixed cost.",
           "Pair penalties reduce the score for duplicated benefits, conflicting actions, and the 0.6 coordination cost.",
           "A higher score is better. The quantum solver minimizes the equivalent energy, −score(x).",
@@ -62,7 +69,7 @@ const HELP_TOPICS = {
       },
       {
         title: "Small example",
-        body: "Suppose SINR is the only breached KPI and its weight is 0.8. Reducing neighbour power has SINR effect 0.7 and cost 1.5: benefit = 10 × 0.7 × 0.8 = 5.6, so its score alone is 4.1. Antenna tilt has SINR effect 0.5 and cost 1.5: its score alone is 2.5. Together they overlap on SINR: overlap = 10 × 0.5 × 0.5 × 0.8 = 2.0, plus 0.6 coordination cost. Together score 4.1 + 2.5 − 2.0 − 0.6 = 4.0, so power alone scores slightly higher.",
+        body: "Suppose dropped connections is the only bad KPI and its weight is 0.8. Reducing neighbour power has effect 0.6 on it and cost 1.5: benefit = 10 × 0.6 × 0.8 = 4.8, so its score alone is 3.3. Antenna tilt has effect 0.4 and cost 1.5: benefit 3.2, score alone 1.7. Together they overlap: 10 × 0.5 × 0.4 × 0.8 = 1.6, plus 0.6 coordination cost. Together they score 3.3 + 1.7 − 1.6 − 0.6 = 2.8, so power alone is the better plan.",
       },
       {
         title: "How the quantum answer is checked",
@@ -88,29 +95,29 @@ const HELP_TOPICS = {
       },
       {
         title: "Try to break it: the Attack lab",
-        body: "The Attack lab tab runs eight attacks on a copy of the link: a DDoS flood, changing a KPI value, replaying an old report, a fake tower, harvest now decrypt later, a downgrade, guessing an approver code and rewriting the audit trail. Each shows which check stopped it. PQC does not stop a flood by itself: rate limits and a quick format check do, and PQC makes sure no fake file is ever believed.",
+        body: "The Attack lab tab runs nine attacks on a copy of the link: a DDoS flood, changing a KPI value, replaying an old report, a fake tower, harvest now decrypt later, a downgrade, guessing an approver code, stealing one approver's key (blocked by the 2-of-3 approval group) and rewriting the audit trail. Each shows which check stopped it. PQC does not stop a flood by itself: rate limits and a quick format check do, and PQC makes sure no fake file is ever believed.",
       },
     ],
   },
   "network-planning": {
     title: "Network planning",
-    short: "Three advisory tools use KPI data and a synthetic network layout to plan routing, tower coverage, and spectrum.",
+    short: "Three advisory tools use the current KPI values of the 8 locations to plan routing, tower coverage, and spectrum.",
     sections: [
       {
         title: "Routing and congestion",
-        body: "Splits tower traffic across fiber and microwave paths to reduce overloaded links and estimated delay.",
+        body: "Splits each location's traffic across land fiber and sea cable paths to the core, to avoid overloaded links. The delay of a link comes from the real distance between the cities, plus waiting time when the link is busy.",
       },
       {
         title: "Tower placement",
-        body: "Suggests candidate sites to cover modeled demand; disaster scenarios can remove failed towers and plan emergency coverage.",
+        body: "Plans all 8 cities together and shows which one needs a new site most. A weaker measured signal means the site reaches less far. Disaster scenarios switch off sites and plan emergency cells.",
       },
       {
         title: "Spectrum allocation",
-        body: "Assigns channels or sub-bands to reduce interference while estimating capacity.",
+        body: "Cells only disturb each other inside one city, so you pick a location. The plan gives each cell the full band or a part of it, using that location's download speed, signal and congestion.",
       },
       {
         title: "Data and limits",
-        body: "The planners combine recent demo KPI readings with a synthetic topology. Their recommendations are advisory; they do not configure real network equipment. Quantum planning is optional and is also simulated.",
+        body: "From your KPI files: traffic (download speed), congestion, signal and data used, averaged over the last 2 hours. Assumed: the core in Singapore, the links and their capacity, the city districts, neighbour sites and small cells, because the KPI files do not have them. Their recommendations are advisory; they do not configure real network equipment. Quantum planning is optional and is also simulated.",
       },
     ],
   },

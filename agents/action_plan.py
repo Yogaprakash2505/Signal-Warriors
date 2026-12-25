@@ -7,8 +7,8 @@ scored as a QUBO (quadratic unconstrained binary optimisation):
     score(x) = sum_i (benefit_i - cost_i) x_i
              - sum_{i<j} (overlap_ij + conflict_ij + COORDINATION) x_i x_j
 
-* benefit_i: how much action i helps the KPIs this incident breaches (or is
-  predicted to breach), weighted by how badly each KPI is breached.
+* benefit_i: how much action i helps the KPIs the AI judged bad (or that the
+  forecast expects to go bad), weighted by how far each is from normal.
 * cost_i: effort and risk of the change.
 * overlap_ij: two actions fixing the same KPI do not add up fully.
 * conflict_ij: pairs that must not run in the same window.
@@ -27,21 +27,14 @@ import numpy as np
 from pydantic import BaseModel
 
 from agents.detection_agent import DetectionOutput
+from agents.kpi_catalog import JUDGED
 
 BENEFIT_SCALE = 10.0
 OVERLAP_SHARE = 0.5
 COORDINATION = 0.6
 ADDRESSED_EFFECT = 0.5  # combined effect on a KPI needed to count it as addressed
 
-KPI_LABELS = {
-    "RSRQ": "signal quality (RSRQ)",
-    "SINR": "interference (SINR)",
-    "Latency": "latency",
-    "PacketLoss": "packet loss",
-    "Throughput": "throughput",
-    "CQI": "channel quality (CQI)",
-    "Congestion": "congestion",
-}
+KPI_LABELS = {kpi.key: kpi.name for kpi in JUDGED}
 
 
 @dataclass(frozen=True)
@@ -56,14 +49,14 @@ class Action:
 
 
 ACTIONS: tuple[Action, ...] = (
-    Action("tilt", "Adjust antenna tilt", "Change the electrical down-tilt of the affected sectors to reduce overshoot and improve signal quality.", "rf_engineer", 1.5, "medium", {"RSRQ": 0.6, "SINR": 0.5, "CQI": 0.3}),
-    Action("power", "Reduce neighbour transmit power", "Lower the transmit power of the strongest interfering neighbour sectors.", "rf_engineer", 1.5, "medium", {"SINR": 0.7, "RSRQ": 0.4, "CQI": 0.4}),
-    Action("subband", "Move to a cleaner sub-band", "Re-plan the cell onto a less interfered part of the spectrum (see Network planning > Spectrum).", "rf_engineer", 2.5, "medium", {"SINR": 0.8, "CQI": 0.6, "Throughput": 0.3}),
-    Action("loadbalance", "Load-balance to neighbours", "Hand over some users to neighbouring cells by adjusting handover offsets.", "capacity_engineer", 1.5, "low", {"Congestion": 0.7, "Throughput": 0.4, "Latency": 0.3}),
-    Action("reroute", "Reroute backhaul traffic", "Move traffic from the congested backhaul link onto spare links (see Network planning > Routing).", "transport_engineer", 1.5, "medium", {"Latency": 0.7, "PacketLoss": 0.6}),
-    Action("qos", "Apply QoS traffic shaping", "Rate-limit low-priority traffic so voice and critical data keep their quality.", "noc_engineer", 0.8, "low", {"Congestion": 0.4, "Latency": 0.4, "PacketLoss": 0.3}),
-    Action("carrier", "Activate an extra carrier", "Switch on an additional carrier or carrier aggregation to add capacity.", "capacity_engineer", 3.0, "medium", {"Throughput": 0.8, "Congestion": 0.6}),
-    Action("smallcell", "Activate standby small cell", "Bring a standby small cell or mobile cell (COW) online near the hotspot (see Network planning > Placement).", "field_engineer", 4.0, "high", {"Throughput": 0.6, "Congestion": 0.5, "RSRQ": 0.3}),
+    Action("tilt", "Adjust antenna tilt", "Change the electrical down-tilt of the affected sectors to reduce overshoot and improve signal quality.", "rf_engineer", 1.5, "medium", {"Signal": 0.6, "Dropped": 0.4, "Handovers": 0.4}),
+    Action("power", "Reduce neighbour transmit power", "Lower the transmit power of the strongest interfering neighbour sectors.", "rf_engineer", 1.5, "medium", {"Dropped": 0.6, "Download": 0.4, "Upload": 0.4, "Jitter": 0.3}),
+    Action("subband", "Move to a cleaner sub-band", "Re-plan the cell onto a less interfered part of the spectrum (see Network planning > Spectrum).", "rf_engineer", 2.5, "medium", {"Upload": 0.7, "Download": 0.6, "Jitter": 0.3}),
+    Action("loadbalance", "Load-balance to neighbours", "Hand over some users to neighbouring cells by adjusting handover offsets.", "capacity_engineer", 1.5, "low", {"Congestion": 0.7, "Handovers": 0.6, "Latency": 0.3}),
+    Action("reroute", "Reroute backhaul traffic", "Move traffic from the congested backhaul link onto spare links (see Network planning > Routing).", "transport_engineer", 1.5, "medium", {"Latency": 0.7, "Ping": 0.7, "Jitter": 0.5}),
+    Action("qos", "Apply QoS traffic shaping", "Rate-limit low-priority traffic so voice, video and critical data keep their quality.", "noc_engineer", 0.8, "low", {"Video": 0.6, "Jitter": 0.5, "Congestion": 0.3, "Latency": 0.3}),
+    Action("carrier", "Activate an extra carrier", "Switch on an additional carrier or carrier aggregation to add capacity.", "capacity_engineer", 3.0, "medium", {"Download": 0.8, "Congestion": 0.6, "Upload": 0.4, "Video": 0.4}),
+    Action("smallcell", "Activate standby small cell", "Bring a standby small cell or mobile cell (COW) online near the hotspot (see Network planning > Placement).", "field_engineer", 4.0, "high", {"Signal": 0.7, "Congestion": 0.5, "Download": 0.5, "Dropped": 0.4}),
 )
 ACTION_IDS = [action.id for action in ACTIONS]
 ACTION_BY_ID = {action.id: action for action in ACTIONS}

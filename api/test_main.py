@@ -16,15 +16,12 @@ class TowerApiTest(unittest.TestCase):
     def test_tower_list_is_allowlisted(self):
         towers = list_towers()
         self.assertEqual([tower["id"] for tower in towers], [
-            "tower-1",
-            "tower-2",
-            "tower-3",
-            "tower-4",
+            "chennai", "delhi", "kolkata", "mumbai", "berlin", "new-york", "san-francisco", "tokyo",
         ])
         self.assertNotIn("file", towers[0])
 
     def test_snapshot_contains_kpis_and_incidents(self):
-        for tower_id in ("tower-1", "tower-2", "tower-3", "tower-4"):
+        for tower_id in ("chennai", "tokyo"):
             with self.subTest(tower=tower_id):
                 snapshot = tower_snapshot(tower_id)
                 self.assertEqual(snapshot["source"], "static_csv")
@@ -35,7 +32,7 @@ class TowerApiTest(unittest.TestCase):
                 self.assertIn("timestamp", snapshot["records"][0]["data"])
                 self.assertEqual(
                     snapshot["records"][0]["data"]["timestamp"],
-                    "2026-12-03T00:00:00+05:30",
+                    "2026-11-29T17:30:00+05:30",
                 )
                 self.assertIn("issues", snapshot["records"][0])
 
@@ -52,11 +49,11 @@ class TowerApiTest(unittest.TestCase):
         response = chat_about_project(ProjectChatRequest(
             question="Explain the selected row",
             history=[{"role": "user", "content": "Previous question"}],
-            tower_id="tower-3",
+            tower_id="berlin",
             selected_row=12,
         ))
         self.assertEqual(response["answer"], "Grounded answer")
-        self.assertEqual(answer.call_args.kwargs["tower_id"], "tower-3")
+        self.assertEqual(answer.call_args.kwargs["tower_id"], "berlin")
         self.assertEqual(answer.call_args.kwargs["selected_row"], 12)
 
 

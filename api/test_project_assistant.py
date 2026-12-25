@@ -13,10 +13,10 @@ from api.project_assistant import (
 
 
 class ProjectAssistantTest(unittest.TestCase):
-    def test_threshold_question_retrieves_monitor_source(self):
+    def test_detection_question_retrieves_the_detection_fact(self):
         facts = load_knowledge_base()
-        matches = retrieve_facts("When are latency and packet loss flagged?", facts)
-        self.assertIn("kpi-thresholds", [fact["id"] for fact in matches])
+        matches = retrieve_facts("When are latency and jitter flagged?", facts)
+        self.assertIn("kpi-detection", [fact["id"] for fact in matches])
 
     def test_chatbot_question_retrieves_its_knowledge_base_explanation(self):
         facts = load_knowledge_base()
@@ -30,7 +30,7 @@ class ProjectAssistantTest(unittest.TestCase):
             [],
         )
         prompt = generate_text.call_args.args[0]
-        self.assertIn("DetectionAgent (calculation, no AI) applies the seven KPI threshold rules", prompt)
+        self.assertIn("DetectionAgent (AI) judges all locations in one call", prompt)
 
     @patch.dict("os.environ", {"SW_CLAUDE_MODEL": "claude-test-model", "GROQ_API_KEY": "", "SW_AI_PROVIDER": ""})
     @patch("api.project_assistant.generate_text", return_value="The assistant uses the configured model. [S1]")
@@ -50,15 +50,15 @@ class ProjectAssistantTest(unittest.TestCase):
         result = answer_project_question(
             "What is the congestion threshold?",
             [],
-            tower_id="tower-1",
+            tower_id="chennai",
             selected_row=0,
         )
         self.assertTrue(result["grounded"])
         self.assertTrue(result["sources"])
-        self.assertIn("agents/monitor_agent.py", result["sources"][0]["paths"])
+        self.assertIn("agents/kpi_model.py", result["sources"][0]["paths"])
         self.assertIn("Congestion is flagged", result["answer"])
         prompt = generate_text.call_args.args[0]
-        self.assertIn("Congestion greater than 1", prompt)
+        self.assertIn("are bad when high", prompt)
 
     @patch("api.project_assistant.generate_text")
     def test_unrelated_question_does_not_call_model_or_guess(self, generate_text):
@@ -92,7 +92,7 @@ class ProjectAssistantTest(unittest.TestCase):
         )
         self.assertTrue(result["grounded"])
         self.assertTrue(result["sources"])
-        self.assertIn("Congestion greater than 1", generate_text.call_args.args[0])
+        self.assertIn("are bad when high", generate_text.call_args.args[0])
 
     def test_model_failure_falls_back_to_quoting_retrieved_facts(self):
         failures = (
@@ -127,20 +127,20 @@ class ProjectAssistantTest(unittest.TestCase):
         self.assertIn("Ask me about", result["answer"])
         generate_text.assert_not_called()
 
-    def test_tower_mention_focuses_on_that_towers_data(self):
-        with patch("api.project_assistant.generate_text", return_value="Tower 02 summary. [S1]") as generate_text:
-            result = answer_project_question("What does tower 2 look like?", [], tower_id="tower-1")
-        self.assertEqual(result["sources"][0]["title"], "Current CSV summary for Tower 02")
+    def test_location_mention_focuses_on_its_data(self):
+        with patch("api.project_assistant.generate_text", return_value="Mumbai summary. [S1]") as generate_text:
+            result = answer_project_question("What does Mumbai look like?", [], tower_id="chennai")
+        self.assertEqual(result["sources"][0]["title"], "Current CSV summary for Mumbai")
         prompt = generate_text.call_args.args[0]
-        self.assertIn("Tower 02", prompt)
-        self.assertNotIn("Current CSV summary for Tower 01", prompt)
+        self.assertIn("Mumbai", prompt)
+        self.assertNotIn("Current CSV summary for Chennai", prompt)
 
     def test_invalid_selected_record_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "does not exist"):
             answer_project_question(
                 "Explain the selected record",
                 [],
-                tower_id="tower-1",
+                tower_id="chennai",
                 selected_row=100000,
             )
 
