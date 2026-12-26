@@ -15,6 +15,8 @@ uuid-utils==0.14.0
 ormsgpack==1.12.1
 # Qiskit 2.4+ (and 1.1.x) are blocked; 2.3.1 is the newest build that loads.
 qiskit==2.3.1
+# Needed by Qiskit. 0.18.1 became blocked on 26 December 2026; 0.17.1 loads
+rustworkx==0.17.1
 # Aer 0.18 is blocked too; 0.17.2 loads
 qiskit-aer==0.17.2
 # IBM quantum computers (only used when IBM_QUANTUM_TOKEN is set in .env)
