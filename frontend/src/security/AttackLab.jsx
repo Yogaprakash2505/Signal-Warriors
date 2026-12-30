@@ -513,16 +513,36 @@ function TamperLab({ towers }) {
   const [parameter, setParameter] = useState("Download");
   const current = towers?.find((t) => t.id === tower)?.kpis;
   const [value, setValue] = useState(700);
+  const [more, setMore] = useState([]); // further values: [{ key, value }]
+  const normal = (p) => Number(fmtKpi(p, learnedFor(p)?.normal ?? 0)); // what a normal location would report
   const pick = (p) => {
     setParameter(p);
-    const suggestion = Number(fmtKpi(p, learnedFor(p)?.normal ?? 0)); // what a normal location would report
-    setValue(suggestion);
+    setValue(normal(p));
+    setMore((rows) => rows.filter((row) => row.key !== p));
   };
+  const pickTower = (id) => {
+    setTower(id);
+    setMore([]);
+  };
+  const free = Object.keys(KPI_INFO).filter((k) => k !== parameter && !more.some((row) => row.key === k));
+  const problemKeys = towers?.find((t) => t.id === tower)?.problem_keys || [];
+  const editRow = (i, change) => setMore((rows) => rows.map((row, n) => (n === i ? { ...row, ...change } : row)));
+  const hideAll = () => {
+    const [first, ...rest] = problemKeys;
+    setParameter(first);
+    setValue(normal(first));
+    setMore(rest.map((key) => ({ key, value: normal(key) })));
+  };
+  const start = () => lab.run({
+    tower_id: tower, parameter, value: Number(value),
+    more: Object.fromEntries(more.map((row) => [row.key, Number(row.value)])),
+  });
   const r = lab.data;
+  const hidden = r ? r.health_before.problems.filter((p) => !r.health_after.problems.includes(p)) : [];
   return (
     <div className="lab-body">
       <div className="lab-controls">
-        <TowerSelect towers={towers} value={tower} onChange={setTower} />
+        <TowerSelect towers={towers} value={tower} onChange={pickTower} />
         <label className="field">
           <span>Value to change</span>
           <select value={parameter} onChange={(e) => pick(e.target.value)}>
@@ -538,7 +558,26 @@ function TamperLab({ towers }) {
             <small>{KPI_INFO[parameter].unit}</small>
           </div>
         </div>
-        <StartButton busy={lab.busy} onClick={() => lab.run({ tower_id: tower, parameter, value: Number(value) })} />
+        <StartButton busy={lab.busy} onClick={start} />
+        <div className="more-values">
+          {more.map((row, i) => (
+            <div className="more-row" key={row.key}>
+              <select value={row.key} aria-label={`Further value ${i + 1}`} onChange={(e) => editRow(i, { key: e.target.value, value: normal(e.target.value) })}>
+                {Object.entries(KPI_INFO).filter(([k]) => k === row.key || free.includes(k)).map(([k, info]) => <option key={k} value={k}>{info.label} ({k})</option>)}
+              </select>
+              <b className="real-v">{current ? fmt(current[row.key], 2) : "…"}</b>
+              <ArrowRight size={15} />
+              <input type="number" step="any" value={row.value} onChange={(e) => editRow(i, { value: e.target.value })} aria-label={`Attacker's value for ${KPI_INFO[row.key].label}`} />
+              <small>{KPI_INFO[row.key].unit}</small>
+              <button type="button" className="more-btn" onClick={() => setMore((rows) => rows.filter((_, n) => n !== i))} aria-label={`Remove ${KPI_INFO[row.key].label}`}>Remove</button>
+            </div>
+          ))}
+          <div className="more-actions">
+            <button type="button" className="more-btn" disabled={!free.length} onClick={() => setMore((rows) => [...rows, { key: free[0], value: normal(free[0]) }])}>+ Add another value</button>
+            <button type="button" className="more-btn" disabled={!problemKeys.length} onClick={hideAll}>Fill in a healthy lie</button>
+            <small>The second button sets every bad value to a normal one. Then press Start attack.</small>
+          </div>
+        </div>
       </div>
       <ErrorLine error={lab.error} />
       {r && (
@@ -546,7 +585,7 @@ function TamperLab({ towers }) {
           <div className="goal">
             <Health health={r.health_before} label={`${r.tower} really is`} />
             <div className="goal-arrow"><UserX size={18} /><span>attacker wants the NOC to see</span><ArrowRight size={18} /></div>
-            <Health health={r.health_after} label={`with ${r.parameter} = ${fmt(r.new_value, 2)}`} />
+            <Health health={r.health_after} label={`with ${r.changes.map((c) => `${c.parameter} = ${fmt(c.after, 2)}`).join(", ")}`} />
           </div>
           {r.attempts.map((attempt, i) => (
             <Attempt key={attempt.id} attempt={attempt} index={i}>
@@ -564,8 +603,8 @@ function TamperLab({ towers }) {
             </Attempt>
           ))}
           <Verdict ok>
-            Three attacks, three blocks. The NOC kept the real value <b>{r.parameter} = {fmt(r.original_value, 2)}</b>
-            {r.health_before.problems.length > r.health_after.problems.length ? <>, so the problem “{r.health_before.problems.find((p) => !r.health_after.problems.includes(p))}” was <b>not</b> hidden.</> : "."}
+            Three attacks, three blocks. The NOC kept the real {r.changes.length > 1 ? "values" : "value"} <b>{r.changes.map((c) => `${c.parameter} = ${fmt(c.before, 2)}`).join(", ")}</b>
+            {hidden.length ? <>, so {hidden.length > 1 ? "the problems" : "the problem"} “{hidden.join(", ")}” {hidden.length > 1 ? "were" : "was"} <b>not</b> hidden.</> : "."}
           </Verdict>
         </div>
       )}

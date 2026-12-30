@@ -69,6 +69,15 @@ class ScenarioTest(unittest.TestCase):
         self.assertIn("Slow Download", result["health_before"]["problems"])
         self.assertNotIn("Slow Download", result["health_after"]["problems"])
 
+    def test_several_values_can_look_healthy_but_are_refused(self):
+        for tower_id in lab.TOWERS:
+            first, *rest = lab.problem_keys(tower_id)
+            result = lab.tamper(tower_id, first, lab.HEALTHY[first], {key: lab.HEALTHY[key] for key in rest})
+            self.assertEqual(result["health_before"]["severity"], "high", tower_id)
+            self.assertEqual(result["health_after"]["severity"], "healthy", tower_id)
+            self.assertEqual([a["accepted"] for a in result["attempts"]], [False, False, False, True], tower_id)
+            self.assertEqual(len(result["changes"]), 1 + len(rest))
+
     def test_replay_is_caught_by_the_signed_number(self):
         events = lab.replay("mumbai")["events"]
         self.assertEqual([e["accepted"] for e in events], [True, True, False])
@@ -110,6 +119,8 @@ class LabApiTest(unittest.TestCase):
         self.assertEqual(client.post("/api/lab/tamper", json={"tower_id": "mumbai", "parameter": "Latency", "value": 20}).status_code, 200)
         self.assertEqual(client.post("/api/lab/tamper", json={"tower_id": "tower-9"}).status_code, 404)
         self.assertEqual(client.post("/api/lab/tamper", json={"parameter": "Password"}).status_code, 422)
+        self.assertEqual(client.post("/api/lab/tamper", json={"more": {"Password": 1}}).status_code, 422)
+        self.assertEqual(client.post("/api/lab/tamper", json={"more": {"Ping": 999999}}).status_code, 422)
         self.assertEqual(client.post("/api/lab/ddos", json={"bots": 999999}).status_code, 422)
         self.assertTrue(client.post("/api/lab/encrypt", json={"tower_id": "tokyo"}).json()["opened"]["accepted"])
         lab._flood_lock.acquire()

@@ -302,13 +302,21 @@ def encryption_walkthrough(tower_id: str) -> dict:
 
 
 # ---- scenario: change a value ----------------------------------------------
-def tamper(tower_id: str, parameter: str, value: float) -> dict:
+def problem_keys(tower_id: str) -> list[str]:
+    """The values an attacker must change to make this location look healthy."""
+    return judge(tower_kpis(tower_id))["bad_kpis"]
+
+
+def tamper(tower_id: str, parameter: str, value: float, more: dict[str, float] | None = None) -> dict:
+    """Change one value, or several with `more`, and try to get the report past the NOC."""
     gateway = Gateway()
     gateway.last_seq[tower_id] = 41
     original_kpis = tower_kpis(tower_id)
     report = make_report(tower_id, 42, _now(), original_kpis)
     envelope = tower_sends(report)
-    changed = dict(original_kpis, **{parameter: float(value)})
+    new_values = {parameter: float(value), **{k: float(v) for k, v in (more or {}).items() if k != parameter}}
+    changed = dict(original_kpis, **new_values)
+    set_text = ", ".join(f"{k} to {v:g}" for k, v in new_values.items())
     fake = dict(report, kpis=changed)
     attacker = mldsa.MLDSA65PrivateKey.generate()
     attacker_fp = fingerprint(attacker.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
@@ -327,7 +335,7 @@ def tamper(tower_id: str, parameter: str, value: float) -> dict:
                 f"({flipped[position] ^ 0x5A:02x} -> {flipped[position]:02x}).",
          **gateway.inspect(bytes(flipped), remember=False)},
         {"id": "keep_signature", "title": "Change the value, keep the tower's signature",
-         "how": f"Suppose the attacker could read the report. They set {parameter} to {value:g}, keep the tower's signature "
+         "how": f"Suppose the attacker could read the report. They set {set_text}, keep the tower's signature "
                 "and lock it again with the NOC's public key (anyone can do that).",
          "hash_before": original_hash[:32], "hash_after": changed_hash[:32],
          **gateway.inspect(seal(pack(fake, tower_signature), LABEL), remember=False)},
@@ -344,6 +352,7 @@ def tamper(tower_id: str, parameter: str, value: float) -> dict:
     return {
         "tower": tower_name(tower_id), "parameter": parameter,
         "original_value": original_kpis[parameter], "new_value": float(value),
+        "changes": [{"parameter": k, "before": original_kpis[k], "after": v} for k, v in new_values.items()],
         "health_before": _health(original_kpis), "health_after": _health(changed),
         "attempts": attempts, "envelope_bytes": len(envelope), "flipped_at": position,
     }

@@ -1,7 +1,7 @@
 """Attack lab endpoints. Each one runs one attack against a copy of the
 tower-to-NOC link and returns every check the defences made."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -27,6 +27,7 @@ class TowerRequest(BaseModel):
 class TamperRequest(TowerRequest):
     parameter: Kpi = "Download"
     value: float = Field(default=700, ge=-1000, le=100000)
+    more: dict[Kpi, Annotated[float, Field(ge=-1000, le=100000)]] = Field(default_factory=dict)  # further values to change
 
 
 class FloodRequest(BaseModel):
@@ -40,7 +41,8 @@ class GuessRequest(BaseModel):
 
 @router.get("/towers")
 def towers():
-    return [{"id": tower_id, "name": tower["name"], "kpis": attack_lab.tower_kpis(tower_id)} for tower_id, tower in TOWERS.items()]
+    return [{"id": tower_id, "name": tower["name"], "kpis": attack_lab.tower_kpis(tower_id),
+             "problem_keys": attack_lab.problem_keys(tower_id)} for tower_id, tower in TOWERS.items()]
 
 
 @router.post("/encrypt")
@@ -58,7 +60,7 @@ def ddos(request: FloodRequest):
 
 @router.post("/tamper")
 def tamper(request: TamperRequest):
-    return attack_lab.tamper(_tower(request.tower_id), request.parameter, request.value)
+    return attack_lab.tamper(_tower(request.tower_id), request.parameter, request.value, request.more)
 
 
 @router.post("/replay")

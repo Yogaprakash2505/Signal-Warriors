@@ -57,6 +57,15 @@
 .lab .field input[type="range"] { width: 100%; accent-color: var(--tone, var(--green)); }
 .change-to > div { display: flex; align-items: center; gap: 8px; }
 .change-to input { width: 96px; }
+.more-values { flex: 1 1 100%; display: grid; gap: 8px; }
+.more-row, .more-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.more-row select, .more-row input { padding: 8px 10px; color: var(--ink); background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 9px; font: inherit; }
+.more-row select { flex: 0 1 260px; min-width: 0; }
+.more-row input { width: 96px; }
+.more-actions small, .more-row small { color: var(--muted); }
+.more-btn { min-height: 36px; padding: 6px 12px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; }
+.more-btn:hover:not(:disabled) { border-color: currentColor; }
+.more-btn:disabled { opacity: .5; cursor: default; }
 .real-v { padding: 7px 10px; color: var(--red); background: var(--red-bg); border-radius: 9px; font-family: "Space Grotesk", sans-serif; }
 .flood-size { display: grid; padding: 4px 12px; border-left: 3px solid var(--tone); }
 .flood-size small { color: var(--muted); font-size: 12px; font-weight: 700; }
